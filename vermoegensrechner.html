@@ -157,7 +157,14 @@ function App() {
   const [taxEnabled, setTaxEnabled] = useState(true);
 
   const monthlyTax = monthlySaving;
-  const rate = oppInterest / 100 / 12;
+  // Crashs sind in historischen Durchschnittsrenditen schon enthalten. Damit der Crash-Modus
+// nicht doppelt bestraft, steigen die normalen Jahre so, dass der Erwartungswert gleich bleibt
+// (12 % Crash-Wahrscheinlichkeit × Ø −30 % ≈ −3,6 % pro Jahr). Was bleibt, ist der echte
+// Effekt von Schwankungen und Reihenfolge — nicht ein künstlich niedrigerer Durchschnitt.
+  const CRASH_PROB = 0.12, CRASH_AVG = 0.30;
+  const crashDrag = chaosEnabled ? 1 - CRASH_PROB * CRASH_AVG : 1;
+  const annualGrowth = (1 + oppInterest / 100) / crashDrag;
+  const rate = Math.pow(annualGrowth, 1 / 12) - 1; // effektiver Monatszins (passt zur jährlichen Rendite)
   const inflRate = oppInflation / 100;
   const monthlyInflRate = Math.pow(1 + inflRate, 1/12) - 1;
   const months = oppYears * 12;
@@ -189,13 +196,14 @@ function App() {
   // Abgeltungssteuer: 25% + 5,5% Soli = 26,375% on gains portion
   // Sparerpauschbetrag: 1.000 € (Single) / 2.000 € (Verheiratet) tax-free gains per year
   const abgeltungRate = 0.26375;
+  const teilfreistellung = 0.3; // Aktien-ETF: 30 % der Gewinne steuerfrei (§20 InvStG)
   const freibetrag = 1000; // yearly tax-free allowance on capital gains
 
   // Withdrawal simulation with Abgeltungssteuer
   // Each withdrawal consists of principal + gains proportionally.
   // Only the gains portion (minus Freibetrag) is taxed.
   const annualWithdrawal = withdrawalAmount * 12;
-  const nominalRate = oppInterest / 100;
+  const nominalRate = annualGrowth - 1;
   let wdCapital = fv;
   let wdCostBasis = totalPaid; // track remaining cost basis in the portfolio
   let withdrawYears = 0;
@@ -223,11 +231,11 @@ function App() {
       // desiredNet = grossWithdrawal - tax
       // Solve iteratively for simplicity:
       for (let iter = 0; iter < 10; iter++) {
-        const taxableGains = Math.max(0, gross * gainsRatio - freibetrag);
+        const taxableGains = Math.max(0, gross * gainsRatio * (1 - teilfreistellung) - freibetrag);
         const tax = taxableGains * abgeltungRate;
         gross = desiredNet + tax;
       }
-      const taxableGains = Math.max(0, gross * gainsRatio - freibetrag);
+      const taxableGains = Math.max(0, gross * gainsRatio * (1 - teilfreistellung) - freibetrag);
       yearTax = taxableGains * abgeltungRate;
     }
     totalTaxPaid += yearTax;
@@ -250,7 +258,7 @@ function App() {
   let initGrossAnnual = annualWithdrawal;
   if (taxEnabled) {
     for (let iter = 0; iter < 10; iter++) {
-      const tg = Math.max(0, initGrossAnnual * initGainsRatio - freibetrag);
+      const tg = Math.max(0, initGrossAnnual * initGainsRatio * (1 - teilfreistellung) - freibetrag);
       initGrossAnnual = annualWithdrawal + tg * abgeltungRate;
     }
   }
@@ -573,7 +581,7 @@ function App() {
               </div>
               {taxEnabled && (
                 <div style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 12, padding: '10px 14px', background: 'rgba(241,196,15,0.08)', borderRadius: 8, lineHeight: 1.6 }}>
-                  <strong style={{ color: 'var(--gold)' }}>Steuer-Hinweis:</strong> Bei jeder Entnahme wird nur der <strong style={{ color: 'var(--text)' }}>Gewinnanteil</strong> besteuert (Abgeltungssteuer 25% + Soli = 26,375%). Der Sparerpauschbetrag von {fmt(freibetrag)} €/Jahr ist berücksichtigt. Die angezeigte Entnahme ist der <strong style={{ color: 'var(--text)' }}>Nettobetrag</strong> — die Brutto-Entnahme ist entsprechend höher. Vereinfachend wird die Durchschnittskostenmethode verwendet — in der Praxis gilt das FiFo-Prinzip, was die Steuerlast zeitlich verschieben kann.
+                  <strong style={{ color: 'var(--gold)' }}>Steuer-Hinweis:</strong> Bei jeder Entnahme wird nur der <strong style={{ color: 'var(--text)' }}>Gewinnanteil</strong> besteuert (Abgeltungssteuer 25% + Soli = 26,375%). Bei Aktien-ETFs sind 30 % des Gewinns steuerfrei (Teilfreistellung), effektiv zahlst du also 18,46 %. Der Sparerpauschbetrag von {fmt(freibetrag)} €/Jahr ist berücksichtigt. Die angezeigte Entnahme ist der <strong style={{ color: 'var(--text)' }}>Nettobetrag</strong> — die Brutto-Entnahme ist entsprechend höher. Vereinfachend wird die Durchschnittskostenmethode verwendet — in der Praxis gilt das FiFo-Prinzip, was die Steuerlast zeitlich verschieben kann.
                 </div>
               )}
               <div style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 8, padding: '10px 14px', background: 'rgba(241,196,15,0.08)', borderRadius: 8, lineHeight: 1.6 }}>
@@ -737,7 +745,7 @@ function App() {
                 </div>
                 {chaosEnabled && (
                   <div>
-                    <strong style={{ color: 'var(--red)' }}>Marktcrashs</strong> — Am Ende jedes Jahres wird mit 12% Wahrscheinlichkeit ein Crash ausgelöst (−15% bis −45%). Der Crash reduziert das gesamte Kapital: <span className="mono" style={{ fontSize: 12 }}>Kapital = Kapital × (1 + Crash)</span>. Die Recovery erfolgt implizit durch die durchschnittliche Rendite der Folgejahre. In der Entnahmephase werden Crashs vor der Jahresentnahme angewendet.
+                    <strong style={{ color: 'var(--red)' }}>Marktcrashs</strong> — Am Ende jedes Jahres wird mit 12% Wahrscheinlichkeit ein Crash ausgelöst (−15% bis −45%). Der Crash reduziert das gesamte Kapital: <span className="mono" style={{ fontSize: 12 }}>Kapital = Kapital × (1 + Crash)</span>. Wichtig: Die {oppInterest}% Durchschnittsrendite enthalten historische Crashs bereits. Deshalb wachsen die Jahre ohne Crash hier etwas stärker ({((annualGrowth - 1) * 100).toFixed(1).replace('.', ',')}%), sodass der Durchschnitt gleich bleibt. Du siehst also, was die <em>Reihenfolge</em> von guten und schlechten Jahren ausmacht. Besonders kurz vor oder zu Beginn der Entnahme kann das viel ausmachen. In der Entnahmephase werden Crashs vor der Jahresentnahme angewendet.
                   </div>
                 )}
                 <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, marginTop: 4 }}>
@@ -753,7 +761,7 @@ function App() {
                   <strong style={{ color: 'var(--text)' }}>Gewinnanteil</strong> — Bei jeder Entnahme besteht ein Teil aus eingezahltem Kapital (steuerfrei) und ein Teil aus Gewinnen (steuerpflichtig). Das Verhältnis ergibt sich aus: <span className="mono" style={{ fontSize: 12 }}>Gewinnanteil = 1 − Kostenbasis ÷ Kapital</span>. Die Kostenbasis wird bei jeder Entnahme proportional reduziert.
                 </div>
                 <div>
-                  <strong style={{ color: 'var(--red)' }}>Abgeltungssteuer</strong> — Auf den Gewinnanteil jeder Entnahme werden 26,375% fällig (25% + 5,5% Soli). Pro Jahr sind die ersten {fmt(freibetrag)} € Kapitalerträge steuerfrei (Sparerpauschbetrag): <span className="mono" style={{ fontSize: 12 }}>Steuer = max(0, Brutto × Gewinnanteil − {fmt(freibetrag)}) × 26,375%</span>.
+                  <strong style={{ color: 'var(--red)' }}>Abgeltungssteuer</strong> — Auf den Gewinnanteil jeder Entnahme werden 26,375% fällig (25% + 5,5% Soli). Bei Aktien-ETFs bleiben 30% davon steuerfrei (Teilfreistellung). Pro Jahr sind die ersten {fmt(freibetrag)} € Kapitalerträge steuerfrei (Sparerpauschbetrag): <span className="mono" style={{ fontSize: 12 }}>Steuer = max(0, Brutto × Gewinnanteil × 70% − {fmt(freibetrag)}) × 26,375%</span>. Kirchensteuer und Vorabpauschale sind nicht berücksichtigt.
                 </div>
                 <div>
                   <strong style={{ color: 'var(--gold)' }}>Inflationsanpassung</strong> — Die Entnahme wird jedes Jahr um {oppInflation}% erhöht, damit die Kaufkraft konstant bleibt: <span className="mono" style={{ fontSize: 12 }}>Entnahme(Jahr) = {fmt(withdrawalAmount)} € × (1 + {oppInflation}%)<sup>Jahr</sup></span>.
@@ -983,7 +991,7 @@ function App() {
           <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 14, padding: '20px 24px' }}>
             <div style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--red)', marginBottom: 8 }}>Hohe Inflation / Währungsverfall</div>
             <div style={{ fontSize: 14, color: 'var(--text-dim)', lineHeight: 1.7 }}>
-              Zentralbanken entwerten Geld durch Geldmengenausweitung — 2022: 8,7% in Deutschland. Hyperinflation wie in der Türkei oder Argentinien ist auch in Europa nicht undenkbar.
+              Zentralbanken entwerten Geld durch Geldmengenausweitung — Oktober 2022: 8,8% in Deutschland. Hyperinflation wie in der Türkei oder Argentinien ist auch in Europa nicht undenkbar.
               <div style={{ marginTop: 8, color: 'var(--text)' }}>→ Gold und Bitcoin sind mengenmäßig begrenzt und können nicht gedruckt werden. Aktien-Unternehmen können Preise erhöhen. Nur Cash verliert — deshalb bewusst auf 10% begrenzt.</div>
             </div>
           </div>
@@ -1402,6 +1410,7 @@ function App() {
                   { year: 2020, value: 14.4 },
                   { year: 2022, value: 16.1 },
                   { year: 2024, value: 16.6 },
+                  { year: 2025, value: 17.2 },
                 ];
                 const chartW = 480;
                 const chartH = 180;
@@ -1445,7 +1454,7 @@ function App() {
                 );
               })()}
               <div style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 8 }}>
-                +253% seit 1999 · Angaben in Bio. €
+                +266% seit 1999 · Angaben in Bio. €
               </div>
             </div>
 
@@ -1453,19 +1462,20 @@ function App() {
             <div>
               <div style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--text)', marginBottom: 8 }}>Was aus 100 € Kaufkraft wird</div>
               <div style={{ fontSize: 14, color: 'var(--text-dim)', marginBottom: 20, lineHeight: 1.6 }}>
-                100 € aus 1999 kaufen heute nur noch Waren im Wert von ~62 €.
+                100 € aus 1999 kaufen heute nur noch Waren im Wert von ~61 €.
                 Basierend auf tatsächlichen Inflationsraten (Destatis).
               </div>
               {(() => {
                 const data = [
                   { year: 1999, value: 100 },
-                  { year: 2004, value: 93.8 },
-                  { year: 2008, value: 87.4 },
-                  { year: 2012, value: 82.3 },
+                  { year: 2004, value: 92.9 },
+                  { year: 2008, value: 85.7 },
+                  { year: 2012, value: 81.2 },
                   { year: 2016, value: 78.4 },
                   { year: 2020, value: 74.5 },
-                  { year: 2022, value: 72.0 },
-                  { year: 2024, value: 63.6 },
+                  { year: 2022, value: 67.6 },
+                  { year: 2024, value: 62.4 },
+                  { year: 2025, value: 61.1 },
                 ];
                 const chartW = 480;
                 const chartH = 180;
@@ -1514,7 +1524,7 @@ function App() {
                 );
               })()}
               <div style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 8 }}>
-                −36% Kaufkraft seit 1999 · Quelle: Destatis VPI
+                −39% Kaufkraft seit 1999 (Stand 2025) · Quelle: Destatis VPI
               </div>
             </div>
           </div>
@@ -1564,7 +1574,7 @@ function App() {
             <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 14, padding: '20px 24px' }}>
               <div style={{ fontFamily: 'var(--mono)', fontSize: 13, color: 'var(--red)', marginBottom: 10 }}>Bitcoin</div>
               <div style={{ fontSize: 14, color: 'var(--text-dim)', lineHeight: 1.7 }}>
-                Mathematisch auf 21 Millionen Einheiten begrenzt — das härteste Geld, das je existiert hat. Keine Zentralbank kann Bitcoin drucken oder entwerten. Dezentral, zensurresistent, grenzüberschreitend. In Deutschland nach 1 Jahr Haltedauer steuerfrei. Hohe Volatilität, aber langfristig die stärkste Performance aller Asset-Klassen.
+                Mathematisch auf 21 Millionen Einheiten begrenzt — das härteste Geld, das je existiert hat. Keine Zentralbank kann Bitcoin drucken oder entwerten. Dezentral, zensurresistent, grenzüberschreitend. In Deutschland nach 1 Jahr Haltedauer steuerfrei. Bisher die stärkste Wertentwicklung aller großen Anlageklassen, aber mit extremen Schwankungen: In Bärenmärkten fiel der Kurs mehrfach um 70–80 %. Nur mit Geld investieren, dessen Totalverlust du verkraften kannst.
               </div>
             </div>
             <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 14, padding: '20px 24px' }}>
@@ -1585,11 +1595,11 @@ function App() {
         <div style={{ marginTop: 48, paddingTop: 32, borderTop: '1px solid var(--border)' }}>
           <h2 style={{ fontSize: 18, fontFamily: 'var(--sans)', color: 'var(--text)', fontWeight: 600, lineHeight: 1.5, marginBottom: 16 }}>Warum du selbst für deine Altersvorsorge sorgen musst</h2>
           <div style={{ fontSize: 15, color: 'var(--text-dim)', lineHeight: 1.9, display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <p style={{ margin: 0 }}>Die gesetzliche Rente in Deutschland steht vor einem strukturellen Problem: Immer weniger Beitragszahler finanzieren immer mehr Rentner. Das Rentenniveau sinkt seit Jahren, während die Beiträge steigen. Wer sich allein auf die staatliche Rente verlässt, riskiert Altersarmut — besonders Selbständige, Freelancer und Geringverdiener. Privat vorsorgen ist keine Option mehr, sondern Notwendigkeit.</p>
-            <p style={{ margin: 0 }}>Doch der Staat macht es Privatanlegern nicht leicht. Kapitalerträge werden mit der Abgeltungssteuer von 25% plus Solidaritätszuschlag und ggf. Kirchensteuer belastet — effektiv bis zu 28%. Wer mit ETFs, Aktien oder Fonds fürs Alter spart, gibt über ein Viertel seiner Gewinne ab. Dazu kommen intransparente Gebührenstrukturen bei Banken und Versicherungen, die langfristig zehntausende Euro an Rendite kosten. Die Riester-Rente, einst als Lösung beworben, enttäuscht die meisten Sparer durch hohe Kosten und magere Ergebnisse. Die betriebliche Altersvorsorge klingt attraktiv, bindet aber Kapital und ist in der Auszahlungsphase voll steuerpflichtig.</p>
-            <p style={{ margin: 0 }}>Eigenverantwortliches Investieren — mit einem klaren Plan, niedrigen Kosten und langfristigem Horizont — ist der effektivste Weg zum Vermögensaufbau. Ein breit diversifiziertes Portfolio aus Welt-ETFs, ergänzt durch Gold, Bitcoin und Cash, kann über Jahrzehnte ein erhebliches Vermögen aufbauen. Der Zinseszinseffekt ist dabei der mächtigste Verbündete: Wer früh anfängt und konsequent investiert, profitiert exponentiell. Schon 500 Euro monatlich in einen kostengünstigen Indexfonds können über 30 Jahre zu einem sechsstelligen Vermögen anwachsen.</p>
-            <p style={{ margin: 0 }}>Die größten Fehler dabei: zu spät anfangen, zu viel für Gebühren bezahlen, und zu oft das Portfolio umschichten. Studien zeigen, dass Anleger, die einen einfachen Sparplan aufsetzen und ihn laufen lassen, langfristig besser abschneiden als die meisten aktiv gemanagten Fonds. Geld anlegen muss nicht kompliziert sein — aber es muss passieren. Jeder Monat ohne Investment ist verlorene Zeit, in der der Zinseszins nicht für dich arbeitet.</p>
-            <p style={{ margin: 0 }}>Dieser Vermögensrechner hilft dir, die Mathematik hinter dem langfristigen Investieren zu verstehen. Berechne dein Endvermögen, vergleiche verschiedene Renditen und Sparraten, und sieh selbst, wie aus kleinen monatlichen Beträgen über Zeit echtes Vermögen entsteht. Geldanlage, Altersvorsorge und finanzielle Unabhängigkeit beginnen mit einer einzigen Entscheidung: heute anfangen.</p>
+            <p style={{ margin: 0 }}>Die gesetzliche Rente hat ein Rechenproblem: 2023 kamen auf einen Rentner noch rund 2,2 Beitragszahler, bis 2045 werden es nur noch etwa 1,7 sein. Das Rentenniveau ist bis 2031 bei 48 % festgeschrieben. Das heißt: Wer 45 Jahre lang durchschnittlich verdient hat, bekommt vor Steuern 48 % des heutigen Durchschnittslohns. Für die Zeit danach gibt es keine Garantie. Für die meisten reicht das nicht, um den Lebensstandard zu halten. Besonders hart trifft es Selbständige, Teilzeitkräfte und alle mit Lücken im Lebenslauf.</p>
+            <p style={{ margin: 0 }}>Gute Nachricht: Es gibt Hilfe vom Staat, und ab 2027 wird sie besser. <strong style={{ color: 'var(--text)' }}>Das neue Altersvorsorgedepot</strong> löst ab dem 1. Januar 2027 die Riester-Rente ab. Du kannst dann mit staatlicher Förderung in ETFs sparen, ohne teure Versicherungshülle und ohne Garantiezwang. Neue Riester-Verträge gibt es nicht mehr. <strong style={{ color: 'var(--text)' }}>Die Frühstart-Rente</strong> zahlt Kindern ab 6 Jahren 10 € im Monat in ein eigenes Vorsorgedepot. <strong style={{ color: 'var(--text)' }}>Die Aktivrente</strong> gilt seit 2026: Wer nach Erreichen der Regelaltersgrenze weiterarbeitet, kann bis zu 2.000 € im Monat steuerfrei dazuverdienen. Die genauen Förderbeträge findest du bei der Verbraucherzentrale oder der Deutschen Rentenversicherung.</p>
+            <p style={{ margin: 0 }}>Auch die <strong style={{ color: 'var(--text)' }}>betriebliche Altersvorsorge</strong> lohnt einen zweiten Blick. Deine Beiträge sind bis zu einer Grenze steuer- und abgabenfrei, und dein Arbeitgeber muss mindestens 15 % drauflegen. Der Haken: Im Alter zahlst du Steuern und den vollen Kranken- und Pflegebeitrag auf die Auszahlung, und die Kosten mancher Verträge sind hoch. Frag deinen Arbeitgeber nach den konkreten Konditionen und rechne nach, bevor du unterschreibst.</p>
+            <p style={{ margin: 0 }}>Für alles, was darüber hinausgeht, ist ein eigenes Depot mit einem breit gestreuten Welt-ETF der einfachste Weg. Bei Aktien-ETFs zahlst du effektiv rund 18,5 % Steuer auf Gewinne, weil 30 % steuerfrei bleiben. Die ersten 1.000 € Gewinn im Jahr sind ganz steuerfrei. Viel wichtiger als die Steuer sind die Kosten: 1,5 % Gebühren im Jahr statt 0,2 % kosten dich über 30 Jahre leicht ein Viertel deines Endvermögens.</p>
+            <p style={{ margin: 0 }}>Die häufigsten Fehler sind: zu spät anfangen, zu viel für Gebühren zahlen und in Krisen verkaufen. Ein einfacher Sparplan, den du einfach weiterlaufen lässt, schlägt auf lange Sicht die meisten aktiv gemanagten Fonds. Probier oben aus, was deine Sparrate, die Zeit und die Rendite ausmachen. Der Rechner ersetzt keine Beratung, aber er zeigt dir, worauf es ankommt.</p>
           </div>
         </div>
 

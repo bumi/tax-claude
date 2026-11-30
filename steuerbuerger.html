@@ -291,75 +291,138 @@ svg text { font-family: var(--mono); }
 <script type="text/babel">
 const { useState, useEffect, useRef, useCallback } = React;
 
-// ── GERMAN TAX MATH 2024 (Steuerfortentwicklungsgesetz) ─────────────────────
-// Source: EStG §32a (2024), lohn-info.de/einkommensteuertarif_2024.html
-function calcIncomeTax(annual) {
-  if (annual <= 11784) return 0;
-  if (annual <= 17005) {
-    const y = (annual - 11784) / 10000;
-    return Math.round((954.80 * y + 1400) * y);
-  }
-  if (annual <= 66760) {
-    const z = (annual - 17005) / 10000;
-    return Math.round((181.19 * z + 2397) * z + 991.21);
-  }
-  if (annual <= 277825) return Math.round(0.42 * annual - 10636.31);
-  return Math.round(0.45 * annual - 18971.06);
+// ── GERMAN TAX MATH 2026 ─────────────────────────────────────────────────────
+// Annahmen: Steuerklasse I, ledig, kinderlos (ab 23), gesetzlich versichert,
+// keine Kirchensteuer, keine weiteren Freibeträge.
+// Quellen: §32a EStG i.d.F. Steuerfortentwicklungsgesetz (Tarif 2026),
+// SV-Rechengrößenverordnung 2026, §39b EStG (Vorsorgepauschale), §4 SolZG.
+const P = {
+  year: 2026,
+  bbgKV: 69750,      // Beitragsbemessungsgrenze Kranken-/Pflegevers. (Jahr)
+  bbgRV: 101400,     // Beitragsbemessungsgrenze Renten-/Arbeitslosenvers. (Jahr, bundeseinheitlich)
+  kvGeneral: 0.146,  // allgemeiner KV-Beitragssatz (AN + AG)
+  kvReduced: 0.140,  // ermäßigter Satz — Basis der Vorsorgepauschale
+  kvZusatz: 0.029,   // durchschnittlicher Zusatzbeitrag 2026
+  pvTotal: 0.036,    // Pflegeversicherung (AN + AG)
+  pvChildless: 0.006,// Kinderlosenzuschlag (nur AN)
+  rvTotal: 0.186,    // Rentenversicherung (AN + AG)
+  avTotal: 0.026,    // Arbeitslosenversicherung (AN + AG)
+  werbungskosten: 1230, // Arbeitnehmer-Pauschbetrag
+  sonderausgaben: 36,   // Sonderausgaben-Pauschbetrag
+  soliFreigrenze: 20350,// Soli-Freigrenze (Einkommensteuer-Betrag, ledig)
+  midiLow: 603, midiHigh: 2000, // Übergangsbereich (Midijob), Monat
+};
+// Monatliche Beitragssätze für AN und AG (für Anzeige & Rechnung)
+const RATES = {
+  kvAN: P.kvGeneral / 2 + P.kvZusatz / 2,          // 8,75 %
+  kvAG: P.kvGeneral / 2 + P.kvZusatz / 2,          // 8,75 %
+  pvAN: P.pvTotal / 2 + P.pvChildless,             // 2,4 %
+  pvAG: P.pvTotal / 2,                             // 1,8 %
+  rvAN: P.rvTotal / 2, rvAG: P.rvTotal / 2,        // je 9,3 %
+  avAN: P.avTotal / 2, avAG: P.avTotal / 2,        // je 1,3 %
+};
+// Effektive MwSt-Quote auf typische Konsumausgaben: Kaltmiete ist steuerfrei,
+// Lebensmittel 7 %, der Rest 19 %. Im Schnitt stecken rund 11 % MwSt in den Ausgaben
+// eines Haushalts (statt 15,97 % bei reinem 19-%-Konsum).
+const VAT_EFFECTIVE = 0.11;
+const pct = (r, d = 2) => (r * 100).toFixed(d).replace('.', ',').replace(/,?0+$/, '') + '%';
+
+// Einkommensteuer-Grundtarif 2026 auf das zu versteuernde Einkommen (zvE)
+function calcIncomeTax(zvE) {
+  const x = Math.floor(Math.max(0, zvE));
+  let t;
+  if (x <= 12348) t = 0;
+  else if (x <= 17799) { const y = (x - 12348) / 10000; t = (914.51 * y + 1400) * y; }
+  else if (x <= 69878) { const z = (x - 17799) / 10000; t = (173.10 * z + 2397) * z + 1034.87; }
+  else if (x <= 277825) t = 0.42 * x - 11135.63;
+  else t = 0.45 * x - 19470.38;
+  return Math.floor(t);
 }
 
-// Source: lohn-info.de/sozialversicherungsbeitraege2024.html
-function calcSocial(annual) {
-  const kvCap = 62100, rvCap = 90600;
-  const kv = Math.min(annual, kvCap) * 0.0815; // 7.3% + 0.85% avg. Zusatzbeitrag (1,7%/2)
-  const pv = Math.min(annual, kvCap) * 0.023;  // 1.7% + 0.6% Kinderlosenzuschlag
-  const rv = Math.min(annual, rvCap) * 0.093;
-  const av = Math.min(annual, rvCap) * 0.013;
-  return Math.round(kv + pv + rv + av);
+function calcSoli(it) {
+  if (it <= P.soliFreigrenze) return 0;
+  return Math.floor(Math.min(it * 0.055, 0.119 * (it - P.soliFreigrenze)));
 }
 
-// Arbeitgeberanteil: same BBG caps, but PV without Kinderlosenzuschlag
-function calcEmployerSocial(annual) {
-  const kvCap = 62100, rvCap = 90600;
-  const kv = Math.min(annual, kvCap) * 0.0815; // 7.3% + 0.85% avg. Zusatzbeitrag (1,7%/2)
-  const pv = Math.min(annual, kvCap) * 0.017;  // 1.7% (kein Kinderlosenzuschlag)
-  const rv = Math.min(annual, rvCap) * 0.093;
-  const av = Math.min(annual, rvCap) * 0.013;
-  return Math.round(kv + pv + rv + av);
+// Im Übergangsbereich (Midijob) zahlt der AN Beiträge nur auf eine reduzierte Bemessungsgrundlage
+function employeeBase(monthly) {
+  if (monthly > P.midiLow && monthly <= P.midiHigh) {
+    return P.midiHigh / (P.midiHigh - P.midiLow) * (monthly - P.midiLow);
+  }
+  return monthly;
+}
+
+// Sozialabgaben pro Jahr, aufgeteilt nach Zweigen
+function calcSocialParts(annual) {
+  const anBase = employeeBase(annual / 12) * 12;
+  const kvAN = Math.min(anBase, P.bbgKV), rvAN = Math.min(anBase, P.bbgRV);
+  const kvAG = Math.min(annual, P.bbgKV), rvAG = Math.min(annual, P.bbgRV);
+  const an = { kv: kvAN * RATES.kvAN, pv: kvAN * RATES.pvAN, rv: rvAN * RATES.rvAN, av: rvAN * RATES.avAN };
+  const ag = { kv: kvAG * RATES.kvAG, pv: kvAG * RATES.pvAG, rv: rvAG * RATES.rvAG, av: rvAG * RATES.avAG };
+  return { an, ag, anBaseKV: kvAN };
+}
+const sumParts = p => p.kv + p.pv + p.rv + p.av;
+function calcSocial(annual) { return Math.round(sumParts(calcSocialParts(annual).an)); }
+function calcEmployerSocial(annual) { return Math.round(sumParts(calcSocialParts(annual).ag)); }
+
+// Vorsorgepauschale (vereinfachte Lohnsteuer-Logik ab 2026, §39b Abs. 2 EStG)
+function calcVorsorgepauschale(annual) {
+  const { an, anBaseKV } = calcSocialParts(annual);
+  const kvpv = anBaseKV * (P.kvReduced / 2 + P.kvZusatz / 2) + an.pv;
+  const rest = Math.max(kvpv, Math.min(kvpv + an.av, 1900));
+  return Math.ceil(an.rv + rest);
+}
+
+function calcZvE(annual) {
+  return Math.max(0, annual - P.werbungskosten - P.sonderausgaben - calcVorsorgepauschale(annual));
+}
+
+function calcAnnual(annual) {
+  const it = calcIncomeTax(calcZvE(annual));
+  const soli = calcSoli(it);
+  const soc = calcSocial(annual);
+  return { it, soli, soc, net: annual - it - soli - soc };
 }
 
 function calcAll(monthly) {
   const g = monthly * 12;
-  const it = calcIncomeTax(g);
-  // Soli: Freigrenze 18.130 €, Milderungszone bis ~33.710 €, darüber 5,5%
-  // Source: §4 SolZG, haufe.de/solidaritaetszuschlag-milderungszone
-  const soli = it <= 18130 ? 0
-    : Math.round(Math.min(it * 0.055, 0.119 * (it - 18130)));
-  const soc = calcSocial(g);
+  const { it, soli, soc, net } = calcAnnual(g);
+  const parts = calcSocialParts(g);
   const empSoc = calcEmployerSocial(g);
-  const net = g - it - soli - soc;
-  const laborCost = g + empSoc; // What the employer actually pays
+  const laborCost = g + empSoc; // Was der Arbeitgeber tatsächlich zahlt
+  const m = v => Math.round(v / 12);
   return {
     gross: monthly,
-    incomeTax: Math.round(it / 12),
-    soli: Math.round(soli / 12),
-    social: Math.round(soc / 12),
-    employerSocial: Math.round(empSoc / 12),
-    laborCost: Math.round(laborCost / 12),
-    net: Math.round(net / 12),
+    zvE: calcZvE(g),
+    incomeTax: m(it),
+    soli: m(soli),
+    social: m(soc),
+    employerSocial: m(empSoc),
+    laborCost: m(laborCost),
+    net: m(net),
+    an: { kv: m(parts.an.kv), pv: m(parts.an.pv), rv: m(parts.an.rv), av: m(parts.an.av) },
+    ag: { kv: m(parts.ag.kv), pv: m(parts.ag.pv), rv: m(parts.ag.rv), av: m(parts.ag.av) },
     annualGross: g, annualIT: it, annualSoli: soli, annualSocial: soc, annualNet: net,
     annualEmployerSocial: empSoc, annualLaborCost: laborCost,
     effectiveRate: ((it + soli + soc) / g * 100),
-    totalStateRate: ((it + soli + soc + empSoc) / laborCost * 100), // vs. labor cost
+    totalStateRate: ((it + soli + soc + empSoc) / laborCost * 100), // bezogen auf Arbeitskosten
     marginalRate: calcMarginal(g),
+    marginalTotal: calcMarginalTotal(g),
   };
 }
 
+// Grenzsteuersatz (Einkommensteuer + Soli) — numerisch: was kosten die nächsten 100 € Brutto?
 function calcMarginal(annual) {
-  if (annual <= 11784) return 0;
-  if (annual <= 17005) { const y=(annual-11784)/10000; return Math.min(100,(954.80*2*y+1400)/100); }
-  if (annual <= 66760) { const z=(annual-17005)/10000; return Math.min(100,(181.19*2*z+2397)/100); }
-  if (annual <= 277825) return 42;
-  return 45;
+  const step = 1200;
+  const a = calcAnnual(annual), b = calcAnnual(annual + step);
+  return Math.max(0, ((b.it + b.soli) - (a.it + a.soli)) / step * 100);
+}
+
+// Grenzbelastung inkl. AN-Sozialabgaben: wie viel von 100 € mehr Brutto kommt NICHT netto an?
+function calcMarginalTotal(annual) {
+  const step = 1200;
+  const a = calcAnnual(annual), b = calcAnnual(annual + step);
+  return Math.max(0, (1 - (b.net - a.net) / step) * 100);
 }
 
 function fmt(n, digits=0) {
@@ -367,51 +430,49 @@ function fmt(n, digits=0) {
 }
 
 // ── GOVT SPENDING DATA ────────────────────────────────────────────────────────
-// Source: Bundeshaushaltsplan 2024, bundeshaushalt.de, bundestag.de
-// Total: 476,81 Mrd. €. Percentages based on Einzelpläne (Soll 2024).
+// Quelle: Haushaltsgesetz 2026 (Bundestag, 28.11.2025), Einzelpläne Soll 2026.
+// Gesamt: 524,54 Mrd. €. Prozent = Einzelplan / Gesamtausgaben.
 const SPENDING = [
-  { name: "Arbeit & Soziales", pct: 36.0, color: "#c0392b", desc: "Bürgergeld, Renten, Sozialhilfe (EP 11: 171,7 Mrd.)" },
-  { name: "Militär", pct: 10.9, color: "#a93226", desc: "Bundeswehr, NATO-Verpflichtungen (EP 14: 52,0 Mrd.)" },
-  { name: "Zinsen & Schulden", pct: 8.3, color: "#96281b", desc: "Schuldendienst des Bundes (EP 32: 39,6 Mrd.)" },
-  { name: "Verkehr & Digital", pct: 7.5, color: "#d35400", desc: "Autobahnen, Schiene, Internet (EP 12: 35,8 Mrd.)" },
-  { name: "Bildung & Forschung", pct: 4.7, color: "#f39c12", desc: "Hochschulen, Grundlagenforschung (EP 30: 22,3 Mrd.)" },
-  { name: "Internationales", pct: 3.8, color: "#9a7d0a", desc: "Entwicklungshilfe, Diplomatie (EP 05+23: 18,2 Mrd.)" },
-  { name: "Gesundheit", pct: 3.4, color: "#e67e22", desc: "GKV-Zuschuss, Pflegeversicherung (EP 15: 16,2 Mrd.)" },
-  { name: "Inneres & Migration", pct: 2.9, color: "#b7950b", desc: "Polizei, Asylkosten (EP 06: 13,8 Mrd.)" },
-  { name: "Wirtschaft & Energie", pct: 1.8, color: "#7d6608", desc: "Subventionen, Energiewende (EP 09: 8,8 Mrd.)" },
-  { name: "Sonstiges", pct: 20.7, color: "#5d4e37", desc: "Familie, Landwirtschaft, Umwelt, Wohnen, Finanzverwaltung u.a." },
+  { name: "Arbeit & Soziales", pct: 37.6, color: "#c0392b", desc: "Rentenzuschüsse, Bürgergeld/Grundsicherung (EP 11: 197,3 Mrd.)" },
+  { name: "Militär", pct: 15.8, color: "#a93226", desc: "Bundeswehr, NATO (EP 14: 82,7 Mrd. — plus 25,5 Mrd. aus dem Sondervermögen)" },
+  { name: "Zinsen & Schulden", pct: 6.4, color: "#96281b", desc: "Schuldendienst des Bundes (EP 32: 33,7 Mrd., davon ~30 Mrd. Zinsen)" },
+  { name: "Verkehr & Digital", pct: 5.6, color: "#d35400", desc: "Straße, Schiene, Digitales (EP 12 + Digitalministerium: 29,3 Mrd. — plus Sondervermögen Infrastruktur)" },
+  { name: "Bildung & Forschung", pct: 4.2, color: "#f39c12", desc: "Forschung, Technologie, Raumfahrt (EP 30: 21,8 Mrd.)" },
+  { name: "Internationales", pct: 3.1, color: "#9a7d0a", desc: "Entwicklungszusammenarbeit, Diplomatie (EP 05+23: 16,1 Mrd.)" },
+  { name: "Gesundheit", pct: 4.2, color: "#e67e22", desc: "GKV-Zuschuss, Darlehen an Kranken- & Pflegekassen (EP 15: 21,8 Mrd.)" },
+  { name: "Inneres & Migration", pct: 3.0, color: "#b7950b", desc: "Polizei, Asyl, Katastrophenschutz (EP 06: 15,8 Mrd.)" },
+  { name: "Wirtschaft & Energie", pct: 1.1, color: "#7d6608", desc: "Mittelstand, Energie, Luftfahrt (EP 09: 5,9 Mrd.)" },
+  { name: "Sonstiges", pct: 19.0, color: "#5d4e37", desc: "Allg. Finanzverwaltung, Familie & Bildung, Landwirtschaft, Wohnen, Umwelt u.a." },
 ];
 
 const SPENDING_DETAILS = {
   "Arbeit & Soziales": {
-    explanation: "Das ist der mit Abstand größte Posten im Bundeshaushalt. Da die Rentenbeiträge allein nicht mehr ausreichen, schießt der Bund jedes Jahr über 100 Milliarden Euro als Zuschuss in die Rentenversicherung — direkt aus deinen Steuern. Hinzu kommen Bürgergeld, Grundsicherung und zahlreiche weitere Sozialleistungen.",
-    fact: "Der Bundeszuschuss zur Rentenversicherung (~100 Mrd. €) übersteigt die Militärausgaben (~52 Mrd.) um fast das Doppelte.",
+    explanation: "Der mit Abstand größte Posten im Bundeshaushalt. Die Rentenbeiträge reichen schon lange nicht mehr aus, um alle Renten zu bezahlen. Deshalb überweist der Bund 2026 rund 127 Milliarden Euro an die Rentenversicherung — fast zwei Drittel dieses Etats, bezahlt aus deinen Steuern. Dazu kommen Bürgergeld bzw. die neue Grundsicherung und die Grundsicherung im Alter.",
+    fact: "Die Zahlungen an die Rentenversicherung (~127 Mrd. €) sind höher als der Verteidigungsetat (82,7 Mrd.) und der Forschungsetat (21,8 Mrd.) zusammen.",
     items: [
-      { name: "Bundeszuschuss Rentenversicherung", pct: 44 },
-      { name: "Bürgergeld & Grundsicherung", pct: 18 },
-      { name: "Eingliederungshilfe / Pflege", pct: 10 },
-      { name: "Kinderzuschlag & Familienhilfen", pct: 8 },
-      { name: "Arbeitsmarktprogramme", pct: 7 },
-      { name: "Sonstiges Soziales", pct: 13 },
+      { name: "Zuschüsse an die Rentenversicherung", pct: 65 },
+      { name: "Bürgergeld / Grundsicherung für Arbeitsuchende", pct: 22 },
+      { name: "Grundsicherung im Alter & bei Erwerbsminderung", pct: 6 },
+      { name: "Arbeitsmarkt, Teilhabe & Sonstiges", pct: 7 },
     ],
   },
   "Militär": {
-    explanation: "Nach dem russischen Angriff auf die Ukraine wurde der Militäretat massiv erhöht. Deutschland ist seit 2024 erstmals wieder beim NATO-Ziel von 2% des BIP angekommen. Das Geld fließt in Ausrüstung der Bundeswehr, Personalkosten, NATO-Beiträge und Rüstungsinvestitionen.",
-    fact: "2024 gibt Deutschland erstmals seit Jahrzehnten wieder 2% des BIP fürs Militär aus — das entspricht ca. 90 Mrd. Euro inkl. Sondervermögen.",
+    explanation: "Seit dem russischen Angriff auf die Ukraine steigt der Militäretat steil. 2026 sind es 82,7 Mrd. € im regulären Haushalt plus 25,5 Mrd. € aus dem Sondervermögen Bundeswehr — zusammen über 108 Mrd. €. Beim NATO-Gipfel 2025 haben sich die Mitglieder verpflichtet, bis 2035 3,5 % des BIP für Verteidigung auszugeben (plus 1,5 % für verwandte Infrastruktur).",
+    fact: "2021 lag der Verteidigungsetat noch bei rund 47 Mrd. €. 2026 sind es inklusive Sondervermögen über 108 Mrd. € — mehr als doppelt so viel.",
     items: [
-      { name: "Personal (Soldaten & Beamte)", pct: 35 },
-      { name: "Rüstungsbeschaffung", pct: 28 },
-      { name: "Betrieb & Infrastruktur", pct: 20 },
-      { name: "NATO-Beitrag & Auslandseinsätze", pct: 12 },
-      { name: "Forschung & Entwicklung", pct: 5 },
+      { name: "Rüstungsbeschaffung & Ausrüstung", pct: 35 },
+      { name: "Personal (Soldaten & Beamte)", pct: 30 },
+      { name: "Betrieb & Infrastruktur", pct: 22 },
+      { name: "NATO, Auslandseinsätze & Ukraine-Hilfe", pct: 9 },
+      { name: "Forschung & Entwicklung", pct: 4 },
     ],
   },
   "Zinsen & Schulden": {
-    explanation: "Deutschland hat über 2,4 Billionen Euro Staatsschulden angehäuft. Jedes Jahr müssen Milliarden Euro nur für Zinsen gezahlt werden — Geld, das für nichts anderes genutzt werden kann. Mit dem Anstieg der Zinsen seit 2022 hat sich dieser Posten massiv verteuert.",
-    fact: "Allein die Zinsen auf Bundesschulden kosteten 2024 ca. 40 Mrd. Euro — das ist mehr als das gesamte Bildungsbudget.",
+    explanation: "Bund, Länder und Gemeinden haben zusammen über 2,6 Billionen Euro Schulden. Allein der Bund zahlt dafür 2026 rund 30 Milliarden Euro Zinsen — Geld, das für nichts anderes zur Verfügung steht. Weil jetzt viel neues Geld über Sondervermögen geliehen wird, steigt dieser Posten in den nächsten Jahren deutlich.",
+    fact: "2021 zahlte der Bund nur rund 4 Mrd. € Zinsen. 2026 sind es ~30 Mrd., für 2027 sind schon ~42 Mrd. € Schuldendienst eingeplant.",
     items: [
-      { name: "Zinszahlungen auf Bundesanleihen", pct: 85 },
-      { name: "Tilgungen & sonstige Schuldenkosten", pct: 15 },
+      { name: "Zinszahlungen auf Bundeswertpapiere", pct: 90 },
+      { name: "Sonstige Kosten der Schuldenverwaltung", pct: 10 },
     ],
   },
   "Verkehr & Digital": {
@@ -426,24 +487,22 @@ const SPENDING_DETAILS = {
     ],
   },
   "Gesundheit": {
-    explanation: "Der Bund beteiligt sich an den Kosten der gesetzlichen Krankenversicherung durch einen Bundeszuschuss. Die eigentlichen GKV-Kosten (~320 Mrd. €/Jahr) werden hauptsächlich über Beiträge finanziert — was du hier siehst, ist nur der Steuerzuschuss. 2024 sank der Etat stark (von 24,5 auf 16,2 Mrd.) nach Ende der Pandemieausgaben.",
-    fact: "Der GKV-Bundeszuschuss beträgt jährlich ca. 14,5 Mrd. Euro — ohne ihn würden die Kassenbeiträge noch höher ausfallen.",
+    explanation: "Die gesetzlichen Krankenkassen kosten über 340 Mrd. € im Jahr. Das meiste davon zahlst du direkt über deine Beiträge. Hier siehst du nur, was der Bund zusätzlich aus Steuern beisteuert: den festen Bundeszuschuss von 14,5 Mrd. € und Milliarden-Darlehen an Kranken- und Pflegekassen, damit die Beiträge nicht noch stärker steigen.",
+    fact: "Der Zusatzbeitrag der Krankenkassen lag 2026 im Schnitt bei 2,9 % — so hoch wie nie. Ohne die Steuermilliarden wäre er noch höher.",
     items: [
-      { name: "Bundeszuschuss GKV", pct: 58 },
-      { name: "Pflegeversicherung (Zuschuss)", pct: 18 },
-      { name: "Krankenhausreform & Investitionen", pct: 14 },
-      { name: "Pandemievorsorge & Arzneimittel", pct: 10 },
+      { name: "Bundeszuschuss GKV", pct: 67 },
+      { name: "Darlehen an Kranken- & Pflegekassen", pct: 25 },
+      { name: "Prävention, Arzneimittel & Sonstiges", pct: 8 },
     ],
   },
   "Bildung & Forschung": {
-    explanation: "Deutschland gibt im internationalen Vergleich relativ wenig Bundesgeld für Bildung aus — da Bildung Ländersache ist. Der Bund finanziert hauptsächlich Hochschulen (BAföG, Hochschulpakt), Grundlagenforschung (DFG, Max-Planck, Fraunhofer) sowie die Digitalisierung von Schulen.",
-    fact: "Obwohl Bildung als Zukunftsinvestition gilt, macht sie unter 5% des Bundeshaushalts aus — kaum mehr als die Hälfte der Zinsen auf Staatsschulden.",
+    explanation: "Schulen und Hochschulen sind Sache der Länder. Der Bund finanziert vor allem Forschung: Max-Planck, Fraunhofer, Helmholtz, die DFG, dazu Technologie und Raumfahrt. Seit 2025 liegen BAföG und Bildungsprogramme im Ministerium für Bildung und Familie (EP 17) und stecken hier unter „Sonstiges“.",
+    fact: "Der Forschungsetat (21,8 Mrd. €) ist kleiner als das, was der Bund 2026 allein an Zinsen zahlt (~30 Mrd. €).",
     items: [
-      { name: "Hochschulen & BAföG", pct: 30 },
-      { name: "Grundlagenforschung (DFG, MPG)", pct: 25 },
-      { name: "Angewandte Forschung (Fraunhofer)", pct: 18 },
-      { name: "Digitalpakt Schulen", pct: 12 },
-      { name: "Berufsbildung & Weiterbildung", pct: 15 },
+      { name: "Forschungsorganisationen (MPG, Fraunhofer, Helmholtz, DFG)", pct: 45 },
+      { name: "Technologie- & Innovationsförderung", pct: 25 },
+      { name: "Raumfahrt", pct: 12 },
+      { name: "Hochschulforschung & Exzellenzstrategie", pct: 18 },
     ],
   },
   "Inneres & Migration": {
@@ -564,7 +623,7 @@ function MarginalChart({ monthly }) {
   const points = [];
   for (let m = 0; m <= maxSal; m += 200) {
     const a = m * 12;
-    points.push({ x: m, y: calcMarginal(a) + (calcSocial(Math.min(a,90600*1.01)) / Math.max(a,1) * 100) });
+    points.push({ x: m, y: calcMarginalTotal(a) });
   }
   const xScale = v => pad.left + (v / maxSal) * (w - pad.left - pad.right);
   const yScale = v => pad.top + (1 - v / 70) * (h - pad.top - pad.bottom);
@@ -598,7 +657,7 @@ function MarginalChart({ monthly }) {
       </svg>
       <div style={{ marginTop: 12, fontSize: 12, color: 'var(--text-dim)', lineHeight: 1.6 }}>
         Zur Veranschaulichung werden hier Steuern und Sozialabgaben zusammen dargestellt. Sozialabgaben sind keine Steuern im engeren Sinne — sie fließen in soziale Absicherung (Rente, Arbeitslosigkeit) und das Gesundheitssystem (Kranken- und Pflegeversicherung).
-        Ab ca. 5.200 €/Mo. sinkt die Kurve wieder: Sozialabgaben sind bei der Beitragsbemessungsgrenze gedeckelt (KV/PV: 62.100 €, RV/AV: 90.600 €/Jahr). Wer mehr verdient, zahlt prozentual weniger Sozialabgaben — <strong style={{ color: 'var(--text)' }}>Gutverdiener werden relativ entlastet</strong>.
+        Zwei Knicke fallen auf: Ab {fmt(P.bbgKV / 12)} €/Monat zahlst du auf jeden weiteren Euro keine Kranken- und Pflegebeiträge mehr, ab {fmt(P.bbgRV / 12)} €/Monat auch keine Renten- und Arbeitslosenbeiträge (Beitragsbemessungsgrenzen {P.year}). Danach bleibt nur noch die Steuer. Deshalb sinkt die Kurve für Gutverdiener: <strong style={{ color: 'var(--text)' }}>Wer sehr viel verdient, gibt vom letzten Euro weniger ab als die Mittelschicht.</strong>
       </div>
     </div>
   );
@@ -784,7 +843,7 @@ function VatSection({ taxes, spendPct, setSpendPct }) {
   const net = taxes.net;
   const spending = net * spendPct / 100;
   const saving = net - spending;
-  const vatInSpending = spending * 19 / 119;
+  const vatInSpending = spending * VAT_EFFECTIVE;
   const netPurchasing = spending - vatInSpending;
   const totalStateTake = taxes.incomeTax + taxes.soli + taxes.social + taxes.employerSocial + vatInSpending;
   const trueTakeRate = (totalStateTake / taxes.laborCost * 100);
@@ -817,7 +876,7 @@ function VatSection({ taxes, spendPct, setSpendPct }) {
               <span className="vat-row-value mono">{fmt(spending)} €</span>
             </div>
             <div className="vat-row" style={{ background: 'rgba(232,65,42,0.1)', borderColor: 'rgba(232,65,42,0.3)' }}>
-              <span className="vat-row-label red">← MwSt. darin (19%)</span>
+              <span className="vat-row-label red">← MwSt. darin (Ø ~11%)</span>
               <span className="vat-row-value mono red">{fmt(vatInSpending)} €</span>
             </div>
             <div className="vat-row" style={{ background: 'rgba(74,190,100,0.06)', borderColor: 'rgba(74,190,100,0.2)' }}>
@@ -883,7 +942,8 @@ function SavingsChart({ taxes }) {
   const annualSaving = monthlySaving * 12;
 
   const CGT_RATE = 0.26375; // Abgeltungssteuer + Soli
-  const FREIBETRAG = 1000; // annual
+  const FREIBETRAG = 1000; // Sparerpauschbetrag (vereinfacht: einmal beim Verkauf)
+  const TEILFREISTELLUNG = 0.3; // Aktienfonds/-ETFs
 
   const points = Array.from({ length: years + 1 }, (_, yr) => {
     let nominal = 0;
@@ -895,7 +955,8 @@ function SavingsChart({ taxes }) {
     }
     const real = nominal / Math.pow(1 + inflation / 100, yr);
     const gains = Math.max(0, nominal - principal);
-    const taxableGains = Math.max(0, gains - FREIBETRAG);
+    // Aktien-ETF: 30 % Teilfreistellung (§20 InvStG) → effektiv 18,46 % auf den Gewinn
+    const taxableGains = Math.max(0, gains * (1 - TEILFREISTELLUNG) - FREIBETRAG);
     const afterTax = nominal - taxableGains * CGT_RATE;
     const afterTaxReal = afterTax / Math.pow(1 + inflation / 100, yr);
     return { yr, nominal, real, afterTax, afterTaxReal, principal };
@@ -972,7 +1033,7 @@ function SavingsChart({ taxes }) {
               <span className="mono">{fmt(last.nominal)} €</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, borderTop: '1px solid var(--border)', paddingTop: 12 }}>
-              <span style={{ color: 'var(--red)' }}>− Abgeltungssteuer (26,375%)</span>
+              <span style={{ color: 'var(--red)' }}>− Abgeltungssteuer (Aktien-ETF, eff. 18,46%)</span>
               <span className="mono red">− {fmt(last.nominal - last.afterTax)} €</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
@@ -1074,23 +1135,23 @@ function SavingsChart({ taxes }) {
 // Source: Bundeshaushaltsplan 2024 (bundeshaushalt.de), bundestag.de
 const COMPARE_DATA = {
   base: {
-    label: "Regulärer Haushalt 2024",
+    label: "Regulärer Haushalt 2026",
     items: [
-      { name: "Militär", amount: 52, color: "#a93226", note: "Bundeswehr, NATO (EP 14)" },
-      { name: "Zinsen & Schulden", amount: 40, color: "#96281b", note: "Schuldendienst (EP 32: 39,6 Mrd.)" },
-      { name: "Bildung & Forschung", amount: 22, color: "#2980b9", note: "Nur Bundesanteil — Bildung ist Ländersache! (EP 30)" },
-      { name: "Gesundheit", amount: 16, color: "#27ae60", note: "GKV-Zuschuss, Pflege (EP 15: 16,2 Mrd. — stark gesunken nach Ende der Pandemieausgaben)" },
-      { name: "Infrastruktur", amount: 36, color: "#16a085", note: "Schiene, Straßen, Digital (EP 12: 35,8 Mrd.)" },
+      { name: "Militär", amount: 83, color: "#a93226", note: "Bundeswehr, NATO (EP 14: 82,7 Mrd.)" },
+      { name: "Zinsen & Schulden", amount: 34, color: "#96281b", note: "Schuldendienst (EP 32: 33,7 Mrd.)" },
+      { name: "Bildung & Forschung", amount: 22, color: "#2980b9", note: "Forschung (EP 30). Schulen & Hochschulen sind Ländersache!" },
+      { name: "Gesundheit", amount: 22, color: "#27ae60", note: "GKV-Zuschuss + Darlehen an Kranken- & Pflegekassen (EP 15: 21,8 Mrd.)" },
+      { name: "Infrastruktur", amount: 29, color: "#16a085", note: "Schiene, Straßen, Digital (EP 12 + Digitalministerium: 29,3 Mrd.)" },
     ],
   },
   sonder: {
-    label: "Mit Sondervermögen (annualisiert)",
+    label: "Mit Sondervermögen (Plan 2026)",
     items: [
-      { name: "Militär", amount: 72, color: "#a93226", note: "52 Mrd. regulär + 20 Mrd. Sondervermögen (100 Mrd./5 J.)", sonder: 20 },
-      { name: "Zinsen & Schulden", amount: 58, color: "#96281b", note: "40 Mrd. + ~18 Mrd. Zinsen auf neue Sonderschulden (600 Mrd. × ~3%)", sonder: 18 },
-      { name: "Bildung & Forschung", amount: 22, color: "#2980b9", note: "Kein Sondervermögen — unverändert. Bildung ist Ländersache!" },
-      { name: "Gesundheit", amount: 16, color: "#27ae60", note: "Kein Sondervermögen — unverändert" },
-      { name: "Infrastruktur", amount: 86, color: "#16a085", note: "36 Mrd. regulär + 50 Mrd. Sondervermögen (500 Mrd./10 J.)", sonder: 50 },
+      { name: "Militär", amount: 108, color: "#a93226", note: "82,7 Mrd. regulär + 25,5 Mrd. Sondervermögen Bundeswehr", sonder: 25 },
+      { name: "Zinsen & Schulden", amount: 42, color: "#96281b", note: "2027 steigt der Schuldendienst bereits auf ~42 Mrd. € (Haushaltsausschuss Nov. 2026) — Tendenz weiter steigend", sonder: 8 },
+      { name: "Bildung & Forschung", amount: 22, color: "#2980b9", note: "Kein eigenes Sondervermögen. Schulen & Hochschulen sind Ländersache!" },
+      { name: "Gesundheit", amount: 22, color: "#27ae60", note: "Kein Sondervermögen (nur Krankenhaus-Mittel über den Infrastruktur-Topf)" },
+      { name: "Infrastruktur", amount: 87, color: "#16a085", note: "29,3 Mrd. regulär + 58 Mrd. Sondervermögen Infrastruktur & Klimaneutralität (Plan 2026, inkl. Zuführung an den Klimafonds)", sonder: 58 },
     ],
   },
 };
@@ -1532,7 +1593,7 @@ function SpendingComparison({ taxes }) {
         <div style={{ marginBottom: 8, padding: '16px 20px', background: 'rgba(192,57,43,0.08)', borderRadius: 10, border: '1px solid rgba(192,57,43,0.2)' }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', marginBottom: 8 }}>Prognose: Kann das so weitergehen?</div>
           <div style={{ fontSize: 13, color: 'var(--text-dim)', lineHeight: 1.7, marginBottom: 12 }}>
-            Die kurze Antwort: <strong style={{ color: '#c0392b' }}>Nein</strong> — nicht ohne Anpassungen. Schon jetzt verschlingt der Rentenzuschuss ein Drittel aller Steuereinnahmen. Der Beitragssatz soll bis 2035 auf 22,3% steigen (aktuell: 18,6%), und ohne Reformen könnte der Zuschuss laut Sachverständigenrat auf <strong style={{ color: '#c0392b' }}>7,3% des BIP bis 2080</strong> wachsen (aktuell: ~3%). Die drei Stellschrauben — höhere Beiträge, niedrigere Renten oder späteres Rentenalter — sind alle politisch schmerzhaft. Das 2023 eingeführte „Generationenkapital" (Aktienrente) soll ab 2036 ~10 Mrd. €/Jahr beisteuern — bei einem 128-Milliarden-Problem kaum mehr als ein Tropfen.
+            Die kurze Antwort: <strong style={{ color: '#c0392b' }}>Nein</strong> — nicht ohne Anpassungen. Laut ifo-Institut fließt bald jeder dritte Steuer-Euro des Bundes in die Rente. Der Beitragssatz soll bis 2035 auf 22,3% steigen (aktuell: 18,6%), und ohne Reformen könnte der Zuschuss laut Sachverständigenrat auf <strong style={{ color: '#c0392b' }}>7,3% des BIP bis 2080</strong> wachsen (aktuell: ~3%). Die drei Stellschrauben — höhere Beiträge, niedrigere Renten oder späteres Rentenalter — sind alle politisch schmerzhaft. Das 2023 geplante „Generationenkapital" (Aktienrente) wurde nie umgesetzt. Stattdessen setzt die Politik ab 2027 auf private Vorsorge: das neue staatlich geförderte Altersvorsorgedepot (Nachfolger von Riester) und die Frühstart-Rente (10 € pro Monat für Kinder ab 6 Jahren). Das hilft, löst aber das Grundproblem der Umlage nicht.
           </div>
           <div style={{ fontSize: 13, color: 'var(--text)', lineHeight: 1.7, padding: '12px 16px', background: 'var(--bg)', borderRadius: 8, border: '1px solid var(--border)' }}>
             <strong>Was heißt das für dich?</strong> Dein Netto wird durch steigende Beiträge weiter schrumpfen, und ob die gesetzliche Rente in 30 Jahren noch zum Leben reicht, ist offen. Wer sich nicht <a href="vermoegensrechner.html" style={{ color: 'var(--text)', fontWeight: 600 }}>privat absichert</a>, verlässt sich auf ein System, das schon heute nur mit massiven Steuerzuschüssen funktioniert.
@@ -1608,8 +1669,8 @@ const SONDERVERMOEGEN = [
     amount: 500,
     status: "beschlossen März 2025",
     statusColor: "#e67e22",
-    period: "2025–2035",
-    desc: "500 Mrd. Euro neuer Schulden für Infrastruktur (Schiene, Straßen, Schulen, Digitalisierung), beschlossen im März 2025 mit Reform der Schuldenbremse. Rund 50 Mrd. Euro pro Jahr über 10 Jahre.",
+    period: "2025–2036",
+    desc: "500 Mrd. Euro neuer Schulden für Infrastruktur (Schiene, Straßen, Schulen, Digitalisierung), beschlossen im März 2025 mit Reform der Schuldenbremse. Verteilt über 12 Jahre sind das gut 40 Mrd. Euro pro Jahr. 100 Mrd. davon gehen an die Länder, 100 Mrd. in den Klima- und Transformationsfonds.",
     perCapita: 5950,
   },
   {
@@ -1618,7 +1679,7 @@ const SONDERVERMOEGEN = [
     status: "ab 2025",
     statusColor: "#f39c12",
     period: "ab 2025 dauerhaft",
-    desc: "Alle Militärausgaben über 1% des BIP (~40 Mrd. €/Jahr) sind dauerhaft von der Schuldenbremse ausgenommen. Das bedeutet: strukturell mehr Schulden jedes Jahr — ohne politische Mehrheit dafür.",
+    desc: "Alle Verteidigungsausgaben über 1% des BIP (~45 Mrd. €/Jahr) sind seit der Grundgesetzänderung vom März 2025 von der Schuldenbremse ausgenommen. Heißt: Mehr Aufrüstung kann dauerhaft auf Pump finanziert werden, ohne dass dafür an anderer Stelle gespart werden muss.",
     perCapita: "~500/Jahr",
   },
 ];
@@ -1635,19 +1696,24 @@ const EU_SPENDING = [
 ];
 
 function OutlookSection({ taxes }) {
-  const employed = 45_000_000;
+  const employed = 46_000_000;
   const annualTax = taxes.annualIT + taxes.annualSoli;
-  // EU net contribution: ~13.1 Mrd. / 45M employed = ~291€/year per worker
-  // Source: Bundesbank Monatsbericht EU-Haushalt 2024
-  const euMonthly = Math.round(291 * (annualTax / (employed * 8000)) * 12) || 24;
-  // Additional interest from 600Mrd new debt at ~3% = 18Mrd/year shared by ~45M workers
-  // Source: Bundesbank Bund yield data 2024/2025, ~2.5–3% on 10Y Bunds
-  const additionalInterestMonthly = Math.round((600_000_000_000 * 0.03 / employed / 12) * (annualTax / 48000));
-  // EU Sonderprogramme: DE-Anteil ~25% von ~1.097 Mrd. = ~274 Mrd. über ~30 Jahre
-  // = ~9.1 Mrd/Jahr + Zinsen (~3% auf ~500 Mrd. Ø-Schuldenstand) = ~15 Mrd. DE-Anteil: ~3.75 Mrd.
-  // Gesamt DE-Belastung: ~9.1 + 3.75 = ~12.9 Mrd./Jahr, verteilt auf 45M Erwerbstätige
-  const euSonderJahr = 12_900_000_000; // ~12.9 Mrd. DE-Anteil/Jahr (Tilgung + Zinsen)
-  const euSonderMonthly = Math.round((euSonderJahr / employed / 12) * (annualTax / 48000)) || 0;
+  // Persönlicher Anteil = deine ESt+Soli im Verhältnis zum Durchschnitt pro Erwerbstätigem.
+  // Lohnsteuer + veranlagte ESt + Soli ≈ 345 Mrd. € (2025) / 46 Mio. Erwerbstätige ≈ 7.500 €/Jahr.
+  const avgTaxPerWorker = 7500;
+  const share = annualTax / avgTaxPerWorker;
+  // EU-Nettobeitrag DE: ~13,1 Mrd. € (operativer Haushaltssaldo 2024, Bundesbank)
+  const euNetPerWorker = 13_100_000_000 / employed; // ≈ 285 €/Jahr
+  const euMonthly = Math.round(euNetPerWorker / 12 * share);
+  // Zusätzliche Zinsen, wenn die Sondervermögen (500 Mrd. Infrastruktur + 100 Mrd. Bundeswehr)
+  // voll ausgeschöpft sind: 600 Mrd. × ~3 % ≈ 18 Mrd. €/Jahr
+  const additionalInterestMonthly = Math.round(600_000_000_000 * 0.03 / employed / 12 * share);
+  // EU-Gemeinschaftsschulden: Nur die NGEU-ZUSCHÜSSE werden aus dem EU-Haushalt getilgt
+  // (~390 Mrd. in Preisen 2018 ≈ 420 Mrd. nominal). Kredite (NGEU-Darlehen, SAFE, Ukraine)
+  // zahlen die Kreditnehmer zurück — für DE ist das ein Haftungsrisiko, keine feste Last.
+  // DE-Anteil ~24 %: ~100 Mrd. Tilgung über 2028–2058 (~3,4 Mrd./J.) + Zinsanteil (~4 Mrd./J.)
+  const euSonderJahr = 7_500_000_000;
+  const euSonderMonthly = Math.round(euSonderJahr / employed / 12 * share);
   const euTotalMonthly = euMonthly + euSonderMonthly;
 
   return (
@@ -1722,7 +1788,7 @@ function OutlookSection({ taxes }) {
               <div style={{ fontSize: 11, fontFamily: 'var(--mono)', color: 'var(--red)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8 }}>+ EU-Sonderprogramme (Tilgung & Zinsen)</div>
               <div style={{ fontFamily: 'var(--mono)', fontSize: 36, color: 'var(--red)' }}>~{fmt(euSonderMonthly)} €<span style={{ fontSize: 16, color: 'var(--text-dim)' }}>/Mo.</span></div>
               <div style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 4, lineHeight: 1.6 }}>
-                Dein Anteil an der Rückzahlung von NGEU, Ukraine-Hilfen & SAFE (~12,9 Mrd. €/J. DE-Anteil)
+                Dein Anteil an Tilgung und Zinsen der NGEU-Zuschüsse (~7,5 Mrd. €/J. DE-Anteil). Kredite an Staaten und an die Ukraine sind hier nicht eingerechnet: Die zahlen die Kreditnehmer zurück, für Deutschland sind sie ein Haftungsrisiko.
               </div>
             </div>
             <div style={{ padding: '14px 20px', background: 'var(--bg2)', borderRadius: 10, border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1747,7 +1813,7 @@ function OutlookSection({ taxes }) {
               </div>
             ))}
             <div style={{ marginTop: 12, fontSize: 12, color: 'var(--text-dim)', lineHeight: 1.7, padding: '12px 16px', background: 'var(--bg2)', borderRadius: 8, border: '1px solid var(--border)' }}>
-              Seit 2021 fließt ein wachsender Anteil des EU-Haushalts in die <strong style={{ color: 'var(--red)' }}>Tilgung gemeinsamer Schulden</strong> (v.a. NextGenerationEU). Bis 2058 müssen ~807 Mrd. € zurückgezahlt werden — aus Mitteln, die sonst für andere Programme verfügbar wären.
+              Seit 2021 fließt ein wachsender Anteil des EU-Haushalts in die <strong style={{ color: 'var(--red)' }}>Tilgung gemeinsamer Schulden</strong> (v.a. NextGenerationEU). Bis 2058 muss der Zuschuss-Teil (rund 420 Mrd. €) aus dem EU-Haushalt getilgt werden. Dieses Geld fehlt dann für andere Programme. Die Kredite zahlen die Empfängerländer selbst zurück.
             </div>
           </div>
         </div>
@@ -1770,7 +1836,7 @@ function OutlookSection({ taxes }) {
               amount: "807 Mrd. €",
               status: "laufend · Tilgung 2028–2058",
               statusColor: "#e67e22",
-              desc: "Corona-Wiederaufbaufonds. Erstmals gemeinsame EU-Schulden in großem Stil. Deutschland erhält ~28 Mrd. € Zuschüsse, trägt aber als größter Nettozahler ~25% der Rückzahlung (~130 Mrd. €). Finanziert über EU-Anleihen, getilgt aus dem EU-Haushalt bis 2058.",
+              desc: "Corona-Wiederaufbaufonds. Erstmals gemeinsame EU-Schulden in großem Stil. Deutschland erhält ~28 Mrd. € Zuschüsse, trägt aber rund ein Viertel der Rückzahlung der Zuschüsse (~100 Mrd. €). Die Kredit-Tranche zahlen die Länder zurück, die sie genommen haben, z. B. Italien und Spanien. Getilgt wird bis 2058.",
               finance: "EU-Anleihen → Tilgung aus EU-Haushalt (= Mitgliedsbeiträge)",
               deAnteil: "~25%",
             },
@@ -1856,7 +1922,7 @@ function OutlookSection({ taxes }) {
           <strong style={{ color: 'var(--text)' }}>Haftungsrisiko:</strong>{' '}
           Bei den Ukraine-Darlehen (90 + 33 Mrd. €) trägt die EU das Ausfallrisiko — wenn die Ukraine nicht vollständig zurückzahlt, werden die Kosten auf die Mitgliedstaaten umgelegt.
           Beim SAFE-Programm (150 Mrd.) nehmen die Staaten selbst Kredite auf.
-          Bei NextGenerationEU (807 Mrd.) ist Deutschland Netto-Zahler: Es erhält ~28 Mrd. €, haftet aber für ~25% der Gesamttilgung bis 2058.
+          Bei NextGenerationEU ist Deutschland Netto-Zahler: Es erhält ~28 Mrd. € Zuschüsse, finanziert aber rund ein Viertel der Zuschuss-Tilgung bis 2058 (~100 Mrd. €). Wenn ein Kreditnehmer ausfällt, haftet Deutschland zusätzlich anteilig mit.
         </div>
       </div>
 
@@ -1869,7 +1935,7 @@ function OutlookSection({ taxes }) {
           {[
             { trend: '↑', label: 'Rentenlücke', desc: 'Der Bundeszuschuss zur Rentenversicherung wird bis 2030 auf schätzungsweise 140 Mrd. €/J. steigen — Babyboomer-Rente beginnt.', color: 'var(--red)' },
             { trend: '↑', label: 'Zinslast', desc: 'Mit jedem Prozentpunkt Zinssteigerung kostet die Staatsverschuldung ~18 Mrd. € mehr pro Jahr. Tendenz steigend.', color: 'var(--red)' },
-            { trend: '↑', label: 'Militär', desc: 'NATO-Ziel 2% BIP ist nun Untergrenze — nicht Ziel. Mittelfristig könnten 2,5–3% gefordert werden.', color: '#e67e22' },
+            { trend: '↑', label: 'Militär', desc: 'Beim NATO-Gipfel 2025 zugesagt: bis 2035 3,5% des BIP für Verteidigung plus 1,5% für Infrastruktur und Resilienz. Das wären über 150 Mrd. € pro Jahr.', color: '#e67e22' },
             { trend: '?', label: 'Steuerreform', desc: 'Kalte Progression, Abbau des Solidaritätszuschlags für Spitzenverdiener, und Unternehmenssteuerreform stehen zur Diskussion.', color: 'var(--text-dim)' },
           ].map((item, i) => (
             <div key={i} style={{ background: 'var(--bg2)', borderRadius: 12, padding: '20px', border: '1px solid var(--border)' }}>
@@ -1945,7 +2011,7 @@ function App() {
         <br />Recherchiert &amp; gebaut mit <a href="https://claude.ai" target="_blank" rel="noopener noreferrer" style={{ color: '#d97746', textDecoration: 'none' }}>Claude</a>
       </div>
       <section id="hero">
-        <div className="section-label">Steuerbürger · Deutschland 2024</div>
+        <div className="section-label">Steuerbürger · Deutschland {P.year}</div>
         <h1>Wohin fließt<br /><span className="red">dein Gehalt?</span></h1>
         <div className="hero-grid">
           <div className="salary-input-wrap">
@@ -2070,15 +2136,15 @@ function App() {
               {(() => {
                 const rows = [
                   { label: 'Arbeitskosten (Arbeitgeber zahlt)', amount: taxes.laborCost, bar: 100, color: 'transparent', showBar: false, isEmployer: true },
-                  { label: '← AG Krankenvers. (8,15%)', amount: Math.round(Math.min(taxes.annualGross, 62100) * 0.0815 / 12), bar: (Math.min(taxes.annualGross, 62100)*0.0815/12) / taxes.laborCost * 100, color: 'var(--red4)', isEmployer: true },
-                  { label: '← AG Rentenvers. (9,3%)', amount: Math.round(Math.min(taxes.annualGross, 90600) * 0.093 / 12), bar: (Math.min(taxes.annualGross, 90600)*0.093/12) / taxes.laborCost * 100, color: 'var(--red4)', isEmployer: true },
-                  { label: '← AG Pflegevers. (1,7%)', amount: Math.round(Math.min(taxes.annualGross, 62100) * 0.017 / 12), bar: (Math.min(taxes.annualGross, 62100)*0.017/12) / taxes.laborCost * 100, color: 'var(--red4)', isEmployer: true },
-                  { label: '← AG Arbeitslosenvers. (1,3%)', amount: Math.round(Math.min(taxes.annualGross, 90600) * 0.013 / 12), bar: (Math.min(taxes.annualGross, 90600)*0.013/12) / taxes.laborCost * 100, color: 'var(--red4)', isEmployer: true },
+                  { label: `← AG Krankenvers. (${pct(RATES.kvAG)})`, amount: taxes.ag.kv, bar: taxes.ag.kv / taxes.laborCost * 100, color: 'var(--red4)', isEmployer: true },
+                  { label: `← AG Rentenvers. (${pct(RATES.rvAG)})`, amount: taxes.ag.rv, bar: taxes.ag.rv / taxes.laborCost * 100, color: 'var(--red4)', isEmployer: true },
+                  { label: `← AG Pflegevers. (${pct(RATES.pvAG)})`, amount: taxes.ag.pv, bar: taxes.ag.pv / taxes.laborCost * 100, color: 'var(--red4)', isEmployer: true },
+                  { label: `← AG Arbeitslosenvers. (${pct(RATES.avAG)})`, amount: taxes.ag.av, bar: taxes.ag.av / taxes.laborCost * 100, color: 'var(--red4)', isEmployer: true },
                   { label: 'Bruttogehalt', amount: taxes.gross, bar: taxes.gross / taxes.laborCost * 100, color: 'transparent', showBar: false, isDivider: true },
-                  { label: 'Krankenversicherung (8,15%)', amount: Math.round(Math.min(taxes.annualGross, 62100) * 0.0815 / 12), bar: (Math.min(taxes.annualGross, 62100)*0.0815/12) / taxes.laborCost * 100, color: 'var(--red)' },
-                  { label: 'Rentenversicherung (9,3%)', amount: Math.round(Math.min(taxes.annualGross, 90600) * 0.093 / 12), bar: (Math.min(taxes.annualGross, 90600)*0.093/12) / taxes.laborCost * 100, color: 'var(--red)' },
-                  { label: 'Pflegeversicherung (2,3%)', amount: Math.round(Math.min(taxes.annualGross, 62100) * 0.023 / 12), bar: (Math.min(taxes.annualGross, 62100)*0.023/12) / taxes.laborCost * 100, color: 'var(--red2)' },
-                  { label: 'Arbeitslosenversicherung (1,3%)', amount: Math.round(Math.min(taxes.annualGross, 90600) * 0.013 / 12), bar: (Math.min(taxes.annualGross, 90600)*0.013/12) / taxes.laborCost * 100, color: 'var(--red2)' },
+                  { label: `Krankenversicherung (${pct(RATES.kvAN)})`, amount: taxes.an.kv, bar: taxes.an.kv / taxes.laborCost * 100, color: 'var(--red)' },
+                  { label: `Rentenversicherung (${pct(RATES.rvAN)})`, amount: taxes.an.rv, bar: taxes.an.rv / taxes.laborCost * 100, color: 'var(--red)' },
+                  { label: `Pflegeversicherung (${pct(RATES.pvAN)})`, amount: taxes.an.pv, bar: taxes.an.pv / taxes.laborCost * 100, color: 'var(--red2)' },
+                  { label: `Arbeitslosenversicherung (${pct(RATES.avAN)})`, amount: taxes.an.av, bar: taxes.an.av / taxes.laborCost * 100, color: 'var(--red2)' },
                   ...(taxes.incomeTax > 0 ? [{ label: 'Einkommensteuer', amount: taxes.incomeTax, bar: taxes.incomeTax / taxes.laborCost * 100, color: 'var(--red3)' }] : []),
                   ...(taxes.soli > 0 ? [{ label: 'Solidaritätszuschlag (5,5%)', amount: taxes.soli, bar: taxes.soli / taxes.laborCost * 100, color: '#c0392b' }] : []),
                 ];
@@ -2133,9 +2199,9 @@ function App() {
               </div>
             </div>
             <div style={{ marginTop: 32, padding: 20, background: 'var(--bg2)', borderRadius: 10, border: '1px solid var(--border)', fontSize: 13, color: 'var(--text-dim)', lineHeight: 1.8 }}>
-              <div style={{ marginBottom: 8, color: 'var(--text)', fontFamily: 'var(--mono)' }}>Grenzsteuersatz: <span className="red">{taxes.marginalRate.toFixed(0)}%</span></div>
-              Jeder zusätzliche Euro, den du verdienst, wird zu <strong style={{ color: 'var(--red)' }}>{taxes.marginalRate.toFixed(0)}%</strong> besteuert.
-              1 Überstunde á {fmt(salary/160, 2)} € Brutto bringt dir netto nur {fmt(salary/160 * (1 - taxes.marginalRate/100), 2)} €.
+              <div style={{ marginBottom: 8, color: 'var(--text)', fontFamily: 'var(--mono)' }}>Grenzsteuersatz: <span className="red">{taxes.marginalRate.toFixed(0)}%</span> · mit Sozialabgaben: <span className="red">{taxes.marginalTotal.toFixed(0)}%</span></div>
+              Von jedem zusätzlichen Euro Brutto gehen {taxes.marginalRate.toFixed(0)} Cent als Steuer weg — zusammen mit den Sozialabgaben sind es <strong style={{ color: 'var(--red)' }}>{taxes.marginalTotal.toFixed(0)} Cent</strong>.
+              Eine Überstunde für {fmt(salary/173, 2)} € Brutto bringt dir also nur rund {fmt(salary/173 * (1 - taxes.marginalTotal/100), 2)} € netto.
             </div>
           </div>
           <MarginalChart monthly={salary} />
@@ -2153,14 +2219,14 @@ function App() {
         </div>
         {(() => {
           // === DATA ===
-          const agKV = Math.round(Math.min(taxes.annualGross, 62100) * 0.0815 / 12);
-          const agRV = Math.round(Math.min(taxes.annualGross, 90600) * 0.093 / 12);
-          const agPV = Math.round(Math.min(taxes.annualGross, 62100) * 0.017 / 12);
-          const agAV = Math.round(Math.min(taxes.annualGross, 90600) * 0.013 / 12);
-          const anKV = Math.round(Math.min(taxes.annualGross, 62100) * 0.0815 / 12);
-          const anRV = Math.round(Math.min(taxes.annualGross, 90600) * 0.093 / 12);
-          const anPV = Math.round(Math.min(taxes.annualGross, 62100) * 0.023 / 12);
-          const anAV = Math.round(Math.min(taxes.annualGross, 90600) * 0.013 / 12);
+          const agKV = taxes.ag.kv;
+          const agRV = taxes.ag.rv;
+          const agPV = taxes.ag.pv;
+          const agAV = taxes.ag.av;
+          const anKV = taxes.an.kv;
+          const anRV = taxes.an.rv;
+          const anPV = taxes.an.pv;
+          const anAV = taxes.an.av;
           const est = taxes.incomeTax;
           const soli = taxes.soli;
           const netto = taxes.net;
@@ -2181,7 +2247,7 @@ function App() {
 
           // Column 3: What happens to Netto (MwSt + Alltagssteuern)
           const nettoSpending = netto * spendPct / 100;
-          const vatFromNetto = Math.round(nettoSpending * 19 / 119);
+          const vatFromNetto = Math.round(nettoSpending * VAT_EFFECTIVE);
           // Einzelne Verbrauchsteuern & Zwangsabgaben (monatlich, Durchschnittswerte)
           const kaltmiete = Math.round(netto * 0.25); // Ø ~25% des Netto (Destatis 2022: 27,8% Bruttokaltmiete, Kaltmiete allein ~25%)
           const energiesteuer = Math.round(1080 / 12); // Autofahren: ~1.080 €/Jahr
@@ -2397,7 +2463,7 @@ function App() {
 
       {/* SECTION 3: GOVT SPENDING */}
       <section id="spending">
-        <div className="section-label">Bundeshaushalt 2024 · 476 Milliarden Euro</div>
+        <div className="section-label">Bundeshaushalt 2026 · 524 Milliarden Euro</div>
         <h2>Wofür werden<br />deine Steuern ausgegeben?</h2>
         <div className="spending-intro">
           Deine Einkommensteuer ({fmt(taxes.annualIT + taxes.annualSoli)} €/Jahr) wird aufgeteilt: <strong style={{ color: 'var(--text)' }}>42,5% Bund</strong>, 42,5% Länder, 15% Gemeinden (Art. 106 GG).
@@ -2416,11 +2482,10 @@ function App() {
         <div className="section-label">Mehrwertsteuer · 19%</div>
         <h2>Und wenn du<br />dein Netto ausgibst…</h2>
         <div style={{ marginBottom: 40, fontSize: 16, color: 'var(--text-dim)', lineHeight: 1.7, maxWidth: 700 }}>
-          Der Staat ist noch nicht fertig. Von jedem Euro, den du ausgibst, sind
-          <strong style={{ color: 'var(--red)' }}> 15,97 Cent MwSt.</strong> (bei 19%) —
-          du wirst noch beim Ausgeben deines Nettos besteuert.
+          Der Staat ist noch nicht fertig. Steckt in einem Preis 19 % MwSt, gehen von jedem Euro
+          <strong style={{ color: 'var(--red)' }}> 15,97 Cent</strong> an den Staat. Du zahlst also noch einmal Steuern, wenn du dein Netto ausgibst.
           <span style={{ fontSize: 13, display: 'block', marginTop: 8, color: 'var(--text-dim)' }}>
-            Hinweis: Lebensmittel, Bücher u.a. werden mit 7% besteuert, Kaltmiete ist MwSt-frei (0%). Die Berechnung unten nutzt den Regelsteuersatz von 19% — der reale MwSt-Anteil liegt dadurch etwas niedriger. Es geht hier nur um Konsum und dient zur Veranschaulichung.
+            Nicht alles kostet 19 %: Lebensmittel und Bücher haben 7 %, die Kaltmiete ist ganz ohne MwSt. Über alle Ausgaben eines typischen Haushalts gerechnet stecken im Schnitt rund 11 Cent MwSt in jedem Euro. Mit diesem Wert rechnen wir unten. Energiesteuer, Tabaksteuer & Co. kommen noch obendrauf (siehe nächster Abschnitt).
           </span>
         </div>
         <VatSection taxes={taxes} spendPct={spendPct} setSpendPct={setSpendPct} />
@@ -2446,7 +2511,7 @@ function App() {
               { name: 'Energiesteuer', amount: '35,1 Mrd.', sub: 'Benzin, Diesel, Heizöl, Erdgas', color: '#c0392b', detail: '65,45 Ct/l Benzin · 47,04 Ct/l Diesel' },
               { name: 'Kfz-Steuer', amount: '9,7 Mrd.', sub: '49 Mio. zugelassene Fahrzeuge', color: '#a93226', detail: '~200 €/Jahr pro Pkw (Ø)' },
               { name: 'Stromsteuer', amount: '5,2 Mrd.', sub: '2,05 Ct/kWh Verbrauch', color: '#96281b', detail: '~70 € pro Haushalt/Jahr' },
-              { name: 'Luftverkehrsteuer', amount: '1,8 Mrd.', sub: 'Pro Flugticket ab DE', color: '#d35400', detail: '12,73–70,83 € je nach Ziel' },
+              { name: 'Luftverkehrsteuer', amount: '1,8 Mrd.', sub: 'Pro Flugticket ab DE', color: '#d35400', detail: '13,03–59,43 € je nach Ziel (gesenkt zum 1.7.2026)' },
             ].map((t, i) => (
               <div key={i} style={{ background: 'var(--bg2)', borderRadius: 12, padding: '20px', border: '1px solid var(--border)' }}>
                 <div style={{ fontFamily: 'var(--mono)', fontSize: 24, fontWeight: 500, color: t.color, lineHeight: 1, marginBottom: 6 }}>{t.amount}</div>
@@ -2469,7 +2534,7 @@ function App() {
                 { name: 'Versicherungsteuer', amount: 18.2, note: '19% auf alle Versicherungsprämien (Haftpflicht, Hausrat, Kfz…)' },
                 { name: 'Tabaksteuer', amount: 15.6, note: '~65% des Zigarettenpreises sind Steuern' },
                 { name: 'Alkoholsteuer', amount: 2.0, note: 'Auf Spirituosen (1.303 €/hl reiner Alkohol)' },
-                { name: 'Kaffeesteuer', amount: 1.0, note: '2,19 €/kg Röstkaffee — einzigartig in der EU' },
+                { name: 'Kaffeesteuer', amount: 1.0, note: '2,19 €/kg Röstkaffee — in der EU eine Seltenheit' },
                 { name: 'Biersteuer', amount: 0.6, note: '~9,44 €/hl (Ländersache)' },
                 { name: 'Schaumweinsteuer', amount: 0.4, note: '1,36 €/Flasche Sekt — aus dem Kaiserreich (1902!)' },
               ].map((t, i) => (
@@ -2533,8 +2598,8 @@ function App() {
                 title: 'Autofahren',
                 calc: '~14.000 km/Jahr (~1.000 L)',
                 tax: '~1.080 €',
-                sub: 'Bei 2 €/L E10: ~1,08 € Steuern pro Liter (Energiesteuer 65 Ct + CO₂ 11 Ct + MwSt 32 Ct = 54% Steueranteil)',
-                perMonth: '~90 €/Mo',
+                sub: 'Bei 2 €/L E10: ~1,11 € Steuern pro Liter (Energiesteuer 65 Ct + CO₂-Preis ~14 Ct + MwSt 32 Ct = rund 56% Steueranteil)',
+                perMonth: '~93 €/Mo',
               },
               {
                 icon: '🛡️',
@@ -2557,7 +2622,7 @@ function App() {
                 title: 'Kaffee',
                 calc: '2 Tassen pro Tag',
                 tax: '~16 €',
-                sub: '2,19 €/kg Kaffeesteuer — einzigartig in der EU',
+                sub: '2,19 €/kg Kaffeesteuer — in der EU eine Seltenheit',
                 perMonth: '~1,30 €/Mo',
               },
               {
@@ -2632,9 +2697,9 @@ function App() {
         <div className="section-label">Abgeltungssteuer + Inflation</div>
         <h2>Und wenn du<br />sparst…</h2>
         <div style={{ marginBottom: 40, fontSize: 16, color: 'var(--text-dim)', lineHeight: 1.7, maxWidth: 700 }}>
-          Auf Kapitalerträge (Zinsen, Dividenden, Kursgewinne) fällt 
-          <strong style={{ color: 'var(--red)' }}> Abgeltungssteuer von 26,375%</strong> an.
-          Die Inflation frisst den Rest. Was bleibt wirklich übrig?
+          Auf Zinsen, Dividenden und Kursgewinne zahlst du
+          <strong style={{ color: 'var(--red)' }}> 26,375 % Abgeltungssteuer</strong> (inkl. Soli). Bei Aktien-ETFs bleiben 30 % der Gewinne steuerfrei (Teilfreistellung), effektiv sind es also 18,46 %. Die ersten 1.000 € Gewinn im Jahr sind ganz steuerfrei (Sparerpauschbetrag).
+          Und dann nagt noch die Inflation. Was bleibt am Ende wirklich übrig?
         </div>
         <SavingsChart taxes={taxes} />
       </section>
@@ -2696,14 +2761,14 @@ function App() {
         )}
         {oppMode === 'pension' && <div style={{ marginBottom: 36 }} />}
         {(() => {
-          const rvAN = Math.round(Math.min(taxes.annualGross, 90600) * 0.093 / 12);
-          const rvAG = Math.round(Math.min(taxes.annualGross, 90600) * 0.093 / 12);
+          const rvAN = taxes.an.rv;
+          const rvAG = taxes.ag.rv;
           const monthlyTax = oppMode === 'pension'
             ? rvAN + rvAG
             : inclSocial
               ? taxes.incomeTax + taxes.soli + taxes.social + taxes.employerSocial
               : taxes.incomeTax + taxes.soli;
-          const rate = oppInterest / 100 / 12;
+          const rate = Math.pow(1 + oppInterest / 100, 1 / 12) - 1; // effektiver Monatszins
           const inflRate = oppInflation / 100;
           const monthlyInflRate = Math.pow(1 + inflRate, 1/12) - 1;
           const months = oppYears * 12;
@@ -2939,7 +3004,14 @@ function App() {
                 <div style={{ padding: '18px 22px', background: 'var(--bg2)', borderRadius: 10, border: '1px solid var(--border)', fontSize: 13, color: 'var(--text-dim)', lineHeight: 1.7 }}>
                   <strong style={{ color: 'var(--text)' }}>Zum Vergleich:</strong>{' '}
                   {oppMode === 'pension'
-                    ? <>Stattdessen fließen in {oppYears} Jahren <strong style={{ color: 'var(--red)' }}>{fmt(totalPaid)} €</strong> in die gesetzliche Rentenversicherung — ein Umlagesystem, bei dem dein Geld sofort an heutige Rentner ausgezahlt wird. Du erwirbst Rentenansprüche, aber kein Eigentum. Ob das Versprechen in {oppYears} Jahren noch eingelöst wird, hängt von der Demografie und politischen Entscheidungen ab.</>
+                    ? (() => {
+                        // Entgeltpunkte: Brutto ÷ Durchschnittsentgelt (vorläufig 2026: 51.944 €), max. bis BBG
+                        const ep = Math.min(taxes.annualGross, P.bbgRV) / 51944;
+                        const rente = ep * oppYears * 42.52; // aktueller Rentenwert ab 1.7.2026
+                        const depotRente = realFv * 0.035 / 12; // 3,5 % Entnahme pro Jahr, heutige Kaufkraft
+                        return <>Stattdessen fließen in {oppYears} Jahren <strong style={{ color: 'var(--red)' }}>{fmt(totalPaid)} €</strong> in die gesetzliche Rentenversicherung. Das ist ein Umlagesystem: Dein Beitrag wird sofort an heutige Rentner ausgezahlt. Du sammelst dafür Rentenpunkte, aber kein Vermögen, das dir gehört oder das du vererben kannst.
+                        <br /><br />Fair verglichen: Für {oppYears} Beitragsjahre bekommst du nach heutigem Stand rund <strong style={{ color: 'var(--text)' }}>{fmt(rente)} € Rente im Monat</strong> (brutto, heutige Kaufkraft). Aus dem Depot könntest du real etwa <strong style={{ color: 'var(--green)' }}>{fmt(depotRente)} € im Monat</strong> entnehmen (3,5 % pro Jahr), ohne es aufzubrauchen. Was die Rentenversicherung zusätzlich leistet und ein Depot nicht: Absicherung bei Erwerbsminderung, Witwen- und Waisenrente und Reha. Was sie nicht garantiert: wie hoch die Rente in {oppYears} Jahren wirklich ist. Das hängt von Demografie und Politik ab.</>;
+                      })()
                     : <>Stattdessen zahlst du in {oppYears} Jahren <strong style={{ color: 'var(--red)' }}>{fmt(totalPaid)} €</strong> an den Staat — und finanzierst damit ein Rentenversprechen (ob es in {oppYears} Jahren noch eingelöst wird, weiß niemand), Grundsicherung, Infrastruktur (Straßen, Schiene, Digital), Forschung, Energiewende — aber auch Militär, Schuldzinsen und EU-Transfers.</>
                   }
                   {' '}Es geht nicht um die Abschaffung von {oppMode === 'pension' ? 'Sozialabgaben' : 'Steuern'}, sondern darum, die <strong style={{ color: 'var(--text)' }}>Opportunitätskosten</strong> zu verdeutlichen. Ob das ein gutes Geschäft ist, entscheidest du.
@@ -3073,7 +3145,7 @@ function App() {
         <h2>Inflation — <span className="red">die Steuer, die niemand beschließt</span></h2>
         <div style={{ marginBottom: 40, fontSize: 16, color: 'var(--text-dim)', lineHeight: 1.7, maxWidth: 720 }}>
           Inflation entwertet dein Erspartes — still, stetig, ohne Steuerbescheid.
-          <strong style={{ color: 'var(--text)' }}>100 €</strong> aus dem Jahr 1999 haben heute nur noch eine Kaufkraft von etwa <strong style={{ color: 'var(--red)' }}>63,60 €</strong>.
+          <strong style={{ color: 'var(--text)' }}>100 €</strong> aus dem Jahr 1999 haben heute nur noch eine Kaufkraft von etwa <strong style={{ color: 'var(--red)' }}>61 €</strong>.
           Wer spart, verliert. Aber woher kommt Inflation eigentlich?
         </div>
 
@@ -3096,6 +3168,7 @@ function App() {
                 { year: 2020, value: 14.4 },
                 { year: 2022, value: 16.1 },
                 { year: 2024, value: 16.6 },
+                { year: 2025, value: 17.2 },
               ];
               const chartW = 480;
               const chartH = 180;
@@ -3139,7 +3212,7 @@ function App() {
               );
             })()}
             <div style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 8 }}>
-              +253% seit 1999 · Angaben in Bio. €
+              +266% seit 1999 · Angaben in Bio. €
             </div>
           </div>
 
@@ -3147,20 +3220,21 @@ function App() {
           <div>
             <h3 style={{ fontSize: 18, marginBottom: 8 }}>Was aus 100 € Kaufkraft wird</h3>
             <div style={{ fontSize: 13, color: 'var(--text-dim)', marginBottom: 20, lineHeight: 1.6 }}>
-              100 € aus 1999 kaufen heute nur noch Waren im Wert von ~62 €.
+              100 € aus 1999 kaufen heute nur noch Waren im Wert von ~61 €.
               Basierend auf tatsächlichen Inflationsraten (Destatis).
             </div>
             {(() => {
               // Tatsächliche Kaufkraft von 100€ (1999) nach realen DE-Inflationsraten
               const data = [
                 { year: 1999, value: 100 },
-                { year: 2004, value: 93.8 },
-                { year: 2008, value: 87.4 },
-                { year: 2012, value: 82.3 },
+                { year: 2004, value: 92.9 },
+                { year: 2008, value: 85.7 },
+                { year: 2012, value: 81.2 },
                 { year: 2016, value: 78.4 },
                 { year: 2020, value: 74.5 },
-                { year: 2022, value: 72.0 },
-                { year: 2024, value: 63.6 },
+                { year: 2022, value: 67.6 },
+                { year: 2024, value: 62.4 },
+                { year: 2025, value: 61.1 },
               ];
               const chartW = 480;
               const chartH = 180;
@@ -3210,7 +3284,7 @@ function App() {
               );
             })()}
             <div style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 8 }}>
-              −36% Kaufkraft seit 1999 · <a href="https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/_inhalt.html" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-dim)' }}>Quelle: Destatis VPI</a>
+              −39% Kaufkraft seit 1999 (Stand 2025) · <a href="https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/_inhalt.html" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-dim)' }}>Quelle: Destatis VPI</a>
             </div>
           </div>
         </div>
@@ -3238,7 +3312,7 @@ function App() {
             <h4 style={{ fontSize: 16, marginBottom: 8 }}>3. Kaufkraft sinkt</h4>
             <div style={{ fontSize: 14, color: 'var(--text-dim)', lineHeight: 1.6 }}>
               Mehr Geld trifft auf gleich viele Güter — die Preise steigen.
-              Inflationsrate in Deutschland bis auf <strong style={{ color: 'var(--red)' }}>8,7%</strong> im Oktober 2022 —
+              Inflationsrate in Deutschland bis auf <strong style={{ color: 'var(--red)' }}>8,8%</strong> im Oktober 2022 —
               ein 70-Jahres-Hoch. Dein Gehalt und deine Ersparnisse kaufen immer weniger.
             </div>
           </div>
@@ -3731,14 +3805,15 @@ function App() {
 
       <footer className="footer">
         <div className="footer-note">
-          Berechnung auf Basis Bundeshaushalt 2024 (476,81 Mrd. €), EStG §32a i.d.F. Steuerfortentwicklungsgesetz 2024 (Grundfreibetrag 11.784 €), Beitragssätze 2024 (KV 8,15% AN-Anteil inkl. Ø Zusatzbeitrag, PV 2,3% kinderlos, RV 9,3%, AV 1,3%). BBG: KV/PV 62.100 €/J., RV/AV 90.600 €/J. Soli mit Milderungszone (§4 SolZG, Freigrenze 18.130 €). Steuerklasse 1, keine Kinder, keine Kirche. MwSt-Berechnung mit Regelsteuersatz 19% (ermäßigt 7% nicht berücksichtigt). EU-Nettosaldo nach operativem Haushaltssaldo (Bundesbank). Zahlen dienen der Illustration.
+          Berechnung auf Basis Bundeshaushalt 2026 (524,54 Mrd. €), Lohnsteuer-Logik 2026: EStG §32a (Grundfreibetrag 12.348 €), Arbeitnehmer-Pauschbetrag 1.230 €, Sonderausgaben-Pauschbetrag 36 €, Vorsorgepauschale nach §39b EStG. Beitragssätze 2026 (AN-Anteil: KV 8,75% inkl. Ø Zusatzbeitrag 2,9%, PV 2,4% kinderlos, RV 9,3%, AV 1,3%), Übergangsbereich 603–2.000 € berücksichtigt. BBG: KV/PV 69.750 €/J., RV/AV 101.400 €/J. Soli mit Milderungszone (§4 SolZG, Freigrenze 20.350 €). Steuerklasse I, keine Kinder, keine Kirchensteuer. Abweichungen zum echten Lohnzettel von wenigen Euro sind normal. MwSt mit effektiv ~11% der Konsumausgaben (Mix aus 19%, 7% und steuerfreier Miete). EU-Nettosaldo nach operativem Haushaltssaldo (Bundesbank). Zahlen dienen der Illustration.
           <div style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', gap: '6px 20px' }}>
             {[
-              { label: 'Bundeshaushalt 2024 (interaktiv)', url: 'https://www.bundeshaushalt.de' },
-              { label: 'Bundestag — Haushalt 2024 (476,81 Mrd.)', url: 'https://www.bundestag.de/dokumente/textarchiv/2024/kw05-de-haushaltsgesetz-2024-finanzplan-977680' },
+              { label: 'Bundeshaushalt 2026 (interaktiv)', url: 'https://www.bundeshaushalt.de' },
+              { label: 'Bundestag — Haushalt 2026 (524,54 Mrd.)', url: 'https://www.bundestag.de/dokumente/textarchiv/2025/kw48-de-haushaltsgesetz-2026-dritte-lesung-1126152' },
               { label: 'EStG §32a (Einkommensteuertarif)', url: 'https://www.gesetze-im-internet.de/estg/__32a.html' },
-              { label: 'Einkommensteuertarif 2024 (Formeln)', url: 'https://www.lohn-info.de/einkommensteuertarif_2024.html' },
-              { label: 'Sozialversicherungsbeiträge 2024', url: 'https://www.lohn-info.de/sozialversicherungsbeitraege2024.html' },
+              { label: 'Einkommensteuertarif 2026 (Formeln)', url: 'https://www.lohn-info.de/einkommensteuertarif_2026.html' },
+              { label: 'BMF-Steuerrechner (Lohnsteuer)', url: 'https://www.bmf-steuerrechner.de' },
+              { label: 'Sozialversicherungsbeiträge 2026', url: 'https://www.lohn-info.de/sozialversicherungsbeitraege2026.html' },
               { label: 'Solidaritätszuschlag (Milderungszone)', url: 'https://www.haufe.de/id/beitrag/solidaritaetszuschlag-zur-einkommensteuer-32-milderungszone-HI14712447.html' },
               { label: 'Bundesbank — EU-Haushalt 2024', url: 'https://www.bundesbank.de/de/aufgaben/themen/monatsbericht-zum-eu-haushalt-2024-deutschland-weiterhin-nettozahler-aber-kein-spitzenreiter-967478' },
               { label: 'bpb — EU-Nettozahler', url: 'https://www.bpb.de/kurz-knapp/zahlen-und-fakten/europa/70580/nettozahler-und-nettoempfaenger-in-der-eu/' },
@@ -3759,7 +3834,7 @@ function App() {
             ))}
           </div>
         </div>
-        <div className="footer-year mono" style={{ fontSize: 11 }}>Stand: Bundeshaushalt Soll 2024 · Steuertarif 2024 (StFEG)</div>
+        <div className="footer-year mono" style={{ fontSize: 11 }}>Stand: Bundeshaushalt Soll 2026 · Steuer- & Beitragswerte 2026</div>
       </footer>
     </>
   );
