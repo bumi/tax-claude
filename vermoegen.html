@@ -101,8 +101,8 @@
         <h1>Was aus deinem Sparplan werden kann</h1>
       </div>
       <div class="seg" role="group" aria-label="Darstellung">
-        <button type="button" id="bNom" aria-pressed="true">Nominal</button>
-        <button type="button" id="bReal" aria-pressed="false">Heutige Kaufkraft</button>
+        <button type="button" id="bReal" aria-pressed="true">Heutige Kaufkraft</button>
+        <button type="button" id="bNom" aria-pressed="false">Nominal</button>
       </div>
     </div>
     <div class="kpis">
@@ -306,7 +306,7 @@
   };
 
   const state = { start: 5000, rate: 300, dyn: 2, years: 37, preset: 'mix', ret: 6.5, vol: 13.5, ter: 0.2, taxMode: 'mix', inf: 2, tax: true,
-    crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mc: false, real: false, w: 700, wInf: true, mcSeed: 12345, startAge: 30, endAge: 90, salary: 4330, grv: true, grvSince: 22, kids: false, target: 80, /* übliche Faustregel: 80 % vom heutigen Netto */ hist: false, histYear: 2000, basePreset: 'mix', hover: null };
+    crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mc: false, real: true, w: 700, wInf: true, mcSeed: 12345, startAge: 30, endAge: 90, salary: 4330, grv: true, grvSince: 22, kids: false, target: 80, /* übliche Faustregel: 80 % vom heutigen Netto */ hist: false, histYear: 2000, basePreset: 'mix', hover: null };
 
   const CRASH_BY = SIM.CRASH_BY;
   // Zuletzt verwendete Einstellungen (auch aus dem Portfolio-Mix) übernehmen
