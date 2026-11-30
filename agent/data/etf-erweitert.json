@@ -1737,6 +1737,501 @@
     }
    ]
   },
+  "infrastruktur": {
+   "titel": "Infrastruktur weltweit",
+   "produkte": [
+    {
+     "name": "iShares Global Infrastructure UCITS ETF USD (Dist)",
+     "isin": "IE00B1FZS467",
+     "wkn": "A0LEW9",
+     "ticker": "IQQI",
+     "index": "FTSE Global Core Infrastructure",
+     "anlageschwerpunkt": "Aktien, Welt, Infrastruktur",
+     "ter": "0,65% p.a.",
+     "fondsgroesse": "EUR 2.375 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "20. Oktober 2006",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+16,24%",
+      "3 Jahre": "+43,48%",
+      "5 Jahre": "+38,55%",
+      "seitAuflage": "+202,77%",
+      "jahre": {
+       "2022": "-0,97%",
+       "2023": "-2,98%",
+       "2024": "+15,57%",
+       "2025": "-0,53%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "11,68%",
+      "3 Jahre": "16,23%",
+      "5 Jahre": "16,06%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-9,64%",
+      "3 Jahre": "-12,11%",
+      "5 Jahre": "-24,21%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B1FZS467",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    }
+   ]
+  },
+  "high-yield": {
+   "titel": "Hochzinsanleihen (High Yield)",
+   "produkte": [
+    {
+     "name": "iShares EUR High Yield Corporate Bond UCITS ETF EUR (Dist)",
+     "isin": "IE00B66F4759",
+     "wkn": "A1C3NE",
+     "ticker": "EUNW",
+     "index": "iBoxx® EUR Liquid High Yield",
+     "anlageschwerpunkt": "Anleihen, EUR, Welt, Unternehmensanleihen, Alle Laufzeiten",
+     "ter": "0,50% p.a.",
+     "fondsgroesse": "EUR 5.580 Mio.",
+     "replikation": "Physisch (Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "3. September 2010",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+0,20%",
+      "3 Jahre": "+15,13%",
+      "5 Jahre": "+12,91%",
+      "seitAuflage": "+92,43%",
+      "jahre": {
+       "2022": "-9,72%",
+       "2023": "+11,33%",
+       "2024": "+6,67%",
+       "2025": "+5,36%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "2,94%",
+      "3 Jahre": "2,81%",
+      "5 Jahre": "3,87%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-3,04%",
+      "3 Jahre": "-3,33%",
+      "5 Jahre": "-14,92%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B66F4759",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "iShares USD Short Duration High Yield Corporate Bond UCITS ETF",
+     "isin": "IE00BCRY6003",
+     "wkn": "A1W373",
+     "ticker": "IS3K",
+     "index": "iBoxx® USD Liquid High Yield 0-5 Capped",
+     "anlageschwerpunkt": "Anleihen, USD, Welt, Unternehmensanleihen, 3-5",
+     "ter": "0,45% p.a.",
+     "fondsgroesse": "EUR 881 Mio.",
+     "replikation": "Physisch (Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "15. Oktober 2013",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+6,93%",
+      "3 Jahre": "+19,63%",
+      "5 Jahre": "+28,04%",
+      "seitAuflage": "+104,93%",
+      "jahre": {
+       "2022": "+2,23%",
+       "2023": "+5,09%",
+       "2024": "+13,39%",
+       "2025": "-3,83%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "5,37%",
+      "3 Jahre": "6,62%",
+      "5 Jahre": "7,54%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-2,93%",
+      "3 Jahre": "-10,94%",
+      "5 Jahre": "-10,94%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BCRY6003",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Xtrackers EUR High Yield Corporate Bond UCITS ETF 1D",
+     "isin": "LU1109942653",
+     "wkn": "DBX0PR",
+     "ticker": "XHYG",
+     "index": "iBoxx® EUR Liquid High Yield",
+     "anlageschwerpunkt": "Anleihen, EUR, Welt, Unternehmensanleihen, Alle Laufzeiten",
+     "ter": "0,20% p.a.",
+     "fondsgroesse": "EUR 1.018 Mio.",
+     "replikation": "Physisch (Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "8. Januar 2015",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Luxemburg",
+     "anbieter": "Xtrackers",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+0,71%",
+      "3 Jahre": "+15,64%",
+      "5 Jahre": "+13,85%",
+      "seitAuflage": "+39,51%",
+      "jahre": {
+       "2022": "-9,61%",
+       "2023": "+11,51%",
+       "2024": "+6,76%",
+       "2025": "+4,68%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "3,12%",
+      "3 Jahre": "2,67%",
+      "5 Jahre": "4,19%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-3,01%",
+      "3 Jahre": "-3,37%",
+      "5 Jahre": "-15,00%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=LU1109942653",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    }
+   ]
+  },
+  "em-anleihen": {
+   "titel": "Schwellenländer-Anleihen",
+   "produkte": [
+    {
+     "name": "iShares J.P. Morgan USD Emerging Markets Bond UCITS ETF (Dist)",
+     "isin": "IE00B2NPKV68",
+     "wkn": "A0NECU",
+     "ticker": "IUS7",
+     "index": "JP Morgan EMBI Global Core",
+     "anlageschwerpunkt": "Anleihen, USD, Emerging Markets, Staatsanleihen, Alle Laufzeiten",
+     "ter": "0,45% p.a.",
+     "fondsgroesse": "EUR 3.307 Mio.",
+     "replikation": "Physisch (Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "15. Februar 2008",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+4,35%",
+      "3 Jahre": "+25,17%",
+      "5 Jahre": "+12,35%",
+      "seitAuflage": "+210,07%",
+      "jahre": {
+       "2022": "-13,30%",
+       "2023": "+6,74%",
+       "2024": "+12,71%",
+       "2025": "+0,41%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "5,62%",
+      "3 Jahre": "7,68%",
+      "5 Jahre": "8,60%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-4,65%",
+      "3 Jahre": "-12,26%",
+      "5 Jahre": "-15,76%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B2NPKV68",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "iShares J.P. Morgan EM Local Government Bond UCITS ETF",
+     "isin": "IE00B5M4WH52",
+     "wkn": "A1JADV",
+     "ticker": "IUSP",
+     "index": "JP Morgan EMBI Global Diversified 10% Cap 1% Floor",
+     "anlageschwerpunkt": "Anleihen, Emerging Markets, Staatsanleihen, Alle Laufzeiten",
+     "ter": "0,50% p.a.",
+     "fondsgroesse": "EUR 5.045 Mio.",
+     "replikation": "Physisch (Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "20. Juni 2011",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+5,23%",
+      "3 Jahre": "+16,75%",
+      "5 Jahre": "+17,44%",
+      "seitAuflage": "+29,16%",
+      "jahre": {
+       "2022": "-5,35%",
+       "2023": "+8,11%",
+       "2024": "+3,06%",
+       "2025": "+4,71%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "5,41%",
+      "3 Jahre": "5,84%",
+      "5 Jahre": "7,11%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-3,57%",
+      "3 Jahre": "-7,18%",
+      "5 Jahre": "-9,10%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B5M4WH52",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    }
+   ]
+  },
+  "kurzlaeufer": {
+   "titel": "Kurz laufende Euro-Anleihen (0–3 Jahre)",
+   "produkte": [
+    {
+     "name": "Xtrackers Eurozone Government Bond 1-3 UCITS ETF 1C",
+     "isin": "LU0290356871",
+     "wkn": "DBX0AD",
+     "ticker": "DBXP",
+     "index": "iBoxx® EUR Eurozone 1-3",
+     "anlageschwerpunkt": "Anleihen, EUR, Europa, Staatsanleihen, 1-3",
+     "ter": "0,10% p.a.",
+     "fondsgroesse": "EUR 3.531 Mio.",
+     "replikation": "Physisch (Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "25. Mai 2007",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Luxemburg",
+     "anbieter": "Xtrackers",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+0,76%",
+      "3 Jahre": "+7,45%",
+      "5 Jahre": "+4,20%",
+      "seitAuflage": "+30,81%",
+      "jahre": {
+       "2022": "-4,69%",
+       "2023": "+3,43%",
+       "2024": "+3,06%",
+       "2025": "+2,21%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "1,32%",
+      "3 Jahre": "1,20%",
+      "5 Jahre": "1,59%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-1,21%",
+      "3 Jahre": "-1,21%",
+      "5 Jahre": "-5,45%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=LU0290356871",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "iShares Euro Government Bond 1-3yr UCITS ETF (Dist)",
+     "isin": "IE00B14X4Q57",
+     "wkn": "A0J205",
+     "ticker": "IBCA",
+     "index": "Bloomberg Euro Government Bond 1-3",
+     "anlageschwerpunkt": "Anleihen, EUR, Europa, Staatsanleihen, 1-3",
+     "ter": "0,10% p.a.",
+     "fondsgroesse": "EUR 1.735 Mio.",
+     "replikation": "Physisch (Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "5. Juni 2006",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+0,95%",
+      "3 Jahre": "+7,72%",
+      "5 Jahre": "+5,04%",
+      "seitAuflage": "+39,07%",
+      "jahre": {
+       "2022": "-4,29%",
+       "2023": "+3,50%",
+       "2024": "+3,10%",
+       "2025": "+2,30%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "1,30%",
+      "3 Jahre": "1,17%",
+      "5 Jahre": "1,50%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-1,10%",
+      "3 Jahre": "-1,10%",
+      "5 Jahre": "-4,95%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B14X4Q57",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Amundi Euro Government Bond 1-3Y UCITS ETF Acc",
+     "isin": "LU1650487413",
+     "wkn": "LYX0XH",
+     "ticker": "LYQ2",
+     "index": "Bloomberg Euro Treasury 50bn 1-3 Year Bond",
+     "anlageschwerpunkt": "Anleihen, EUR, Europa, Staatsanleihen, 1-3",
+     "ter": "0,15% p.a.",
+     "fondsgroesse": "EUR 2.263 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "22. September 2005",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Luxemburg",
+     "anbieter": "Amundi ETF",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+0,37%",
+      "3 Jahre": "+6,94%",
+      "5 Jahre": "+3,22%",
+      "seitAuflage": "+28,06%",
+      "jahre": {
+       "2022": "-4,99%",
+       "2023": "+3,31%",
+       "2024": "+2,97%",
+       "2025": "+2,12%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "1,39%",
+      "3 Jahre": "1,26%",
+      "5 Jahre": "1,73%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-1,21%",
+      "3 Jahre": "-1,21%",
+      "5 Jahre": "-5,80%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=LU1650487413",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    }
+   ]
+  },
+  "private-equity": {
+   "titel": "Börsennotiertes Private Equity",
+   "produkte": [
+    {
+     "name": "iShares Listed Private Equity UCITS ETF USD (Dist)",
+     "isin": "IE00B1TXHL60",
+     "wkn": "A0MM0N",
+     "ticker": "IQQL",
+     "index": "S&P Listed Private Equity",
+     "anlageschwerpunkt": "Aktien, Welt",
+     "ter": "0,75% p.a.",
+     "fondsgroesse": "EUR 658 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "16. März 2007",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "15% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "-4,04%",
+      "3 Jahre": "+22,28%",
+      "5 Jahre": "+14,42%",
+      "seitAuflage": "+212,13%",
+      "jahre": {
+       "2022": "-24,54%",
+       "2023": "+34,02%",
+       "2024": "+31,80%",
+       "2025": "-10,06%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "19,28%",
+      "3 Jahre": "19,13%",
+      "5 Jahre": "20,46%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-20,97%",
+      "3 Jahre": "-30,57%",
+      "5 Jahre": "-30,57%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B1TXHL60",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    }
+   ]
+  },
   "mischfonds": {
    "titel": "Fertige Mischungen (Aktien und Anleihen in einem Fonds)",
    "produkte": [

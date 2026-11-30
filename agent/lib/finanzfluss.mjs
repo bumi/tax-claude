@@ -6,7 +6,8 @@ const TTL = 24 * 3600_000, MIN_GAP = 1500, PER_HOUR = Number(process.env.FINANZF
 const cache = new Map();
 let lastAt = 0, chain = Promise.resolve(), stamps = [];
 
-export const pageUrl = (isin) => `https://www.finanzfluss.de/informer/etf/${String(isin).toLowerCase()}/`;
+// ETFs, ETCs und ETNs liegen unter /informer/etf/, aktiv gemanagte Fonds unter /informer/fonds/ (der ETF-Pfad leitet dorthin um)
+export const pageUrl = (isin, type = "etf") => `https://www.finanzfluss.de/informer/${type === "fonds" ? "fonds" : "etf"}/${String(isin).toLowerCase()}/`;
 export const fondswebUrl = (isin) => `https://www.fondsweb.com/de/${String(isin).toUpperCase()}`;
 
 const REPL = { physical_full: "physisch (vollständig)", physical_sample: "physisch (optimiertes Sampling)", synthetic: "synthetisch (Swap)", swap: "synthetisch (Swap)" };
@@ -41,7 +42,12 @@ export function parsePage(html, isin) {
 		quelleName: "Finanzfluss",
 		name: o.name, isin: o.isin, wkn: o.wkn, anbieter: o.issuer, index: o.baseIndex?.name,
 		beschreibung: o.description,
+		fondstyp: o.fundType, aktivGemanagt: o.fundType ? !/ETF|ETC|ETN|ETP/i.test(o.fundType) : undefined,
 		ter: o.totalExpenseRatio != null ? `${String(o.totalExpenseRatio).replace(".", ",")} %` : undefined,
+		ausgabeaufschlag: o.purchaseCharge != null ? `${String(o.purchaseCharge).replace(".", ",")} %` : undefined,
+		ruecknahmegebuehr: o.redemptionFee ? `${String(o.redemptionFee).replace(".", ",")} %` : undefined,
+		fondsmanagement: Array.isArray(o.fundManagement) ? o.fundManagement.map((m) => m?.name || m).filter(Boolean).join(", ") || undefined : (o.fundManagement?.name || o.fundManagement || undefined),
+		anlageklassen: Array.isArray(o.assetClasses) ? o.assetClasses.map((a) => (typeof a === "string" ? a : a?.name)).filter(Boolean) : undefined,
 		fondsvolumen: o.fundVolume ? `${(o.fundVolume / 1e9).toLocaleString("de-DE", { maximumFractionDigits: 2 })} Mrd. € (${o.fundVolumeDate})` : undefined,
 		anteilsklassenvolumen: o.shareClassVolume ? `${(o.shareClassVolume / 1e9).toLocaleString("de-DE", { maximumFractionDigits: 2 })} Mrd. €` : undefined,
 		ertrag: o.isDistributing ? `ausschüttend (${o.distributionInterval})` : "thesaurierend",
@@ -55,7 +61,7 @@ export function parsePage(html, isin) {
 		laender: top(o.countryDistributions, "iso2"), regionen: top(o.regionDistributions, "name"), branchen: top(o.industryDistributions, "industry"),
 		sparplanBei: (o.brokerSavingsPlans || []).filter((b) => b.savingsPlan).map((b) => b.brokerName + (b.promotion ? " (Aktion)" : "")).slice(0, 12),
 		aehnlicheFonds: (o.similarProducts || []).slice(0, 6).map((p) => ({ name: p.name, isin: p.isin, ter: p.totalExpenseRatio, ausschuettend: p.isDistributing })),
-		links: { finanzfluss: pageUrl(isin), fondsweb: fondswebUrl(isin) },
+		links: { finanzfluss: pageUrl(isin, o.fundType && !/ETF|ETC|ETN|ETP/i.test(o.fundType) ? "fonds" : "etf"), fondsweb: fondswebUrl(isin) },
 		abgerufen: new Date().toISOString().slice(0, 10),
 	};
 }

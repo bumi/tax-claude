@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mein Vermögen — grob erfasst, ehrlich eingeordnet</title>
+<meta name="description" content="Erfasse grob, wie dein Vermögen verteilt ist, und lass es vom Assistenten einordnen: Notgroschen, Klumpenrisiken, Kosten und sinnvolle nächste Schritte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="assistant.css">
+<style>
+.layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.group h3 { font-size: 17px; margin-bottom: 6px; }
+.rowq { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line3); font-size: 14px; }
+.rowq .h { font-size: 12px; color: var(--dim); display: block; margin-top: 2px; }
+select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); width: 100%; }
+.sticky { position: sticky; top: 16px; }
+.alloc { display: flex; height: 22px; border-radius: 6px; overflow: hidden; gap: 2px; }
+.alloc > div { min-width: 2px; }
+.legend2 { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; }
+.legend2 .n { display: flex; align-items: center; gap: 8px; }
+.hint { font-size: 13px; line-height: 1.5; padding: 10px 12px; border-radius: 8px; background: var(--bg); }
+.hint.warn { background: var(--amber-bg); border: 1px solid var(--amber-line); }
+.hint.ok { background: #F1F6F3; }
+.stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.stage { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.stage .st { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); }
+.stage h3 { font-size: 17px; }
+.stage ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--dim); line-height: 1.5; display: flex; flex-direction: column; gap: 3px; }
+.stage.done { background: #F1F6F3; border-color: #CFE2D8; }
+.stage.done .st { color: var(--green); }
+.stage.now { border: 2px solid var(--green); box-shadow: 0 4px 16px rgba(31,92,74,.12); }
+.stage.now .st { color: var(--green); }
+.stage.later { opacity: .72; }
+@media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } .sticky { position: static; } }
+@media (max-width: 520px) { .rowq { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="index.html">Dein Geld</a>
+  <a href="steuern.html">Steuerrechner</a>
+  <a href="vermoegen.html">Vermögensrechner</a>
+  <a href="portfolio.html">Portfolio-Mix</a>
+  <a href="kosten.html">Vorsorge-Vergleich</a>
+  <a href="mein-vermoegen.html" class="active">Mein Vermögen</a>
+  <a href="gedanken.html">Gedankenexperiment</a>
+</nav>
+
+<main class="page">
+  <header class="stack-s">
+    <div class="eyebrow">Mein Vermögen</div>
+    <h1>Wie ist dein Geld heute verteilt?</h1>
+    <p class="lead">Gib nur ungefähre Größenordnungen an, keine genauen Beträge. Daraus siehst du deine grobe Aufteilung, und der Assistent schlägt dir vor, was als Nächstes sinnvoll sein kann: Notgroschen, Kern-Anlage, Beimischungen oder auch, ob du eher Schulden tilgen solltest.</p>
+    <p class="small" style="margin:0">Deine Angaben bleiben in diesem Browser gespeichert. An den Assistenten gehen sie nur mit, wenn du ihm eine Frage stellst. <button type="button" class="share-link" id="clearAll">Alle Angaben löschen</button></p>
+  </header>
+
+  <div class="layout">
+    <section class="card stack" id="form"></section>
+    <aside class="stack sticky">
+      <div class="card stack">
+        <div class="stack-s"><div class="step">Überblick</div><h2 id="total">–</h2><p class="small" style="margin:0" id="totalSub"></p></div>
+        <div class="alloc" id="alloc" role="img" aria-label="Aufteilung deines Vermögens"></div>
+        <div class="legend2" id="legend"></div>
+      </div>
+      <div class="card stack">
+        <div class="step">Erste Einordnung</div>
+        <div class="stack-s" id="hints"></div>
+        <button type="button" class="pill" id="analyze" style="align-self:flex-start;background:var(--green);color:#fff;border-color:var(--green)">Vom Assistenten analysieren lassen</button>
+        <p class="small" style="margin:0">Die Einordnung ist grob und allgemein. Der Assistent fragt nach, wenn ihm etwas fehlt.</p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="card stack" id="stufen">
+    <div class="stack-s">
+      <div class="step">Ausbaustufen</div>
+      <h2 id="stageTitle">So wächst dein Vermögen Schritt für Schritt</h2>
+      <p class="sub" style="max-width:820px">Erst ein Grundstock, dann ein breiter Kern, und mit wachsendem Vermögen breiter streuen. Die Beträge sind grobe Faustregeln für dein anlegbares Vermögen (ohne selbstgenutzte Immobilie, abzüglich Konsumschulden); die Reihenfolge zählt mehr als die genauen Grenzen. Zu jeder Stufe gibt es Alternativen, frag den Assistenten danach.</p>
+    </div>
+    <div class="stages" id="stages"></div>
+  </section>
+</main>
+<footer class="foot">Grobe Selbstauskunft, keine Vermögensbilanz. Werte sind Spannen; gerechnet wird mit der Mitte jeder Spanne.</footer>
+
+<script src="common.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, esc, eur } = U;
+  const KEY = 'deingeld.vermoegen.v1';
+  // Spannen: Bezeichnung und Mittelwert in €
+  const R = [['', 'keins', 0], ['1', 'bis 1.000 €', 500], ['5', '1.000–5.000 €', 3000], ['20', '5.000–20.000 €', 12500], ['50', '20.000–50.000 €', 35000], ['100', '50.000–100.000 €', 75000], ['250', '100.000–250.000 €', 175000], ['500', '250.000–500.000 €', 375000], ['1000', '500.000 € – 1 Mio. €', 750000], ['2000', 'über 1 Mio. €', 1500000]];
+  const M = [['', 'keine Angabe', 0], ['100', 'bis 100 €', 50], ['250', '100–250 €', 175], ['500', '250–500 €', 375], ['1000', '500–1.000 €', 750], ['2000', '1.000–2.000 €', 1500], ['5000', 'über 2.000 €', 3000]];
+  const X = [['', 'keine Angabe', 0], ['1500', 'bis 1.500 €', 1200], ['2500', '1.500–2.500 €', 2000], ['4000', '2.500–4.000 €', 3200], ['6000', '4.000–6.000 €', 5000], ['9000', 'über 6.000 €', 7500]];
+  const GROUPS = [
+    { t: 'Sicher und schnell verfügbar', items: [
+      ['konto', 'Girokonto, Tagesgeld', 'jederzeit verfügbar', '#8C93A0'],
+      ['festgeld', 'Festgeld, Sparbriefe, Bundeswertpapiere', 'fest angelegt', '#A3AAB5'],
+      ['geldmarkt', 'Geldmarkt-ETFs', 'tagesgeldähnlich', '#B9BEC7'] ] },
+    { t: 'Aktien und Fonds', items: [
+      ['etfwelt', 'Breite Aktien-ETFs (Welt, ACWI, All-World)', 'der übliche Kern', '#1F5C4A'],
+      ['etfsonst', 'Weitere ETFs (Regionen, Länder, Small Caps, Schwellenländer)', '', '#2F7A5F'],
+      ['etfthema', 'Dividenden-, Branchen-, Themen-ETFs', 'Beimischungen', '#5E9C7C'],
+      ['aktiv', 'Aktiv gemanagte Fonds, Mischfonds', 'auch Bank- und Sparkassenfonds', '#7AAE90'],
+      ['einzel', 'Einzelaktien', '', '#4F6F86'] ] },
+    { t: 'Anleihen, Sachwerte, Spekulatives', items: [
+      ['anleihen', 'Anleihen und Anleihen-ETFs', '', '#6B8299'],
+      ['gold', 'Gold und Silber', 'physisch oder ETC', '#C9A227'],
+      ['krypto', 'Bitcoin und andere Kryptowerte', '', '#E08A2E'],
+      ['sonstig', 'Sonstiges (Beteiligungen, P2P, Kunst, Firma)', '', '#7D6E8C'] ] },
+    { t: 'Immobilien und Vorsorgeverträge', items: [
+      ['immoselbst', 'Selbstgenutzte Immobilie (Wert)', 'Kredit unten bei Schulden', '#8A5D12'],
+      ['immomiete', 'Vermietete Immobilien (Wert)', '', '#A97A3A'],
+      ['vorsorge', 'Private Vorsorge (Riester, Rürup, Rentenversicherung, Betriebsrente)', 'ungefährer Vertragswert', '#9C8E74'] ] },
+    { t: 'Schulden', items: [
+      ['kreditimmo', 'Immobilienkredit (Restschuld)', '', '#B4432F'],
+      ['kreditkonsum', 'Konsum- oder Autokredit, Dispo', '', '#D0634F'] ], debt: true },
+  ];
+  const ALL = GROUPS.flatMap((g) => g.items.map((i) => ({ k: i[0], name: i[1], hint: i[2], col: i[3], debt: !!g.debt })));
+  const PROFILE = [
+    ['sparrate', 'Was du im Monat sparen kannst', M],
+    ['ausgaben', 'Deine monatlichen Ausgaben (ohne Sparen)', X],
+    ['horizont', 'Wann brauchst du den Großteil?', [['', 'keine Angabe'], ['3', 'in unter 3 Jahren'], ['10', 'in 3–10 Jahren'], ['20', 'in 10–20 Jahren'], ['30', 'in über 20 Jahren (Rente)']]],
+    ['risiko', 'Wie gehst du mit Verlusten um?', [['', 'keine Angabe'], ['gering', 'Verluste machen mich nervös'], ['mittel', 'zwischendurch −20 % halte ich aus'], ['hoch', 'auch −40 % sitze ich aus']]],
+    ['alter', 'Dein Alter', [['', 'keine Angabe'], ['25', 'unter 30'], ['35', '30–39'], ['45', '40–49'], ['55', '50–59'], ['65', '60 oder älter']]],
+  ];
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { st = {}; }
+  // Lesbare Zusammenfassung für den Assistenten (nur Spannen, keine genauen Werte)
+  function summary() {
+    const lab = (list, v) => (list.find((o) => o[0] === (v || '')) || list[0])[1];
+    const lines = ALL.filter((i) => st[i.k]).map((i) => `${i.debt ? 'Schulden: ' : ''}${i.name}: ${lab(R, st[i.k])}`);
+    PROFILE.forEach(([k, l, list]) => { if (st[k]) lines.push(`${l}: ${lab(list, st[k])}`); });
+    if (lines.length) { const cs = currentStage(); if (cs.stage !== null) lines.push(`Ausbaustufe nach Faustregel der Website: ${cs.stage} (${STAGES[cs.stage].t}), anlegbares Vermögen grob ${Math.round(cs.invest / 1000)} Tsd. €`); }
+    return lines.length ? 'Grobe Selbstauskunft (Spannen, nicht exakt):\n- ' + lines.join('\n- ') : '';
+  }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); localStorage.setItem(KEY + '.text', summary()); } catch (e) { /* egal */ } };
+  const mid = (k) => (R.find((r) => r[0] === (st[k] || '')) || R[0])[2];
+  const opt = (list, v) => list.map((o) => `<option value="${o[0]}"${o[0] === (v || '') ? ' selected' : ''}>${esc(o[1])}</option>`).join('');
+
+  $('form').innerHTML = GROUPS.map((g) => `<div class="group"><h3>${esc(g.t)}</h3>${g.items.map((i) => `<label class="rowq"><span>${esc(i[1])}${i[2] ? `<span class="h">${esc(i[2])}</span>` : ''}</span><select data-k="${i[0]}">${opt(R, st[i[0]])}</select></label>`).join('')}</div>`).join('') +
+    `<div class="group"><h3>Zu dir</h3>${PROFILE.map(([k, l, list]) => `<label class="rowq"><span>${esc(l)}</span><select data-k="${k}">${opt(list, st[k])}</select></label>`).join('')}</div>`;
+  $('form').addEventListener('change', (e) => { const s = e.target.closest('[data-k]'); if (!s) return; st[s.dataset.k] = s.value; if (!s.value) delete st[s.dataset.k]; save(); render(); });
+  $('clearAll').addEventListener('click', () => { st = {}; save(); document.querySelectorAll('#form select').forEach((s) => { s.value = ''; }); render(); });
+
+  const fmtK = (v) => v >= 1e6 ? (v / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Mio. €' : v >= 1e4 ? '≈ ' + Math.round(v / 1e3).toLocaleString('de-DE') + ' Tsd. €' : '≈ ' + eur(v);
+  let render = function () {
+    const assets = ALL.filter((i) => !i.debt).map((i) => ({ ...i, v: mid(i.k) })).filter((i) => i.v > 0);
+    const debt = ALL.filter((i) => i.debt).reduce((a, i) => a + mid(i.k), 0);
+    const gross = assets.reduce((a, i) => a + i.v, 0);
+    $('total').textContent = gross ? `Rund ${fmtK(gross - debt).replace('≈ ', '')} Vermögen` : 'Noch keine Angaben';
+    $('totalSub').textContent = gross ? `Besitz ${fmtK(gross)}${debt ? `, Schulden ${fmtK(debt)}` : ''}. Gerechnet mit der Mitte jeder Spanne, also nur eine grobe Schätzung.` : 'Wähle links für jede Anlage eine ungefähre Spanne.';
+    $('alloc').innerHTML = assets.map((i) => `<div style="width:${i.v / gross * 100}%;background:${i.col}" title="${esc(i.name)}: ${Math.round(i.v / gross * 100)} %"></div>`).join('');
+    $('legend').innerHTML = assets.sort((a, b) => b.v - a.v).map((i) => `<span class="n"><span class="sw" style="background:${i.col}"></span>${esc(i.name)}</span><span class="num">${Math.round(i.v / gross * 100)} %</span>`).join('');
+    // einfache, vorsichtige Hinweise
+    const h = [], share = (keys) => keys.reduce((a, k) => a + mid(k), 0) / (gross || 1);
+    const cash = mid('konto') + mid('geldmarkt'), aus = (X.find((x) => x[0] === (st.ausgaben || '')) || X[0])[2];
+    if (mid('kreditkonsum') > 0) h.push(['warn', 'Du hast Konsum- oder Dispokredite. Die kosten oft mehr Zinsen, als eine Geldanlage sicher bringt. Meist ist es sinnvoll, sie zuerst zu tilgen.']);
+    if (aus && cash < 3 * aus) h.push(['warn', `Dein schnell verfügbares Geld (${fmtK(cash)}) liegt unter drei Monatsausgaben. Ein Notgroschen von drei bis sechs Monatsausgaben (${fmtK(3 * aus)} bis ${fmtK(6 * aus).replace('≈ ', '')}) schützt davor, in schlechten Zeiten verkaufen zu müssen. Finanztip rechnet sogar mit drei bis sechs Netto-Monatsgehältern.`]);
+    if (aus && cash > 12 * aus && st.horizont !== '3') h.push(['warn', 'Auf Konto und Tagesgeld liegt mehr als ein Jahr Ausgaben. Langfristig verliert das gegen die Inflation; ein Teil könnte breit gestreut angelegt werden.']);
+    if (share(['krypto']) > 0.1) h.push(['warn', 'Kryptowerte machen über 10 % aus. Sie können sehr stark fallen. Vorsichtige Stimmen raten, nur so viel zu halten, wie man ganz verlieren könnte; Befürworter sehen in Bitcoin langfristig mehr Chancen. Wichtig ist, dass du einen Einbruch von 70–80 % durchstehen würdest.']);
+    if (share(['einzel', 'etfthema']) > 0.3) h.push(['warn', 'Einzelaktien und Themen-ETFs machen mehr als ein Drittel aus. Das ist ein Klumpenrisiko gegenüber einem breit gestreuten Kern.']);
+    if (gross > 20000 && share(['etfwelt', 'etfsonst']) < 0.2 && st.horizont !== '3') h.push(['warn', 'Ein breit gestreuter Aktien-Kern fehlt fast. Für langfristiges Sparen ist er bei vielen der wichtigste Baustein.']);
+    if (share(['immoselbst', 'immomiete']) > 0.7) h.push(['', 'Der Großteil steckt in Immobilien. Das ist ein Klumpen an einem Ort und schwer zu verkaufen; liquides, breit gestreutes Vermögen kann ausgleichen.']);
+    if (share(['aktiv']) > 0.2) h.push(['', 'Aktiv gemanagte Fonds kosten oft 1,5–2 % im Jahr plus Ausgabeaufschlag. Ein Kostenvergleich mit einem breiten ETF lohnt sich; ob ein Fonds in Abschwüngen besser schützt, zeigt der Blick auf seine Verluste in vergangenen Krisen.']);
+    if (!h.length && gross) h.push(['ok', 'Auf den ersten Blick keine groben Auffälligkeiten. Der Assistent kann genauer hinschauen, etwa auf Kosten, Mischung und Sparplan.']);
+    $('hints').innerHTML = h.map(([c, t]) => `<div class="hint ${c}">${esc(t)}</div>`).join('') || '<p class="small" style="margin:0">Sobald du Angaben machst, erscheinen hier erste Hinweise.</p>';
+  }
+  // Ausbaustufen (Faustregel, eigene Einordnung; Details in der Wissensbasis des Assistenten)
+  const STAGES = [
+    { n: 0, t: 'Fundament', b: 'vor dem Anlegen', ideas: ['Teure Kredite und Dispo tilgen', 'Haftpflicht und Schutz der Arbeitskraft prüfen'] },
+    { n: 1, t: 'Notgroschen', b: '3–6 Monatsausgaben', ideas: ['Tagesgeld mit Einlagensicherung', 'getrennt vom Girokonto', 'kleine Bargeldreserve'] },
+    { n: 2, t: 'Kern', b: 'ab dem ersten Euro danach', ideas: ['Sparplan auf einen Welt-ETF (All-World/ACWI)', 'bei wenig Risikobereitschaft mit Anleihen oder Tagesgeld mischen', 'Arbeitgeberzuschuss, ab 2027 Altersvorsorgedepot'] },
+    { n: 3, t: 'Ergänzen', b: 'ab ca. 25.000–50.000 €', min: 25000, ideas: ['Small Caps, Schwellenländer, Faktoren, Dividenden', 'Anleihen und Geldmarkt als Stabilitätsteil'] },
+    { n: 4, t: 'Beimischen', b: 'ab ca. 50.000–100.000 €', min: 50000, ideas: ['Gold und Silber physisch, selbst verwahrt', 'Branchen- und Themenideen klein halten', 'Bitcoin klein und selbst verwahrt'] },
+    { n: 5, t: 'Sachwerte', b: 'ab ca. 100.000–250.000 €', min: 100000, ideas: ['Immobilie selbst genutzt oder vermietet', 'alternativ REITs, Infrastruktur', 'börsennotiertes Private Equity, Einzelaktien'] },
+    { n: 6, t: 'Breit und robust', b: 'ab ca. 250.000–500.000 €', min: 250000, ideas: ['mehrere Banken, Depots und Lagerorte', 'zweite Immobilie oder Region', 'Testament, Vollmachten, Schenkungen, Honorarberatung'] },
+  ];
+  function currentStage() {
+    const aus = (X.find((x) => x[0] === (st.ausgaben || '')) || X[0])[2];
+    const cash = mid('konto') + mid('geldmarkt') + mid('festgeld');
+    const invest = ALL.filter((i) => !i.debt && i.k !== 'immoselbst').reduce((a, i) => a + mid(i.k), 0) - mid('kreditkonsum');
+    const anyInput = ALL.some((i) => st[i.k]);
+    if (!anyInput) return { stage: null, invest: 0 };
+    if (mid('kreditkonsum') > 0) return { stage: 0, invest };
+    if ((aus && cash < 3 * aus) || (!aus && cash < 3000)) return { stage: 1, invest };
+    let stage = 2;
+    for (const s2 of STAGES) if (s2.min && invest >= s2.min) stage = s2.n;
+    return { stage, invest };
+  }
+  function renderStages() {
+    const { stage, invest } = currentStage();
+    $('stageTitle').textContent = stage === null ? 'So wächst dein Vermögen Schritt für Schritt' : `Du stehst grob in Stufe ${stage}: ${STAGES[stage].t}`;
+    $('stages').innerHTML = STAGES.map((s2) => {
+      const cls = stage === null ? '' : s2.n < stage ? 'done' : s2.n === stage ? 'now' : 'later';
+      const tag = cls === 'done' ? (s2.n <= 2 ? '✓ erledigt' : '✓ jetzt möglich') : cls === 'now' ? '← du bist hier' : `Stufe ${s2.n}`;
+      return `<div class="stage ${cls}"><span class="st">${tag}</span><h3>${s2.n}. ${esc(s2.t)}</h3><span class="small">${esc(s2.b)}</span><ul>${s2.ideas.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`;
+    }).join('');
+    return { stage, invest };
+  }
+  $('analyze').addEventListener('click', () => {
+    try { sessionStorage.setItem('dg_ask', 'Analysiere bitte mein Vermögen (grobe Angaben) und schlag mir sinnvolle nächste Schritte und weitere Anlageoptionen für den langfristigen Vermögensaufbau vor. Frag nach, wenn dir etwas Wichtiges fehlt.'); } catch (e) { /* egal */ }
+    window.dispatchEvent(new Event('dg-ask'));
+  });
+  const _render = render;
+  render = function () { _render(); renderStages(); };
+  render();
+  save();
+})();
+</script>
+<script src="assistant.js" defer></script>
+</body>
+</html>

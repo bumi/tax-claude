@@ -176,7 +176,8 @@ async function handleChat(req, res) {
 	const page = String(body.page || "").replace(/[^a-z0-9.-]/g, "").slice(0, 40);
 	const state = JSON.stringify(body.state || {}).slice(0, LIMITS.stateChars);
 	const summary = String(body.summary || "").slice(0, LIMITS.stateChars);
-	const content = `${text}\n\n<seite name="${page}">\nEinstellungen (aus dem Link): ${state}\nSichtbare Ergebnisse:\n${summary}\n</seite>`;
+	const profile = String(body.profile || "").slice(0, 3000);
+	const content = `${text}\n\n<seite name="${page}">\nEinstellungen (aus dem Link): ${state}\nSichtbare Ergebnisse:\n${summary}\n</seite>` + (profile ? `\n\n<vermoegen>\n${profile}\n</vermoegen>` : "");
 	const conv = await conversationFor(sid);
 	qDayInc.run(day);
 	const requestId = typeof body.requestId === "string" && /^[\w-]{8,64}$/.test(body.requestId) ? body.requestId : randomUUID();

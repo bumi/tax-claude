@@ -14,6 +14,7 @@
     vermoegen: ['Reicht meine Sparrate?', 'Was passiert bei einem Crash kurz vor der Rente?', 'Welche ETFs empfiehlst du mir?'],
     portfolio: ['Welcher Mix passt zu mir?', 'Warum Anleihen beimischen?', 'Welche ETFs empfiehlst du für diese Aufteilung?'],
     kosten: ['Was lohnt sich für mich am meisten?', 'Was ist das Altersvorsorgedepot?', 'Lohnt sich die Betriebsrente?'],
+    'mein-vermoegen': ['Wie sieht ein sinnvoller nächster Schritt aus?', 'Ist mein Notgroschen groß genug?', 'Welche Anlageklassen fehlen mir?'],
     gedanken: ['Ist die gesetzliche Rente ein schlechtes Geschäft?', 'Erklär mir die Bodenwertsteuer', 'Was spricht gegen eine reine Konsumsteuer?'],
   };
   const TOOL_LABEL = { wissen_suchen: 'sucht in den geprüften Daten', wissen_lesen: 'liest Quellen', lohn_berechnen: 'rechnet die Lohnabrechnung', sparplan_rechnen: 'rechnet den Sparplan', sparrate_finden: 'sucht die passende Sparrate', historische_renditen: 'prüft historische Renditen', crashs_auflisten: 'schaut sich Crashs an', etf_beispiele: 'sucht passende ETFs', etf_themen: 'schaut in den ETF-Katalog', etf_suchen: 'durchsucht den ETF-Katalog', fonds_nachschlagen: 'schlägt den Fonds bei justETF und Finanzfluss nach', fonds_links: 'sucht Links', seite_einstellen: 'stellt die Seite ein', abschnitt_zeigen: 'zeigt einen Abschnitt', diagramm_zeigen: 'zeichnet ein Diagramm', karte_zeigen: 'erstellt eine Übersicht' };
@@ -98,6 +99,9 @@
     clone.querySelectorAll('script, style, svg, .sources, nav, .dg-panel').forEach((n) => n.remove());
     return (clone.innerText || clone.textContent || '').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim().slice(0, 9000);
   }
+
+  // Grobe Vermögensangaben aus „Mein Vermögen“ (nur im Browser gespeichert)
+  function profileText() { try { return localStorage.getItem('deingeld.vermoegen.v1.text') || ''; } catch (e) { return ''; } }
 
   // ── Oberfläche ──
   const fab = document.createElement('button');
@@ -198,7 +202,7 @@
     if (!auto) { view.items = view.items.concat([{ id: 'local', role: 'user', text }]); view.busy = true; render(); }
     try {
       const r = await fetch('api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
-        body: JSON.stringify({ message: text, page: PAGE, state: pageState(), summary: pageSummary(), auto: !!auto, requestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)) }) });
+        body: JSON.stringify({ message: text, page: PAGE, state: pageState(), summary: pageSummary(), profile: profileText(), auto: !!auto, requestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)) }) });
       if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Fehler ' + r.status); }
       if (!es) connect();
     } catch (e) { err = e.message || 'Senden fehlgeschlagen.'; view.busy = false; render(); }
@@ -225,6 +229,10 @@
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
   ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden && document.activeElement && panel.contains(document.activeElement)) close(); });
+
+  // Andere Seiten können eine Frage vorbereiten (z. B. „Vom Assistenten analysieren lassen“)
+  const askPending = () => { const q = ss.get('dg_ask'); if (q) { ss.del('dg_ask'); open(); sendMessage(q); } };
+  window.addEventListener('dg-ask', askPending);
 
   // Nach einer Einstellungsänderung durch den Assistenten: Panel offen lassen und ihn die neuen Ergebnisse erklären lassen
   if (ss.get('dg_open')) open();
