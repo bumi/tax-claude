@@ -85,22 +85,12 @@
     </div>
   </section>
 
-  <section class="card two">
-    <div class="stack">
-      <div class="stack-s">
-        <div class="step">Der Vergleich</div>
-        <h2 id="cmpTitle"></h2>
-      </div>
-      <div class="scroll"><table class="tbl" id="cmpTable"></table></div>
-      <p class="small" style="margin:0" id="cmpNote"></p>
+  <section class="card stack">
+    <div class="stack-s">
+      <h2>Was die Rechnung nicht zeigt</h2>
+      <p class="sub" id="catchIntro"></p>
     </div>
-    <div class="stack">
-      <div class="stack-s">
-        <h2>Was die Rechnung nicht zeigt</h2>
-        <p class="sub" id="catchIntro"></p>
-      </div>
-      <div class="stack-s" id="catches"></div>
-    </div>
+    <div class="cards3" id="catches"></div>
   </section>
 
   <section class="card stack" id="neu-denken">
@@ -195,7 +185,7 @@
     $('chartTitle').textContent = `${Y} Jahre ansparen, ${PAYOUT_YEARS} Jahre entnehmen`;
     $('chartSub').textContent = `Grün: dein Depot, wenn du jeden Monat ${eur(a.total)}${state.dyn ? ' (mit der Inflation steigend)' : ''} anlegst. Danach entnimmst du jedes Jahr gleich viel Kaufkraft, bis das Geld nach ${PAYOUT_YEARS} Jahren aufgebraucht ist.`;
     drawChart(sim, Y);
-    renderCompare(c, a, sim);
+    renderCatches();
   }
 
   function drawChart(sim, Y) {
@@ -218,47 +208,14 @@
     $('legend').innerHTML = [['#1F5C4A', 'Depot beim Ansparen (nominal)'], ['#8A5D12', 'Restkapital bei der Entnahme (nominal)'], ['#8C93A0', 'Summe der Einzahlungen', 1]].map(([c, t, d]) => `<span class="row" style="gap:6px"><span style="width:16px;${d ? 'border-top:2px dashed ' + c : 'height:3px;background:' + c};display:inline-block"></span>${t}</span>`).join('');
   }
 
-  function renderCompare(c, a, sim) {
-    const Y = state.years;
-    if (state.mode === 'rv') {
-      const ep = Math.min(c.annual, P.bbgRV) / P.durchschnitt, rente = ep * Y * P.rentenwert;
-      // Rente ist ab 2058 voll steuerpflichtig; KV/PV-Beitrag der Rentner rund 11 % (halber Satz + Zusatzbeitrag + voller PV-Satz)
-      const kvdr = (P.kv + P.zusatz) / 2 + P.pv + P.pvChildless;
-      $('cmpTitle').textContent = `Gesetzliche Rente oder Depot, nach ${Y} Beitragsjahren`;
-      $('cmpTable').innerHTML = `<thead><tr><th></th><th class="r">Gesetzliche Rente</th><th class="r">Eigenes Depot</th></tr></thead><tbody>
-        <tr><td>Monatlich, heutige Kaufkraft, brutto</td><td class="r" style="font-weight:600">${eur(rente)}</td><td class="r" style="font-weight:600">${eur(sim.payReal / (1 - sim.taxRate))}</td></tr>
-        <tr><td>nach Kranken- und Pflegebeitrag bzw. Abgeltungsteuer</td><td class="r">${eur(rente * (1 - kvdr))}</td><td class="r">${eur(sim.payReal)}</td></tr>
-        <tr><td>Wie lange</td><td class="r">lebenslang</td><td class="r">${PAYOUT_YEARS} Jahre, dann leer</td></tr>
-        <tr><td>Wenn du früh stirbst</td><td class="r">Witwen-/Waisenrente</td><td class="r">Rest wird vererbt</td></tr>
-        <tr><td>Bei Erwerbsminderung</td><td class="r">Rente schon vorher</td><td class="r">nur, was angespart ist</td></tr>
-        <tr><td>Abhängig von</td><td class="r">Löhnen, Beitragszahlern, Politik</td><td class="r">Börsen, Kosten, deiner Disziplin</td></tr></tbody>`;
-      $('cmpNote').innerHTML = `Rente: ${ep.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Rentenpunkte pro Jahr × ${Y} Jahre × Rentenwert ${U.eur2(P.rentenwert)} (ab 1. Juli 2026), in heutiger Kaufkraft und mit heutigem Rentenniveau. Die gesetzliche Rente wird im Alter zusätzlich besteuert, das hängt vom Rentenbeginn und deinen übrigen Einkünften ab. Depot: ${U.pp(state.ret)} Rendite pro Jahr ohne Schwankungen und vor Fondskosten; bei der Entnahme ${U.pct(sim.taxRate)} Abgeltungsteuer auf die Auszahlungen (Gewinnanteil × 70 % × 26,375 %).`;
-      $('catchIntro').textContent = 'Der Vergleich sieht für das Depot oft gut aus. Er lässt aber Wichtiges weg:';
-      $('catches').innerHTML = CATCH_RV.map(x => `<div class="soft stack-s" style="padding:14px 16px"><strong style="font-size:14px">${x[0]}</strong><span class="sub">${x[1]}</span></div>`).join('');
-    } else {
-      $('cmpTitle').textContent = state.mode === 'tax' ? 'Was mit deiner Lohnsteuer heute bezahlt wird' : 'Was mit deinen Steuern und Abgaben heute bezahlt wird';
-      const bund = (c.it * 0.425 + c.so) / 12, land = c.it * 0.425 / 12, gem = c.it * 0.15 / 12;
-      const rows = BUND_TOP.map(u => ['Bund: ' + u[0], bund * u[1] / BUND_TOTAL, u[2]]);
-      rows.push(['Bund: alles andere', bund * (1 - BUND_TOP.reduce((x, u) => x + u[1], 0) / BUND_TOTAL), 'Forschung, Familie, Inneres, Entwicklung, Verwaltung und mehr']);
-      rows.push(['Dein Bundesland', land, LAND_TEXT], ['Deine Gemeinde', gem, GEM_TEXT]);
-      if (state.mode === 'all') rows.push(['Rente (Beiträge an die Rentenversicherung)', (c.sv.an.rv + c.sv.ag.rv) / 12, 'Renten von heute'], ['Kranken- und Pflegeversicherung', (c.sv.an.kv + c.sv.ag.kv + c.sv.an.pv + c.sv.ag.pv) / 12, 'deine Versorgung bei Krankheit und Pflege'], ['Arbeitslosenversicherung', (c.sv.an.av + c.sv.ag.av) / 12, 'Arbeitslosengeld, Weiterbildung']);
-      $('cmpTable').innerHTML = `<thead><tr><th>Wofür</th><th class="r">pro Monat</th></tr></thead><tbody>` + rows.map(r => `<tr><td><div style="font-weight:500">${esc(r[0])}</div><div class="small">${esc(r[2])}</div></td><td class="r" style="font-weight:600">${eur(r[1])}</td></tr>`).join('') + '</tbody>';
-      $('cmpNote').innerHTML = `Lohnsteuer und Soli rechnerisch aufgeteilt nach Bund, Ländern und Gemeinden und deren größten Aufgaben (gerundet). Mehr dazu im <a href="steuern.html#haushalt">Steuerrechner</a>.`;
-      $('catchIntro').textContent = 'Steuern zahlen auch für Dinge, die du selbst nutzt oder brauchst. Und irgendwoher müsste das Geld kommen:';
-      $('catches').innerHTML = CATCH_TAX.map(x => `<div class="soft stack-s" style="padding:14px 16px"><strong style="font-size:14px">${x[0]}</strong><span class="sub">${x[1]}</span></div>`).join('');
-    }
+  function renderCatches() {
+    const rv = state.mode === 'rv';
+    $('catchIntro').textContent = rv ? 'Die Rechnung oben sieht für das Depot gut aus. Sie lässt aber Wichtiges weg:' : 'Steuern bezahlen auch Dinge, die du selbst nutzt. Und irgendwoher müsste das Geld kommen:';
+    $('catches').innerHTML = (rv ? CATCH_RV : CATCH_TAX).map(x => `<div class="soft"><h3>${x[0]}</h3><p class="sub">${x[1]}</p></div>`).join('');
   }
 
+
   // ── Inhalte ────────────────────────────────────────────────────────────────
-  const BUND_TOTAL = 524.54; // Bundeshaushalt 2026, Mrd. €
-  const BUND_TOP = [
-    ['Zuschüsse an die Rentenversicherung', 127.42, 'damit die Renten von heute bezahlt werden können'],
-    ['Verteidigung', 82.69, 'Bundeswehr, ohne Sondervermögen'],
-    ['Bürgergeld und Grundsicherung', 63.47, 'für Arbeitsuchende und im Alter'],
-    ['Zinsen', 30.28, 'auf die Schulden des Bundes'],
-  ];
-  const LAND_TEXT = 'vor allem Schulen und Lehrkräfte, Hochschulen, Polizei, Justiz';
-  const GEM_TEXT = 'Kitas, Sozialhilfe, Straßen vor Ort, Feuerwehr';
   const CATCH_RV = [
     ['Die Renten von heute müssen trotzdem gezahlt werden', 'Die Rente funktioniert als Umlage: Deine Beiträge zahlen die Renten von heute, angespart wird nichts. Würden alle Jüngeren aussteigen, müsste der Staat die laufenden Renten anders bezahlen, etwa mit höheren Steuern. Die Generation im Übergang würde doppelt zahlen.'],
     ['Krankheit und Erwerbsminderung', 'Wer nicht mehr arbeiten kann, bekommt eine Erwerbsminderungsrente, oft schon nach wenigen Beitragsjahren, und Reha-Leistungen. Ein junges Depot ist dann noch klein. Eine private Berufsunfähigkeitsversicherung kostet extra.'],
