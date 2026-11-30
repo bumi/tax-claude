@@ -112,7 +112,7 @@
       <p class="sub" id="flowIntro" style="max-width:820px"></p>
     </div>
     <div class="scroll"><svg id="sankey" viewBox="0 0 1000 540" style="min-width:760px;width:100%;height:auto;display:block;font-family:var(--sans)" role="img" aria-label="Geldfluss von den Arbeitskosten bis zu deinen Ausgaben"></svg></div>
-    <p class="small" style="margin:0">Sozialbeiträge gehen direkt an die Kassen, nicht in den Staatshaushalt. Die Lohnsteuer teilen sich Bund, Länder und Gemeinden nach festen Anteilen (Art. 106 GG).<sup class="ref"><a href="#q8">[8]</a></sup> Wie viel du ausgibst und welche Verbrauchsteuern anfallen, stellst du weiter unten ein (<a href="#mwst">Mehrwertsteuer</a>, <a href="#weitere">weitere Steuern</a>).</p>
+    <p class="small" style="margin:0">Sozialbeiträge gehen direkt an die Kassen, nicht in den Staatshaushalt. Die Lohnsteuer teilen sich Bund, Länder und Gemeinden nach festen Anteilen (Art. 106 GG).<sup class="ref"><a href="#q8">[8]</a></sup> Wie viel du ausgibst, wie hoch deine Miete ist und welche Verbrauchsteuern anfallen, stellst du weiter unten ein (<a href="#mwst">Ausgaben und Miete</a>, <a href="#weitere">weitere Steuern</a>). Voreingestellt ist eine Miete von 28 % des Nettos, wie im Schnitt aller Mieterhaushalte.</p>
   </section>
 
   <section class="card two">
@@ -192,6 +192,11 @@
       <div class="field">
         <div class="between"><span class="lbl">So viel deines Nettos gibst du aus</span><span class="val" id="spendLbl"></span></div>
         <input type="range" id="spend" min="0" max="100" step="5" value="85">
+      </div>
+      <div class="field">
+        <div class="between"><span class="lbl">Davon Miete (kalt plus Nebenkosten ohne Heizung)</span><span class="val" id="rentLbl"></span></div>
+        <input type="range" id="rent" min="0" max="60" step="1" value="28">
+        <span class="small">Mieterhaushalte zahlen im Schnitt 27,9 % ihres Nettoeinkommens, Alleinlebende 32,7 %.<sup class="ref"><a href="#q19">[19]</a></sup> Die Miete ist von der Mehrwertsteuer befreit. Wohnst du im eigenen Haus ohne Kredit, stell 0 % ein.</span>
       </div>
       <div class="soft stack-s">
         <div class="between"><span class="sub">Darin enthaltene Mehrwertsteuer</span><span class="num" style="font-weight:600" id="vatM"></span></div>
@@ -336,6 +341,7 @@
       <li id="q16">Geldmenge M3 im Euroraum — <a href="https://data.ecb.europa.eu/data/datasets/BSI/BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E" target="_blank" rel="noopener">EZB Data Portal</a>; Notfallankaufprogramm PEPP: <a href="https://www.ecb.europa.eu/mopo/implement/pepp/html/index.en.html" target="_blank" rel="noopener">EZB</a>; Kredite des Bundes 2020–2022: <a href="https://www.bundesfinanzministerium.de/Monatsberichte/2023/01/Inhalte/Kapitel-3-Analysen/3-3-vorlaeufiger-abschluss-bundeshaushalt-2022.html" target="_blank" rel="noopener">BMF-Monatsbericht</a>; Solarstrom: <a href="https://www.irena.org/Publications/2024/Sep/Renewable-Power-Generation-Costs-in-2023" target="_blank" rel="noopener">IRENA</a>; Landwirt: <a href="https://www.bauernverband.de/situationsbericht" target="_blank" rel="noopener">Deutscher Bauernverband</a></li>
       <li id="q17">Finanzplan des Bundes 2026 bis 2030 (Zinsen, Rente, Verteidigung, Sondervermögen) — <a href="https://dserver.bundestag.de/btd/21/073/2107301.pdf" target="_blank" rel="noopener">BT-Drucksache 21/7301</a>; Sondervermögen Bundeswehr: <a href="https://www.bundestag.de/presse/hib/kurzmeldungen-1140068" target="_blank" rel="noopener">hib</a>; <a href="https://www.gesetze-im-internet.de/gg/art_143h.html" target="_blank" rel="noopener">Art. 143h GG</a>, <a href="https://www.gesetze-im-internet.de/gg/art_109.html" target="_blank" rel="noopener">Art. 109 GG</a>; Schuldenstand: <a href="https://www.bundesbank.de/en/press/press-releases/deutsche-staatsschulden-992720" target="_blank" rel="noopener">Bundesbank</a>; NATO-Ziel: <a href="https://www.nato.int/cps/en/natohq/official_texts_236705.htm" target="_blank" rel="noopener">NATO, Gipfelerklärung Den Haag</a></li>
       <li id="q18">EU-Haushalt — <a href="https://commission.europa.eu/strategy-and-policy/eu-budget/long-term-eu-budget/2021-2027/spending-and-revenue_en" target="_blank" rel="noopener">EU-Kommission, Einnahmen und Ausgaben</a>; Nettozahler: <a href="https://www.bpb.de/kurz-knapp/zahlen-und-fakten/europa/70580/nettozahler-und-nettoempfaenger-in-der-eu/" target="_blank" rel="noopener">bpb</a>, <a href="https://www.bundesbank.de/de/aufgaben/themen/monatsbericht-zum-eu-haushalt-2024-deutschland-weiterhin-nettozahler-aber-kein-spitzenreiter-967478" target="_blank" rel="noopener">Bundesbank</a>; <a href="https://commission.europa.eu/strategy-and-policy/recovery-plan-europe_en" target="_blank" rel="noopener">NextGenerationEU</a>; <a href="https://eur-lex.europa.eu/EN/legal-content/summary/ukraine-facility-2024-2027.html" target="_blank" rel="noopener">Ukraine-Fazilität</a>; <a href="https://www.eeas.europa.eu/delegations/ukraine/council-finalises-€90-billion-support-loan-ukraine_en" target="_blank" rel="noopener">Ukraine-Darlehen 90 Mrd. €</a>; <a href="https://www.consilium.europa.eu/en/policies/safe/" target="_blank" rel="noopener">SAFE</a>; Bevölkerung: <a href="https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/06/PD26_203_124.html" target="_blank" rel="noopener">Destatis</a></li>
+      <li id="q19">Mietbelastung 2022 (Bruttokaltmiete am Haushaltsnettoeinkommen, Hauptmieterhaushalte) — <a href="https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Wohnen/Tabellen/tabelle-wo6-mieten-haushaltsnettoeinkommen.html" target="_blank" rel="noopener">Destatis, Mikrozensus 2022 (Endergebnisse)</a>; <a href="https://www.destatis.de/DE/Presse/Pressemitteilungen/2023/03/PD23_129_12_63.html" target="_blank" rel="noopener">Pressemitteilung</a></li>
     </ol>
   </section>
 </main>
@@ -356,7 +362,7 @@
   const { $, esc, eur, eur2, pct } = U;
 
   const { P, calc } = TAX;
-  const state = { salary: 4330, kids: false, church: false, spend: 85 };
+  const state = { salary: 4330, kids: false, church: false, spend: 85, rent: 28 };
 
   // ── Rendern ────────────────────────────────────────────────────────────────
   const COL = { agsv: '#A0573F', ansv: '#C98B6B', tax: '#B4432F', soli: '#8E3322', church: '#6E3A2E', net: '#1F5C4A' };
@@ -682,7 +688,9 @@
   function renderSankey(c) {
     const m = v => v / 12, sv = c.sv;
     const net = m(c.net), spend = net * state.spend / 100, vat = spend * VAT_EFF;
-    const exc = Math.min(dailyMonthly(), Math.max(0, spend - vat));
+    // Miete (bruttokalt) ist Teil der Ausgaben; die durchschnittliche MwSt-Quote von 11 % berücksichtigt schon, dass Miete steuerfrei ist
+    const rent = Math.min(net * state.rent / 100, Math.max(0, spend - vat));
+    const exc = Math.min(dailyMonthly(), Math.max(0, spend - vat - rent));
     const cols = [
       [{ id: 'labor', label: 'Arbeitskosten', v: m(c.labor), col: '#18202B' }],
       [
@@ -705,7 +713,8 @@
         { id: 'du', label: 'Du', v: net, col: '#1F5C4A' },
       ],
       [
-        { id: 'buy', label: 'Was du kaufst', v: spend - vat - exc, col: '#2F7A5F' },
+        { id: 'rent', label: 'Miete', v: rent, col: '#8A7A5F' },
+        { id: 'buy', label: 'Übrige Ausgaben', v: spend - vat - exc - rent, col: '#2F7A5F' },
         { id: 'vat', label: 'Mehrwertsteuer', v: vat, col: '#B4432F' },
         { id: 'exc', label: 'Weitere Verbrauchsteuern', v: exc, col: '#8E3322' },
         { id: 'save', label: 'Gespart', v: net - spend, col: '#163F33' },
@@ -750,7 +759,7 @@
       });
     });
     $('sankey').innerHTML = g;
-    $('flowIntro').innerHTML = `Dein Arbeitgeber gibt für dich <strong>${eur(total)}</strong> im Monat aus. Davon gehen <strong>${eur(m(c.ag + c.an))}</strong> an die Sozialversicherungen und <strong>${eur(m(c.it + c.so + c.ki))}</strong> an Bund, Land, Gemeinde${c.ki ? ' und Kirche' : ''}. Von deinem Netto fließt beim Einkaufen noch einmal Geld an den Staat.`;
+    $('flowIntro').innerHTML = `Dein Arbeitgeber gibt für dich <strong>${eur(total)}</strong> im Monat aus. Davon gehen <strong>${eur(m(c.ag + c.an))}</strong> an die Sozialversicherungen und <strong>${eur(m(c.it + c.so + c.ki))}</strong> an Bund, Land, Gemeinde${c.ki ? ' und Kirche' : ''}. Von deinem Netto gehen ${eur(rent)} an die Miete, und beim Einkaufen fließt noch einmal Geld an den Staat.`;
   }
 
   // ── Bundeshaushalt mit Detailfenster ────────────────────────────────────────
@@ -827,6 +836,7 @@
   function renderVat(c) {
     const net = c.net / 12, spend = net * state.spend / 100, vat = spend * VAT_EFF, exc = Math.min(dailyMonthly(), Math.max(0, spend - vat));
     $('spendLbl').textContent = `${state.spend} % · ${eur(spend)}`;
+    $('rentLbl').textContent = `${state.rent} % · ${eur(Math.min(net * state.rent / 100, spend))}`;
     $('vatM').textContent = eur(vat) + ' / Monat';
     $('vatRest').textContent = eur(net - vat) + ' / Monat';
     const labor = c.labor / 12, keep = (net - vat - exc) / labor;
@@ -985,15 +995,18 @@
   rng.addEventListener('input', () => setSalary(rng.value));
   $('hints').innerHTML = [2000, 3000, 4330, 5500, 7000, 10000].map(v => `<button class="pill" type="button" data-v="${v}" aria-pressed="false"${v === 4330 ? ' title="Durchschnittsentgelt 2026 laut Rentenversicherung"' : ''}>${U.num(v)} €${v === 4330 ? ' (Ø)' : ''}</button>`).join('');
   $('hints').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) setSalary(b.dataset.v); });
-  const SHARE = [['salary', 'n'], ['kids', 'b'], ['church', 'b'], ['spend', 'n']];
+  const SHARE = [['salary', 'n'], ['kids', 'b'], ['church', 'b'], ['spend', 'n'], ['rent', 'n']];
   const fromUrl = U.share.read(SHARE);
   ['kids', 'church'].forEach(k => { if (k in fromUrl) state[k] = fromUrl[k]; });
   if ('spend' in fromUrl) state.spend = Math.min(100, Math.max(0, fromUrl.spend));
+  if ('rent' in fromUrl) state.rent = Math.min(60, Math.max(0, Math.round(fromUrl.rent)));
+  $('rent').value = state.rent;
   $('spend').value = state.spend;
   U.share.button($('shareBtn'), $('shareUrl'), () => U.share.url(SHARE, state));
   U.toggle($('tKids'), () => state.kids, v => { state.kids = v; render(); });
   U.toggle($('tChurch'), () => state.church, v => { state.church = v; render(); });
   $('spend').addEventListener('input', e => { state.spend = Number(e.target.value); render(); });
+  $('rent').addEventListener('input', e => { state.rent = Number(e.target.value); render(); });
 
   // Haushalt: Kacheln, Liste und Detailfenster
   const onB = e => { const el = e.target.closest('[data-b]'); if (!el) return; if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); } openModal(el.dataset.b); };
