@@ -112,16 +112,13 @@
       <label class="field"><div class="between"><span class="lbl">Bruttogehalt im Monat</span><span class="val" id="v_salary"></span></div><input type="range" id="i_salary" min="1000" max="12000" step="10"></label>
       <button class="toggle" id="tGrv" type="button"><span class="track"></span><span><span class="t1">Gesetzlich rentenversichert</span><span class="t2">Angestellte ja; Beamte und viele Selbständige nein</span></span></button>
       <label class="field" id="grvSinceField"><div class="between"><span class="lbl">Rentenversichert ab dem Alter</span><span class="val" id="v_grvSince"></span></div><input type="range" id="i_grvSince" min="16" max="45" step="1"></label>
-      <button class="toggle" id="tKids" type="button"><span class="track"></span><span><span class="t1">Ich habe Kinder</span><span class="t2">Wirkt auf die Pflegeversicherung, heute und im Alter</span></span></button>
-      <label class="field"><div class="between"><span class="lbl">Wunsch-Einkommen im Alter</span><span class="val" id="v_target"></span></div><input type="range" id="i_target" min="50" max="100" step="5"></label>
       <div class="soft stack-s" style="gap:10px" id="sitBox">
         <div class="between"><span class="sub">Dein Netto heute</span><span class="num" style="font-weight:600" id="sitNet"></span></div>
         <div class="between"><span class="sub" id="sitPenLbl">Gesetzliche Rente ab 67, netto</span><span class="num" style="font-weight:600" id="sitPen"></span></div>
         <div class="small" id="sitPenSub"></div>
-        <div class="between" style="border-top:1px solid var(--line);padding-top:10px"><span class="sub">Lücke zum Wunsch-Einkommen</span><span class="num red" style="font-weight:600" id="sitGap"></span></div>
+        <div class="between" style="border-top:1px solid var(--line);padding-top:10px"><span class="sub">Lücke zu 80 % deines Nettos</span><span class="num red" style="font-weight:600" id="sitGap"></span></div>
         <div class="between"><span class="sub">Empfohlene Sparrate</span><span class="num green" style="font-weight:600;font-size:18px" id="sitRate"></span></div>
         <div class="small" id="sitRateSub"></div>
-        <button type="button" class="pill" id="sitApply" style="align-self:flex-start">Sparrate und Entnahme übernehmen</button>
       </div>
     </section>
     <section class="card stack" style="gap:20px;padding:24px">
@@ -297,15 +294,14 @@
   };
 
   const state = { start: 5000, rate: 300, dyn: 2, years: 37, preset: 'mix', ret: 6.5, vol: 13, ter: 0.2, taxMode: 'mix', inf: 2, tax: true,
-    crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mc: false, real: false, w: 700, wInf: true, startAge: 30, endAge: 90, salary: 4330, grv: true, grvSince: 22, kids: false, target: 80, hist: false, histYear: 2000, basePreset: 'mix', hover: null };
+    crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mc: false, real: false, w: 700, wInf: true, startAge: 30, endAge: 90, salary: 4330, grv: true, grvSince: 22, kids: false, target: 80, /* übliche Faustregel: 80 % vom heutigen Netto */ hist: false, histYear: 2000, basePreset: 'mix', hover: null };
 
   const CRASH_BY = SIM.CRASH_BY;
   // Zuletzt verwendete Einstellungen (auch aus dem Portfolio-Mix) übernehmen
   (function restore() {
     const v = SIM.load(); if (!v) return;
-    const LIM = { start: [0, 200000], rate: [25, 3000], dyn: [0, 10], years: [1, 50], inf: [0, 8], seed: [0, 2147483647], startAge: [16, 110], endAge: [16, 110], salary: [1000, 12000], grvSince: [16, 45], target: [50, 100] };
+    const LIM = { start: [0, 200000], rate: [25, 3000], dyn: [0, 10], years: [1, 50], inf: [0, 8], seed: [0, 2147483647], startAge: [16, 110], endAge: [16, 110], salary: [1000, 12000], grvSince: [16, 45] };
     if (typeof v.grv === 'boolean') state.grv = v.grv;
-    if (typeof v.kids === 'boolean') state.kids = v.kids;
     Object.keys(LIM).forEach(k => { if (typeof v[k] === 'number' && isFinite(v[k])) state[k] = Math.min(LIM[k][1], Math.max(LIM[k][0], v[k])); });
     if (v.crashMode === 'manual' || v.crashMode === 'random') state.crashMode = v.crashMode;
     if (Array.isArray(v.crashList)) state.crashList = SIM.normalize(v.crashList.map(e => ({ id: String(e.id), year: Number(e.year) })));
@@ -593,14 +589,15 @@
   $('w').addEventListener('input', e => { state.w = Number(e.target.value); render(); });
   U.toggle($('tTax'), () => state.tax, v => { state.tax = v; render(); });
   U.toggle($('tHist'), () => state.hist, v => { state.hist = v; render(); });
-  U.toggle($('tGrv'), () => state.grv, v => { state.grv = v; render(); });
-  U.toggle($('tKids'), () => state.kids, v => { state.kids = v; render(); });
-  ['salary', 'grvSince', 'target'].forEach(k => $('i_' + k).addEventListener('input', e => { state[k] = Number(e.target.value); render(); }));
-  $('sitApply').addEventListener('click', () => {
+  U.toggle($('tGrv'), () => state.grv, v => { state.grv = v; applyRecommendation(); render(); });
+  ['salary', 'grvSince'].forEach(k => $('i_' + k).addEventListener('input', e => { state[k] = Number(e.target.value); applyRecommendation(); render(); }));
+  // Empfohlene Sparrate und Entnahme automatisch eintragen (bei Änderung der Ausgangslage und beim ersten Besuch)
+  function applyRecommendation() {
     const pen = pension(state), gap = Math.max(0, Math.round(pen.net0 * state.target / 100 - pen.net)), need = recommend(gap);
-    const rec = need === null ? null : Math.max(need, Math.ceil(pen.net0 * 0.10 / 5) * 5);
-    if (rec) { state.rate = Math.min(3000, Math.max(25, Math.ceil(rec / 25) * 25)); state.w = Math.min(10000, Math.max(100, Math.round(Math.max(gap, 100) / 50) * 50)); render(); }
-  });
+    const rec = need === null ? 3000 : Math.max(need, Math.ceil(pen.net0 * 0.10 / 5) * 5);
+    state.rate = Math.min(3000, Math.max(25, Math.ceil(rec / 25) * 25));
+    state.w = Math.min(10000, Math.max(100, Math.round(Math.max(gap, 100) / 50) * 50));
+  }
   $('histYear').addEventListener('input', e => { state.histYear = Number(e.target.value); render(); });
   $('histPicks').addEventListener('click', e => { const b = e.target.closest('[data-y]'); if (b) { state.histYear = Number(b.dataset.y); render(); } });
   U.toggle($('tMc'), () => state.mc, v => { state.mc = v; render(); });
@@ -628,7 +625,6 @@
     const pen = pension(s), F0 = c.F(saveM);
     $('v_salary').textContent = eur(s.salary); $('i_salary').value = s.salary;
     $('v_grvSince').textContent = s.grvSince + ' Jahre'; $('i_grvSince').value = s.grvSince;
-    $('v_target').textContent = `${s.target} % vom Netto (${eur(pen.net0 * s.target / 100)})`; $('i_target').value = s.target;
     $('grvSinceField').hidden = !s.grv;
     $('sitNet').textContent = eur(pen.net0);
     $('sitPenLbl').textContent = `Gesetzliche Rente ab ${pen.retireAge}, netto`;
@@ -641,15 +637,14 @@
     const rec = need === null ? null : Math.max(need, floor10);
     $('sitRate').textContent = rec === null ? 'über 3.000 €' : eur(rec) + ' pro Monat';
     $('sitRateSub').textContent = rec === null ? 'Selbst mit 3.000 € im Monat reicht es nicht bis zum gewählten Alter. Spare länger, plane eine kürzere Entnahme oder ein niedrigeres Ziel.'
-      : `${Math.round(rec / pen.net0 * 100)} % deines Nettos. ` + (need === 0 ? 'Deine gesetzliche Rente deckt dein Wunsch-Einkommen rechnerisch bereits. ' : `Rechnerisch reichen ${eur(need)}, um ab ${pen.retireAge} bis ${s.endAge} jeden Monat ${eur(gap)} (heutige Kaufkraft) zu entnehmen. `) +
+      : `${Math.round(rec / pen.net0 * 100)} % deines Nettos, in Schritt 2 eingetragen (dort kannst du sie ändern). ` + (need === 0 ? 'Deine gesetzliche Rente deckt dein Wunsch-Einkommen rechnerisch bereits. ' : `Rechnerisch reichen ${eur(need)}, um ab ${pen.retireAge} bis ${s.endAge} jeden Monat ${eur(gap)} (heutige Kaufkraft) zu entnehmen. `) +
         (rec > need ? 'Wir empfehlen trotzdem mindestens 10 % vom Netto als Puffer: Das Rentenniveau ist nur bis 2031 gesichert, Lücken im Lebenslauf kosten Rentenpunkte, und Märkte liefern nicht immer den Durchschnitt.' : 'Das liegt über der Faustregel von 10–15 % vom Netto.');
-    $('sitApply').hidden = rec === null;
     // Gesamteinkommen im Alter
     const wUse = Math.min(s.w, c.toEnd);
     $('totPen').textContent = s.grv ? eur(pen.net) : '–';
     $('totW').textContent = eur(s.w);
     $('totSum').textContent = eur((s.grv ? pen.net : 0) + s.w);
-    $('totSub').textContent = `In heutiger Kaufkraft. Nominal im Jahr ${pen.retireYear}: ${eur(((s.grv ? pen.net : 0) + s.w) * F0)}. Dein Wunsch: ${eur(pen.net0 * s.target / 100)}.` +
+    $('totSub').textContent = `In heutiger Kaufkraft. Nominal im Jahr ${pen.retireYear}: ${eur(((s.grv ? pen.net : 0) + s.w) * F0)}.` +
       (s.w > c.toEnd ? ` Achtung: Die Entnahme von ${eur(s.w)} reicht nicht bis ${s.endAge}, dauerhaft möglich sind ${eur(Math.floor(wUse / 10) * 10)}.` : '');
 
     // Echte Geschichte
@@ -877,6 +872,7 @@
   $('plot').addEventListener('mouseleave', () => { state.hover = null; render(); });
 
   clampAges();
+  if (!SIM.load()) applyRecommendation(); // erster Besuch: mit der Empfehlung starten
   renderCrashList();
   render();
 })();
