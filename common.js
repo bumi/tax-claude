@@ -34,11 +34,28 @@
     },
     // Einstellungen im Link: schema = [[name, typ, erlaubte Werte?], …]; Typen: n Zahl, b ja/nein, s Text, c Crash-Liste
     share: {
+      // Werte, die mehrere Rechner kennen; sie werden über die Links zwischen den Seiten weitergegeben
+      COMMON: ['salary', 'years', 'start', 'rate', 'dyn', 'inf', 'crashMode', 'crashList', 'seed', 'startAge', 'endAge'],
+      _carry: null,
+      _query() {
+        const q = {};
+        if (typeof location === 'undefined' || !location.search) return q;
+        location.search.slice(1).split('&').forEach(p => { const i = p.indexOf('='); if (i > 0) { try { q[decodeURIComponent(p.slice(0, i))] = decodeURIComponent(p.slice(i + 1).replace(/\+/g, ' ')); } catch (e) { /* ungültig */ } } });
+        return q;
+      },
+      // Gemeinsame Werte aus dem Aufruf-Link, die diese Seite selbst nicht kennt: unverändert weiterreichen
+      carry(schema) {
+        if (U.share._carry) return U.share._carry;
+        const q = U.share._query(), own = schema.map(x => x[0]), out = {};
+        U.share.COMMON.forEach(k => { if (k in q && !own.includes(k) && /^[\w:,.\-]{1,400}$/.test(q[k])) out[k] = q[k]; });
+        U.share._carry = out;
+        return out;
+      },
       read(schema) {
         const out = {};
+        U.share.carry(schema);
         if (typeof location === 'undefined' || !location.search) return out;
-        const q = {};
-        location.search.slice(1).split('&').forEach(p => { const i = p.indexOf('='); if (i > 0) { try { q[decodeURIComponent(p.slice(0, i))] = decodeURIComponent(p.slice(i + 1).replace(/\+/g, ' ')); } catch (e) { /* ungültig */ } } });
+        const q = U.share._query();
         schema.forEach(([k, t, allowed]) => {
           if (!(k in q)) return;
           const v = q[k];
@@ -49,22 +66,41 @@
         });
         return out;
       },
-      url(schema, obj) {
+      _parts(schema, obj, onlyCommon) {
         const parts = [];
         schema.forEach(([k, t]) => {
+          if (onlyCommon && !U.share.COMMON.includes(k)) return;
           const v = obj[k];
           if (v === undefined || v === null) return;
           const val = t === 'b' ? (v ? '1' : '0') : t === 'c' ? v.map(e => e.id + ':' + e.year).join(',') : String(v);
           parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(val));
         });
+        const carried = U.share.carry(schema);
+        Object.keys(carried).forEach(k => parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(carried[k])));
+        return parts.join('&');
+      },
+      url(schema, obj) {
         if (typeof location === 'undefined') return '';
-        return location.origin + location.pathname + '?' + parts.join('&');
+        return location.origin + location.pathname + '?' + U.share._parts(schema, obj, false);
+      },
+      // Links zu den anderen Rechnern tragen die gemeinsamen Werte mit
+      links(schema, obj) {
+        if (typeof document === 'undefined' || !document.querySelectorAll) return;
+        const q = U.share._parts(schema, obj, true);
+        document.querySelectorAll('a[href]').forEach(a => {
+          const m = (a.getAttribute('href') || '').match(/^(index|steuern|vermoegen|portfolio|kosten)\.html(?:\?[^#]*)?(#.*)?$/);
+          if (!m) return;
+          a.setAttribute('href', m[1] + '.html' + (q ? '?' + q : '') + (m[2] || ''));
+        });
       },
       // Adresszeile leise mitführen (ohne neuen Verlaufseintrag)
       sync(schema, obj) {
         if (typeof history === 'undefined' || !history.replaceState) return;
         clearTimeout(U._shareT);
-        U._shareT = setTimeout(() => { try { history.replaceState(null, '', U.share.url(schema, obj) + (location.hash || '')); } catch (e) { /* z. B. file:// */ } }, 300);
+        U._shareT = setTimeout(() => {
+          try { history.replaceState(null, '', U.share.url(schema, obj) + (location.hash || '')); } catch (e) { /* z. B. file:// */ }
+          U.share.links(schema, obj);
+        }, 300);
       },
       // Knopf „Link kopieren“; ohne Zwischenablage wird der Link zum Markieren angezeigt
       button(btn, field, getUrl) {

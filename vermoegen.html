@@ -895,7 +895,8 @@
   $('plot').addEventListener('mouseleave', () => { state.hover = null; render(); });
 
   clampAges();
-  if (!SIM.load() && !Object.keys(fromUrl).length) applyRecommendation(); // erster Besuch: mit der Empfehlung starten
+  // Empfehlung eintragen: beim ersten Besuch, oder wenn ein Gehalt (z. B. aus dem Steuerrechner) ohne eigene Sparrate kommt
+  if (('salary' in fromUrl && !('rate' in fromUrl)) || (!SIM.load() && !Object.keys(fromUrl).length)) applyRecommendation();
   U.share.button($('shareBtn'), $('shareUrl'), () => U.share.url(SHARE, state));
   renderCrashList();
   render();

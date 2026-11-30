@@ -131,7 +131,6 @@
         <div><span class="k" style="font-size:13px">10.000 € nach 30 J.</span><span class="v" id="idealEnd"></span></div>
       </div>
       <p class="sub" style="font-size:13px" id="idealNote"></p>
-      <button class="toggle" id="tBtc" type="button"><span class="track"></span><span><span class="t1">Bitcoin im besten Mix zulassen</span><span class="t2">Standardmäßig aus: Das Ergebnis hängt stark von Annahmen ab.</span></span></button>
     </div>
   </section>
 
@@ -308,11 +307,10 @@
     const vol = Math.sqrt(v), r = ar - v / 2; // geometrische Rendite des Mixes
     return { r, vol, bad: ar - 1.645 * vol, end: 10000 * Math.pow(1 + r, 30) };
   }
-  const state0 = { btc: false };
   const pts = [];
   for (let a = 0; a <= 20; a++) for (let b = 0; b <= 20 - a; b++) for (let c = 0; c <= 20 - a - b; c++) for (let e = 0; e <= 20 - a - b - c; e++) {
     const w = [a / 20, b / 20, c / 20, (20 - a - b - c - e) / 20, e / 20], st = stats(w);
-    if (st.vol <= 0.2) pts.push(Object.assign({ w }, st));
+    if (st.vol <= 0.25) pts.push(Object.assign({ w }, st));
   }
   // Effizienzlinie: mit und ohne Bitcoin
   function frontier(list) {
@@ -321,16 +319,15 @@
     return f;
   }
   const fronts = { with: frontier(pts), without: frontier(pts.filter(p => p.w[4] === 0)) };
-  let front = fronts.without;
+  const front = fronts.with; // Bitcoin ist Teil der Auswahl; ab hoher Schwankung taucht es im besten Mix auf
   // Einstellungen aus dem Link (Vorrang vor gespeicherten)
-  const SHARE = [['target', 'n'], ['sel', 'n'], ['per', 'n'], ['btc', 'b'], ['start', 'n'], ['rate', 'n'], ['dyn', 'n'], ['years', 'n'],
+  const SHARE = [['target', 'n'], ['sel', 'n'], ['per', 'n'], ['start', 'n'], ['rate', 'n'], ['dyn', 'n'], ['years', 'n'],
     ['mode', 's', ['mc', 'hist', 'crash']], ['crashMode', 's', ['manual', 'random']], ['crashList', 'c'], ['seed', 'n'], ['histStart', 'n'], ['mcSeed', 'n'], ['rebal', 'b'], ['m0', 'n'], ['m1', 'n'], ['m2', 'n'], ['m3', 'n'], ['m4', 'n']];
   const fromUrl = U.share.read(SHARE);
   if ('target' in fromUrl) state.target = fromUrl.target;
   if ('sel' in fromUrl) state.sel = Math.min(P.length - 1, Math.max(-1, Math.round(fromUrl.sel)));
   if ('per' in fromUrl) state.per = Math.min(T.length - 1, Math.max(0, Math.round(fromUrl.per)));
-  if ('btc' in fromUrl) { state0.btc = fromUrl.btc; front = state0.btc ? fronts.with : fronts.without; }
-  const minVol = Math.min(fronts.with[0].vol, fronts.without[0].vol), maxVol = Math.max(fronts.with[fronts.with.length - 1].vol, fronts.without[fronts.without.length - 1].vol);
+  const minVol = front[0].vol, maxVol = front[front.length - 1].vol;
   // Regler nur so weit, wie die aktive Effizienzlinie reicht
   function setTargetRange() {
     const lo = Math.ceil(front[0].vol * 200) / 2, hi = Math.floor(front[front.length - 1].vol * 200) / 2 + 0.5;
@@ -366,12 +363,12 @@
     '. Wechselkurse: Deutsche Bundesbank / EZB.</li>');
 
   // ── Chart ──────────────────────────────────────────────────────────────────
-  const X = v => 64 + Math.min(v, 0.2) / 0.2 * 926, Y = r => 480 - r / 0.09 * 460;
+  const X = v => 64 + Math.min(v, 0.25) / 0.25 * 926, Y = r => 480 - r / 0.10 * 460;
   const cloud = pts.map(p => 'M' + X(p.vol).toFixed(1) + ',' + Y(p.r).toFixed(1) + 'h0').join('');
   const frontierPathOf = f => f.map((p, i) => (i ? 'L' : 'M') + X(p.vol).toFixed(1) + ',' + Y(p.r).toFixed(1)).join('');
   let axes = '';
-  for (let r = 0; r <= 9; r++) axes += `<line x1="64" x2="990" y1="${Y(r / 100)}" y2="${Y(r / 100)}" stroke="#EEEBE4"/><text x="54" y="${Y(r / 100) + 4}" text-anchor="end" font-size="13" fill="#5D6470">${r} %</text>`;
-  for (let v = 0; v <= 20; v += 5) axes += `<line x1="${X(v / 100)}" x2="${X(v / 100)}" y1="20" y2="480" stroke="#F3F1EC"/><text x="${X(v / 100)}" y="502" text-anchor="middle" font-size="13" fill="#5D6470">±${v} %</text>`;
+  for (let r = 0; r <= 10; r++) axes += `<line x1="64" x2="990" y1="${Y(r / 100)}" y2="${Y(r / 100)}" stroke="#EEEBE4"/><text x="54" y="${Y(r / 100) + 4}" text-anchor="end" font-size="13" fill="#5D6470">${r} %</text>`;
+  for (let v = 0; v <= 25; v += 5) axes += `<line x1="${X(v / 100)}" x2="${X(v / 100)}" y1="20" y2="480" stroke="#F3F1EC"/><text x="${X(v / 100)}" y="502" text-anchor="middle" font-size="13" fill="#5D6470">±${v} %</text>`;
   axes += `<text x="527" y="532" text-anchor="middle" font-size="13" fill="#18202B" font-weight="500">Schwankung pro Jahr (Risiko) →</text><text x="16" y="250" text-anchor="middle" font-size="13" fill="#18202B" font-weight="500" transform="rotate(-90 16 250)">Ø Rendite pro Jahr →</text>`;
   // Beschriftungen ohne Überlappung platzieren (gierig: erste freie Position gewinnt)
   const textW = (t, bold) => t.length * (bold ? 7.6 : 7.1);
@@ -404,8 +401,8 @@
     return { tx: best.tx, ty: best.ty, an: best.an };
   }
   const assetPos = A.map(a => {
-    const off = a.vol > 20;
-    return { a, off, x: off ? 976 : X(a.vol / 100), y: Y(Math.min(a.ret, 9) / 100),
+    const off = a.vol > 25;
+    return { a, off, x: off ? 976 : X(a.vol / 100), y: Y(Math.min(a.ret, 10) / 100),
       label: off ? `${a.name} → ±${a.vol} %, Ø ${a.ret.toLocaleString('de-DE')} % (außerhalb)` : a.name };
   });
   const dotBox = (x, y, r) => ({ x0: x - r, x1: x + r, y0: y - r, y1: y + r });
@@ -497,7 +494,6 @@
   }
 
   // ── Interaktion ────────────────────────────────────────────────────────────
-  U.toggle($('tBtc'), () => state0.btc, v => { state0.btc = v; front = v ? fronts.with : fronts.without; setTargetRange(); render(); });
   $('target').addEventListener('input', e => { state.target = Math.min(Number($('target').max), Math.max(Number($('target').min), Number(e.target.value))); render(); });
   function onSel(e) {
     const el = e.target.closest('[data-sel]'); if (!el) return;
@@ -532,7 +528,7 @@
       sp[k] = v;
     });
   })();
-  const shareState = () => Object.assign({ target: state.target, sel: state.sel, per: state.per, btc: state0.btc }, sp, { m0: sp.mix[0], m1: sp.mix[1], m2: sp.mix[2], m3: sp.mix[3], m4: sp.mix[4] });
+  const shareState = () => Object.assign({ target: state.target, sel: state.sel, per: state.per }, sp, { m0: sp.mix[0], m1: sp.mix[1], m2: sp.mix[2], m3: sp.mix[3], m4: sp.mix[4] });
   U.share.button($('shareBtn'), $('shareUrl'), () => U.share.url(SHARE, shareState()));
   const spEvents = () => sp.crashMode === 'random' ? SIM.randomEvents(sp.seed, sp.years) : SIM.normalize(sp.crashList).filter(e => e.year <= sp.years);
   const persist = () => { const prev = SIM.load() || {}; SIM.save(Object.assign(prev, { start: sp.start, rate: sp.rate, dyn: sp.dyn, years: sp.years, inf: sp.inf, crashMode: sp.crashMode, crashList: sp.crashList, seed: sp.seed })); };
