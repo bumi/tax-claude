@@ -14,7 +14,7 @@
     // Prozent aus Anteil (0.123 → "12,3 %")
     pct: (v, d = 1) => (v * 100).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' %',
     // Prozent aus Prozentzahl (12.3 → "12,3 %")
-    pp: (v, d = 1) => v.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: d }) + ' %',
+    pp: (v, d = 1) => v.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: d }).replace('-', '−') + ' %',
     short: v => {
       const a = Math.abs(v);
       if (a >= 1e6) return (v / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Mio. €';

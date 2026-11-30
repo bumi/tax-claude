@@ -22,8 +22,15 @@
 .crash .c2 { font-size: 12px; color: var(--dim); }
 .crash[aria-pressed=true] { background: var(--red-soft); border-color: var(--red); }
 .crash[aria-pressed=true] .c2 { color: #8E3322; }
-.crash.none[aria-pressed=true] { background: var(--green-soft); border-color: var(--green); }
-.crash.none[aria-pressed=true] .c2 { color: var(--dim); }
+.crash:hover { border-color: var(--red); }
+.ev { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid var(--red); border-radius: 10px; background: #fff; }
+.ev-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.ev-name { font-size: 14px; font-weight: 500; }
+.ev-year { font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.ev-del { border: 0; background: none; cursor: pointer; color: var(--dim); font-size: 18px; line-height: 1; padding: 0 2px; }
+.ev-del:hover { color: var(--red); }
+.ev input[type=range] { accent-color: var(--red); }
+.ctag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: var(--red-soft); color: #8E3322; font-size: 11px; white-space: nowrap; }
 .plot { position: relative; padding: 0 0 28px 72px; }
 .plot-inner { position: relative; height: 380px; }
 .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -39,6 +46,22 @@
 .yr { max-height: 440px; overflow: auto; border-top: 1px solid var(--line); }
 .yr table { min-width: 560px; }
 .yr th { position: sticky; top: 0; background: #fff; }
+.life { flex: 1 1 100%; display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--line); padding-top: 22px; }
+.tl { position: relative; height: 96px; margin: 0 10px; touch-action: none; user-select: none; }
+.tl-bar { position: absolute; top: 34px; height: 28px; border-radius: 6px; overflow: hidden; left: 0; right: 0; background: var(--line2); }
+.tl-seg { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; }
+.tl-tick { position: absolute; top: 68px; transform: translateX(-50%); font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.tl-tickline { position: absolute; top: 62px; height: 5px; border-left: 1px solid var(--muted); }
+.tl-h { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: ew-resize; outline: none; }
+.tl-h .lab { font-size: 12px; font-weight: 600; white-space: nowrap; padding: 2px 7px; border-radius: 6px; background: var(--ink); color: #fff; }
+.tl-h .stem { width: 3px; height: 40px; border-radius: 2px; background: var(--ink); }
+.tl-h:focus-visible .lab { box-shadow: 0 0 0 3px rgba(31,92,74,.35); }
+.tl-h.fixed { cursor: default; }
+.tl-h.fixed .lab { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+.tl-h.fixed .stem { background: var(--muted); width: 2px; }
+.tl-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--dim); }
+.tl-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.life-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 28px; }
 .phase { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; }
 @media (max-width: 1100px) {
   .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "chart" "inputs" "withdraw" "table"; }
@@ -72,7 +95,7 @@
       </div>
     </div>
     <div class="kpis">
-      <div><span class="kpi-label" id="kYears"></span><span class="kpi-big" id="kWealth"></span><span class="small" id="kAlt"></span></div>
+      <div><span class="kpi-label" id="kYears"></span><span class="kpi-big" id="kWealth"></span><span class="small" id="kAlt"></span><span class="small" id="kRange" hidden style="color:var(--green);font-weight:500"></span></div>
       <div><span class="kpi-label">Selbst eingezahlt</span><span class="kpi" id="kInv"></span></div>
       <div><span class="kpi-label">Davon Wertzuwachs</span><span class="kpi" id="kGain"></span></div>
     </div>
@@ -104,14 +127,26 @@
       <div class="stack-s">
         <div class="step">Schritt 3</div>
         <h2>Wenn der Markt fällt</h2>
-        <p class="sub">Märkte steigen nicht gleichmäßig. Spiel durch, was ein historischer Crash mit deinem Plan macht. Am härtesten trifft er dich kurz vor oder zu Beginn der Entnahme.</p>
+        <p class="sub">Märkte steigen nicht gleichmäßig. Stell dir eine Folge historischer Crashs zusammen oder lass den Zufall entscheiden. Am härtesten trifft ein Crash kurz vor oder zu Beginn der Entnahme.</p>
       </div>
-      <div class="crashes" id="crashes"></div>
-      <div class="field" id="crashYearField" hidden>
-        <div class="between"><span class="lbl">Crash beginnt in</span><span class="val" id="crashYearLbl"></span></div>
-        <input type="range" id="crashYear" min="1" step="1" style="accent-color:var(--red)">
+      <div class="seg" role="group" aria-label="Crash-Modus" style="align-self:flex-start">
+        <button type="button" id="bManual" aria-pressed="true">Selbst wählen</button>
+        <button type="button" id="bRandom" aria-pressed="false">Zufällig</button>
       </div>
-      <p class="small" style="margin:0">Verlauf wie beim US-Aktienindex (Nikkei bei Japan): Fall vom Hoch zum Tief, dann Erholung bis zum alten Hoch, gemessen am Kurs ohne Dividenden.<sup class="ref"><a href="#q4">[4]</a></sup> Danach geht es mit deiner Durchschnittsrendite weiter.</p>
+      <div id="manualBox" class="stack-s">
+        <span class="small" style="font-size:13px">Klick auf einen Crash, um ihn zu deiner Folge hinzuzufügen. Du kannst beliebig viele kombinieren.</span>
+        <div class="crashes" id="crashes"></div>
+      </div>
+      <div id="randomBox" class="stack-s" hidden>
+        <p class="note" style="margin:0">Seit 1928 gab es im US-Aktienmarkt rund ein Dutzend Einbrüche um 30 % oder mehr, grob alle acht Jahre.<sup class="ref"><a href="#q4">[4]</a></sup> So würfeln wir auch: Jedes Jahr startet mit 1:8 ein Crash. Leichte Crashs kommen häufiger vor, extreme wie 1929 oder Japan selten.</p>
+        <div class="row" style="gap:8px">
+          <button type="button" class="pill" id="reroll">🎲 Neu würfeln</button>
+          <button type="button" class="pill" id="adopt">Als eigene Folge bearbeiten</button>
+        </div>
+      </div>
+      <div id="crashList" class="stack-s" style="gap:8px"></div>
+      <p class="note" id="crashImpact" style="margin:0" hidden></p>
+      <p class="small" style="margin:0">Verlauf wie beim US-Aktienindex (Nikkei bei Japan): Fall vom Hoch zum Tief, dann Erholung bis zum alten Hoch, gemessen am Kurs ohne Dividenden.<sup class="ref"><a href="#q4">[4]</a></sup> Danach geht es mit deiner Durchschnittsrendite weiter. Beginnt ein Crash, während sich der Markt noch erholt, bricht er die Erholung ab.</p>
       <div class="divider"></div>
       <button class="toggle" id="tMc" type="button"><span class="track"></span><span><span class="t1">Bandbreite simulieren</span><span class="t2" id="mcHint"></span></span></button>
     </section>
@@ -151,7 +186,24 @@
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--amber-line);padding-top:16px">
         <div class="stack-s" style="gap:4px"><span class="small" style="font-size:13px">Ausgezahlt insgesamt</span><span class="num" style="font-size:17px;font-weight:600" id="outNet"></span></div>
         <div class="stack-s" style="gap:4px"><span class="small" style="font-size:13px">Davon Steuern bezahlt</span><span class="num" style="font-size:17px;font-weight:600" id="taxSum"></span></div>
-        <div class="stack-s" style="gap:4px;grid-column:1 / -1"><span class="small" style="font-size:13px">Damit es mindestens 60 Jahre reicht, höchstens</span><span class="num green" style="font-size:17px;font-weight:600" id="sustain"></span></div>
+        <div class="stack-s" style="gap:4px;grid-column:1 / -1"><span class="small" style="font-size:13px" id="toEndLbl"></span><span class="num green" style="font-size:17px;font-weight:600" id="toEnd"></span></div>
+      </div>
+    </div>
+    <div class="life">
+      <div class="stack-s">
+        <h3>Dein Leben auf einem Zeitstrahl</h3>
+        <p class="sub">Zieh die dunklen Marker, um zu verschieben, wann du mit dem Sparen beginnst und bis zu welchem Alter dein Geld reichen soll. Die Ansparzeit stellst du in Schritt 1 ein.</p>
+      </div>
+      <div class="tl" id="tl" role="group" aria-label="Lebens-Zeitstrahl"></div>
+      <div class="tl-legend" id="tlLegend"></div>
+      <div class="life-grid">
+        <label class="field"><div class="between"><span class="lbl">Alter beim Sparstart</span><span class="val" id="startAgeLbl"></span></div><input type="range" id="startAge" min="16" max="75" step="1"></label>
+        <label class="field"><div class="between"><span class="lbl">Geld soll reichen bis zum Alter</span><span class="val" id="endAgeLbl"></span></div><input type="range" id="endAge" min="60" max="110" step="1" style="accent-color:var(--amber)"></label>
+      </div>
+      <div class="soft stack-s" style="background:var(--amber-bg)">
+        <div class="kpi-label" id="lifeHead"></div>
+        <div class="kpi-big" style="color:var(--amber)" id="lifeMax"></div>
+        <p class="sub" style="margin:0" id="lifeText"></p>
       </div>
     </div>
   </section>
@@ -191,16 +243,16 @@
   ];
   // Historische Crashs: Tiefe (Kurs), Monate Fall, Monate Erholung bis zum alten Hoch
   const CRASHES = [
-    { id: 'none', name: 'Kein Crash', sub: 'Gleichmäßiges Wachstum' },
-    { id: 'wwk', name: 'Weltwirtschaftskrise 1929', sub: '−86 % · 22 J. bis zum alten Hoch', depth: .86, fall: 33, rec: 270 },
-    { id: 'r1937', name: 'Rezession 1937', sub: '−60 % · ca. 4 J. Erholung', depth: .60, fall: 62, rec: 47 },
-    { id: 'oil', name: 'Ölkrise 1973', sub: '−48 % · ca. 6 J. Erholung', depth: .48, fall: 21, rec: 69 },
-    { id: 'bm1987', name: 'Schwarzer Montag 1987', sub: '−34 % · ca. 1,5 J. Erholung', depth: .34, fall: 3, rec: 20 },
-    { id: 'japan', name: 'Japan-Blase 1989', sub: '−82 % · 34 J. bis zum alten Hoch', depth: .82, fall: 230, rec: 179 },
-    { id: 'dotcom', name: 'Dotcom 2000', sub: '−49 % · ca. 4,5 J. Erholung', depth: .49, fall: 30, rec: 56 },
-    { id: 'gfc', name: 'Finanzkrise 2007', sub: '−57 % · ca. 4 J. Erholung', depth: .57, fall: 17, rec: 49 },
-    { id: 'covid', name: 'Corona 2020', sub: '−34 % · 5 Mon. Erholung', depth: .34, fall: 1, rec: 5 },
-    { id: 'z2022', name: 'Zinswende 2022', sub: '−25 % · 15 Mon. Erholung', depth: .25, fall: 9, rec: 15 },
+    // weight: relative Häufigkeit für den Zufallsmodus (leichte Crashs häufiger, extreme selten)
+    { id: 'covid', name: 'Corona 2020', short: 'Corona', sub: '−34 % · 5 Mon. Erholung', depth: .34, fall: 1, rec: 5, weight: 3 },
+    { id: 'z2022', name: 'Zinswende 2022', short: 'Zinswende', sub: '−25 % · 15 Mon. Erholung', depth: .25, fall: 9, rec: 15, weight: 3 },
+    { id: 'bm1987', name: 'Schwarzer Montag 1987', short: '1987', sub: '−34 % · ca. 1,5 J. Erholung', depth: .34, fall: 3, rec: 20, weight: 2 },
+    { id: 'dotcom', name: 'Dotcom 2000', short: 'Dotcom', sub: '−49 % · ca. 4,5 J. Erholung', depth: .49, fall: 30, rec: 56, weight: 2 },
+    { id: 'gfc', name: 'Finanzkrise 2007', short: 'Finanzkrise', sub: '−57 % · ca. 4 J. Erholung', depth: .57, fall: 17, rec: 49, weight: 2 },
+    { id: 'oil', name: 'Ölkrise 1973', short: 'Ölkrise', sub: '−48 % · ca. 6 J. Erholung', depth: .48, fall: 21, rec: 69, weight: 2 },
+    { id: 'r1937', name: 'Rezession 1937', short: '1937', sub: '−60 % · ca. 4 J. Erholung', depth: .60, fall: 62, rec: 47, weight: 1 },
+    { id: 'wwk', name: 'Weltwirtschaftskrise 1929', short: '1929', sub: '−86 % · 22 J. bis zum alten Hoch', depth: .86, fall: 33, rec: 270, weight: 0.5 },
+    { id: 'japan', name: 'Japan-Blase 1989', short: 'Japan', sub: '−82 % · 34 J. bis zum alten Hoch', depth: .82, fall: 230, rec: 179, weight: 0.5 },
   ];
   const SOURCES = {
     q1: 'Festgeld: <a href="https://www.bundesbank.de/de/statistiken/geld-und-kapitalmaerkte/zinssaetze-und-renditen" target="_blank" rel="noopener">Deutsche Bundesbank, MFI-Zinsstatistik</a> (Einlagen privater Haushalte mit vereinbarter Laufzeit bis 1 Jahr, Neugeschäft)',
@@ -213,7 +265,30 @@
   };
 
   const state = { start: 10000, rate: 300, dyn: 2, years: 25, preset: 'msci', ret: 8, vol: 15, ter: 0.2, taxMode: 'etf', inf: 2, tax: true,
-    crash: 'none', crashYear: 20, mc: false, real: false, w: 1500, wInf: true, hover: null };
+    crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mc: false, real: false, w: 1500, wInf: true, startAge: 30, endAge: 100, hover: null };
+
+  const CRASH_BY = Object.fromEntries(CRASHES.map(c => [c.id, c]));
+  const horizon = () => state.years + 40;
+  // Zufällige Crash-Folge: jedes Jahr Wahrscheinlichkeit 1:8, Typ gewichtet nach Häufigkeit
+  function randomEvents(seed, H) {
+    const rnd = U.rng(seed), total = CRASHES.reduce((a, c) => a + c.weight, 0), out = [];
+    let y = 1 + Math.floor(rnd() * 3);
+    while (y <= H) {
+      if (rnd() < 1 / 8) {
+        let x = rnd() * total, cr = CRASHES[0];
+        for (const c of CRASHES) { x -= c.weight; if (x <= 0) { cr = c; break; } }
+        out.push({ id: cr.id, year: y });
+        y += Math.ceil((cr.fall + Math.min(cr.rec, 24)) / 12) + 1; // nicht mitten in den Fall hinein
+      } else y++;
+    }
+    return out;
+  }
+  function activeEvents(s) {
+    const list = s.crashMode === 'random' ? randomEvents(s.seed, s.years + 40) : s.crashList;
+    const byYear = new Map();
+    list.filter(e => e.year >= 1).forEach(e => byYear.set(e.year, e)); // gleiches Jahr: letzter gewinnt
+    return [...byYear.values()].sort((a, b) => a.year - b.year);
+  }
 
   // ── Simulation ─────────────────────────────────────────────────────────────
   let cache = { key: null, val: null };
@@ -222,20 +297,26 @@
     const key = JSON.stringify(s);
     if (cache.key === key) return cache.val;
     const rNet = (s.ret - s.ter) / 100, inf = s.inf / 100, rm = Math.pow(1 + rNet, 1 / 12) - 1;
-    const saveM = s.years * 12, N = saveM + 720;
-    const cr = CRASHES.find(c => c.id === s.crash), cs = (s.crashYear - 1) * 12;
+    const saveM = s.years * 12;
+    const needM = Math.max(0, (s.endAge - s.startAge - s.years) * 12); // Entnahmemonate bis zum gewählten Alter
+    const N = saveM + Math.max(720, needM + 12);
+    const events = activeEvents(s);
+    // Monatsfahrplan: im Crash-Fenster historischer Verlauf; ein neuer Crash beendet den vorigen
+    const sched = new Float64Array(N).fill(NaN), windows = [];
+    events.forEach((ev, i) => {
+      const cr = CRASH_BY[ev.id], cs = (ev.year - 1) * 12, next = events[i + 1];
+      const end = Math.min(N, cs + cr.fall + cr.rec, next ? (next.year - 1) * 12 : Infinity);
+      for (let m = cs; m < end; m++) sched[m] = (m - cs) < cr.fall ? Math.pow(1 - cr.depth, 1 / cr.fall) : Math.pow(1 / (1 - cr.depth), 1 / cr.rec);
+      if (end > cs) windows.push({ cr, cs, end, year: ev.year });
+    });
     const tf = s.taxMode === 'etf' ? 0.3 : 0;
     const taxDeferred = s.tax && s.taxMode === 'etf', taxAnnual = s.tax && s.taxMode === 'annual';
 
-    // Monatsfaktor: im Crash-Fenster historischer Verlauf, sonst Durchschnittsrendite
-    const detMult = m => {
-      if (cr.depth) {
-        const k = m - cs;
-        if (k >= 0 && k < cr.fall) return Math.pow(1 - cr.depth, 1 / cr.fall);
-        if (k >= cr.fall && k < cr.fall + cr.rec) return Math.pow(1 / (1 - cr.depth), 1 / cr.rec);
-      }
-      return 1 + rm;
-    };
+    const detMult = m => (sched[m] === sched[m] ? sched[m] : 1 + rm);
+    // Ø Rendite der Ansparphase mit dieser Crash-Folge (vor Kosten wie eingestellt)
+    let lg = 0;
+    for (let m = 0; m < saveM; m++) lg += Math.log(detMult(m));
+    const effRet = Math.exp(lg / saveM * 12) - 1;
 
     function run(mult, W, full) {
       let V = s.start, basis = s.start, inv = s.start, dep = null, outNet = 0, taxSum = 0;
@@ -283,10 +364,14 @@
     }
 
     const det = run(detMult, s.w, true);
-    const endM = det.dep ? Math.min(N, Math.ceil(det.dep / 12) * 12 + 24) : Math.min(N, saveM + 480);
-    // Höchste dauerhaft tragbare Entnahme (Binärsuche)
-    let lo = 0, hi = s.w * 4 + 5000;
-    for (let k = 0; k < 22; k++) { const mid = (lo + hi) / 2; if (run(detMult, mid, false).dep === null) lo = mid; else hi = mid; }
+    // Diagramm bis zum gewählten Lebensende (oder kurz nach dem Aufbrauchen, falls später)
+    const lifeM = saveM + needM;
+    const endM = Math.min(N, Math.max(lifeM, det.dep ? Math.ceil(det.dep / 12) * 12 + 24 : 0));
+    // Höchste Entnahme (heutige Kaufkraft), die genau bis zum gewählten Alter reicht (Binärsuche)
+    const lastsTo = W => { const o = run(detMult, W, false); return o.dep === null || o.dep - saveM >= needM; };
+    let lo = 0, hi = 2000;
+    while (lastsTo(hi) && hi < 1e7) hi *= 2;
+    for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (lastsTo(mid)) lo = mid; else hi = mid; }
 
     let mc = null;
     if (s.mc) {
@@ -303,7 +388,7 @@
       life.sort((a, b) => a - b);
       mc = { p10, p50, p90, life10: life[25], life50: life[125] };
     }
-    const val = { det, endM, saveM, inf, sustainable: lo, mc, cr, cs };
+    const val = { det, endM, saveM, inf, toEnd: lo, needM, lifeM, mc, windows, effRet, rNet };
     cache = { key, val };
     return val;
   }
@@ -327,7 +412,7 @@
     FIELDS[box].forEach(f => {
       const el = $('i_' + f.k);
       el.value = state[f.k];
-      el.addEventListener('input', () => { state[f.k] = Number(el.value); if (f.custom) state.preset = 'custom'; render(); });
+      el.addEventListener('input', () => { state[f.k] = Number(el.value); if (f.custom) state.preset = 'custom'; clampAges(); render(); });
     });
   }
   const syncFields = () => { for (const box in FIELDS) FIELDS[box].forEach(f => { $('v_' + f.k).textContent = f.fmt(state[f.k]); $('i_' + f.k).value = state[f.k]; }); };
@@ -339,9 +424,65 @@
     Object.assign(state, { preset: p.id, ret: p.ret, vol: p.vol, ter: p.ter, taxMode: p.tax });
     render();
   });
-  $('crashes').innerHTML = CRASHES.map(c => `<button type="button" class="crash${c.id === 'none' ? ' none' : ''}" data-c="${c.id}"><span class="c1">${esc(c.name)}</span><span class="c2">${esc(c.sub)}</span></button>`).join('');
-  $('crashes').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { state.crash = b.dataset.c; render(); } });
-  $('crashYear').addEventListener('input', e => { state.crashYear = Number(e.target.value); render(); });
+  $('crashes').innerHTML = CRASHES.map(c => `<button type="button" class="crash" data-c="${c.id}" title="Hinzufügen"><span class="c1">+ ${esc(c.name)}</span><span class="c2">${esc(c.sub)}</span></button>`).join('');
+  $('crashes').addEventListener('click', e => {
+    const b = e.target.closest('[data-c]'); if (!b) return;
+    const L = state.crashList, last = L[L.length - 1];
+    const year = last ? Math.min(horizon(), last.year + Math.ceil((CRASH_BY[last.id].fall + CRASH_BY[last.id].rec) / 12) + 2) : 5;
+    L.push({ id: b.dataset.c, year });
+    renderCrashList(); render();
+  });
+  const setMode = m => { state.crashMode = m; renderCrashList(); render(); };
+  $('bManual').addEventListener('click', () => setMode('manual'));
+  $('bRandom').addEventListener('click', () => setMode('random'));
+  $('reroll').addEventListener('click', () => { state.seed = Math.floor(Math.random() * 2147483647); renderCrashList(); render(); });
+  $('adopt').addEventListener('click', () => { state.crashList = randomEvents(state.seed, horizon()); setMode('manual'); });
+  $('crashList').addEventListener('input', e => {
+    const el = e.target.closest('[data-i]'); if (!el) return;
+    state.crashList[Number(el.dataset.i)].year = Number(el.value);
+    render(); // Liste nicht neu aufbauen, sonst bricht das Ziehen ab
+  });
+  $('crashList').addEventListener('click', e => {
+    const el = e.target.closest('[data-del]'); if (!el) return;
+    state.crashList.splice(Number(el.dataset.del), 1);
+    renderCrashList(); render();
+  });
+  const yearLabel = y => `Jahr ${y} (${NOW + y - 1})` + (y > state.years ? ' · Entnahme' : ' · Ansparen');
+  function renderCrashList() {
+    const manual = state.crashMode === 'manual';
+    $('bManual').setAttribute('aria-pressed', String(manual));
+    $('bRandom').setAttribute('aria-pressed', String(!manual));
+    $('manualBox').hidden = !manual;
+    $('randomBox').hidden = manual;
+    const list = manual ? state.crashList : activeEvents(state);
+    if (!list.length) {
+      $('crashList').innerHTML = `<p class="small" style="margin:0">${manual ? 'Noch kein Crash in deiner Folge: Der Markt wächst gleichmäßig.' : 'Diesmal hat der Zufall keinen Crash erwischt. Würfle neu.'}</p>`;
+      return;
+    }
+    $('crashList').innerHTML = `<span class="lbl" style="font-size:14px;font-weight:500">${manual ? 'Deine Crash-Folge' : 'Gewürfelte Crash-Folge'} (${list.length})</span>` +
+      list.map((ev, i) => { const cr = CRASH_BY[ev.id]; return `<div class="ev">
+        <div class="ev-head"><span class="ev-name">${esc(cr.name)}</span>${manual ? `<button type="button" class="ev-del" data-del="${i}" aria-label="${esc(cr.name)} entfernen">×</button>` : ''}</div>
+        <div class="ev-head"><span class="ev-year" data-yl="${i}">${yearLabel(ev.year)}</span><span class="ev-year">${esc(cr.sub)}</span></div>
+        ${manual ? `<input type="range" min="1" max="${horizon()}" step="1" value="${ev.year}" data-i="${i}" aria-label="Startjahr ${esc(cr.name)}">` : ''}
+      </div>`; }).join('');
+  }
+  let randomSig = '';
+  function updateCrashLabels() {
+    if (state.crashMode === 'random') {
+      // Zufallsfolge hängt vom Zeitraum ab: bei Änderung neu anzeigen
+      const sig = JSON.stringify(activeEvents(state));
+      if (sig !== randomSig) { randomSig = sig; renderCrashList(); }
+      return;
+    }
+    const list = state.crashList;
+    list.forEach((ev, i) => {
+      const box = $('crashList');
+      const lbl = box.querySelector ? box.querySelector(`[data-yl="${i}"]`) : null;
+      if (lbl) lbl.textContent = yearLabel(ev.year);
+      const sl = box.querySelector ? box.querySelector(`[data-i="${i}"]`) : null;
+      if (sl && Number(sl.max) !== horizon()) { sl.max = horizon(); if (ev.year > horizon()) { ev.year = horizon(); sl.value = ev.year; } }
+    });
+  }
   $('w').addEventListener('input', e => { state.w = Number(e.target.value); render(); });
   U.toggle($('tTax'), () => state.tax, v => { state.tax = v; render(); });
   U.toggle($('tMc'), () => state.mc, v => { state.mc = v; render(); });
@@ -352,32 +493,39 @@
 
   // ── Rendern ────────────────────────────────────────────────────────────────
   function render() {
-    const s = state, c = compute(), { det, endM, saveM, inf, mc, cr, cs } = c;
+    const s = state, c = compute(), { det, endM, saveM, inf, mc } = c;
     const defl = m => s.real ? Math.pow(1 + inf, m / 12) : 1;
     syncFields();
     [...$('presets').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === s.preset)));
-    [...$('crashes').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === s.crash)));
     $('bNom').setAttribute('aria-pressed', String(!s.real)); $('bReal').setAttribute('aria-pressed', String(s.real));
     const pr = PRESETS.find(p => p.id === s.preset);
     $('presetNote').innerHTML = pr ? `${esc(pr.note)} <sup class="ref"><a href="#${pr.src}">Quelle</a></sup>` : `Eigene Rendite. Für Steuer und Simulation gelten die Eigenschaften der zuletzt gewählten Anlage (Schwankung ±${pp(s.vol)}).`;
     $('taxHint').textContent = s.taxMode === 'etf' ? 'Aktien-ETF: 26,375 % auf 70 % des Gewinnanteils jeder Entnahme, 1.000 € pro Jahr frei'
       : s.taxMode === 'annual' ? 'Zinsen: jedes Jahr 26,375 % über 1.000 € Freibetrag' : 'Nach einem Jahr Haltedauer steuerfrei';
-    $('mcHint').textContent = `250 zufällige Verläufe mit typischer Schwankung (±${pp(s.vol)} pro Jahr)`;
+    $('mcHint').textContent = `250 zufällige Verläufe mit typischer Schwankung (±${pp(s.vol)} pro Jahr). Deine Crash-Folge bleibt dabei außen vor.`;
 
-    // Crash-Jahr
-    $('crashYearField').hidden = !cr.depth;
-    $('crashYear').max = s.years + 20;
-    if (s.crashYear > s.years + 20) s.crashYear = s.years + 20;
-    $('crashYear').value = s.crashYear;
-    $('crashYearLbl').textContent = `Jahr ${s.crashYear} (${NOW + s.crashYear - 1})` + (s.crashYear > s.years ? ' · Entnahme' : '');
+    // Crash-Folge: Beschriftungen und Auswirkung
+    updateCrashLabels();
+    $('crashImpact').hidden = !c.windows.length;
+    if (c.windows.length) {
+      const inSave = c.windows.filter(w => w.cs < saveM).length;
+      $('crashImpact').innerHTML = `Mit ${c.windows.length === 1 ? 'diesem Crash' : 'diesen ' + c.windows.length + ' Crashs'} bringt deine Ansparphase im Schnitt <strong>${pp(c.effRet * 100)}</strong> pro Jahr statt ${pp(c.rNet * 100)} (nach Kosten).` +
+        (inSave ? '' : ' Alle Crashs liegen in der Entnahmephase.') +
+        ' Das ist ein Stresstest: Die Durchschnittsrendite enthält historische Crashs eigentlich schon.';
+    }
 
     // KPIs
     const V = m => det.vals[Math.min(m, det.vals.length - 1)] / defl(m), I = m => det.invs[Math.min(m, det.invs.length - 1)] / defl(m);
     const retire = NOW + s.years, wS = V(saveM), iS = I(saveM);
-    $('kYears').textContent = `Vermögen nach ${s.years} Jahren (${retire})`;
+    $('kYears').textContent = `Vermögen nach ${s.years} Jahren (${retire}, mit ${s.startAge + s.years})`;
     $('kWealth').textContent = eur(wS); $('kInv').textContent = eur(iS); $('kGain').textContent = eur(wS - iS);
     $('kAlt').textContent = s.real ? `In heutiger Kaufkraft · nominal ${eur(det.vals[saveM])}` : `Das entspricht heute ${eur(det.vals[saveM] / Math.pow(1 + inf, s.years))} Kaufkraft`;
 
+    $('kRange').hidden = !mc;
+    if (mc) {
+      const d = defl(saveM);
+      $('kRange').textContent = `Mit Schwankungen: in 80 % der Simulationen zwischen ${eur(mc.p10[s.years] / d)} und ${eur(mc.p90[s.years] / d)}`;
+    }
     renderChart(c, V, I, defl);
 
     // Entnahme
@@ -388,16 +536,21 @@
     if (det.dep) {
       const mo = det.dep - saveM, y = Math.floor(mo / 12), r = mo % 12;
       $('lasts').textContent = y + (y === 1 ? ' Jahr' : ' Jahre') + (r ? ` und ${r} ${r === 1 ? 'Monat' : 'Monate'}` : '');
-      $('lastsSub').textContent = `bis ${retire + Math.ceil(mo / 12)} · Startvermögen ${eur(det.vals[saveM])}`;
+      $('lastsSub').textContent = `bis ${retire + Math.ceil(mo / 12)}, also bis zum Alter von ${s.startAge + s.years + Math.floor(mo / 12)} · Startvermögen ${eur(det.vals[saveM])}`;
     } else {
-      $('lasts').textContent = 'Mehr als 60 Jahre';
-      $('lastsSub').textContent = 'Die Rendite trägt deine Entnahme, das Vermögen bleibt erhalten.';
+      $('lasts').textContent = `Über ${s.endAge} hinaus`;
+      $('lastsSub').textContent = 'Die Rendite trägt deine Entnahme bis zum gewählten Lebensende.';
     }
     $('mcText').hidden = !mc;
-    if (mc) $('mcText').textContent = mc.life10 >= 60 ? 'In 9 von 10 Simulationen reicht dein Geld länger als 60 Jahre.'
-      : `In 9 von 10 Simulationen reicht dein Geld mindestens ${Math.floor(mc.life10)} Jahre. Im ungünstigsten Zehntel ist es früher aufgebraucht.`;
+    if (mc) {
+      const yrs = v => v >= 60 ? 'mehr als 60 Jahre' : `${Math.floor(v)} Jahre`;
+      $('mcText').textContent = `Mit Schwankungen: In der Hälfte der Simulationen reicht dein Geld ${yrs(mc.life50)}. In 9 von 10 Simulationen reicht es mindestens ${yrs(mc.life10)}.` +
+        (mc.life10 < 60 ? ' Pech mit der Reihenfolge (schlechte Jahre kurz nach Rentenbeginn) kann viel ausmachen.' : '');
+    }
     $('outNet').textContent = eur(det.outNet); $('taxSum').textContent = eur(det.taxSum);
-    $('sustain').textContent = `${eur(Math.floor(c.sustainable / 10) * 10)} pro Monat (heutige Kaufkraft)`;
+    $('toEndLbl').textContent = `Damit es bis zum Alter von ${s.endAge} reicht, höchstens`;
+    $('toEnd').textContent = `${eur(Math.floor(c.toEnd / 10) * 10)} pro Monat (heutige Kaufkraft)`;
+    renderLife(c);
 
     // Tabelle
     const totalY = endM / 12;
@@ -405,14 +558,15 @@
     $('yrTable').innerHTML = `<thead><tr><th>Jahr</th><th>Phase</th><th class="r">Einzahlung</th><th class="r">Entnahme</th><th class="r">Wertänderung</th><th class="r">Vermögen</th></tr></thead><tbody>` +
       det.rows.filter(r => r.y <= totalY).map(r => {
         const d = s.real ? Math.pow(1 + inf, r.y) : 1;
-        return `<tr><td>${NOW + r.y - 1}</td><td><span class="phase" style="background:${r.spar ? '#DCEBE4' : '#F3E8CF'};color:${r.spar ? '#1F5C4A' : '#7A520F'}">${r.spar ? 'Ansparen' : 'Entnahme'}</span></td>
+        const tags = c.windows.filter(w => w.year === r.y).map(w => `<span class="ctag">${esc(w.cr.short)}</span>`).join('');
+        return `<tr><td style="white-space:nowrap">${NOW + r.y - 1}${tags}</td><td><span class="phase" style="background:${r.spar ? '#DCEBE4' : '#F3E8CF'};color:${r.spar ? '#1F5C4A' : '#7A520F'}">${r.spar ? 'Ansparen' : 'Entnahme'}</span></td>
           <td class="r">${r.inn ? eur(r.inn / d) : '–'}</td><td class="r">${r.out ? eur(r.out / d) : '–'}</td>
           <td class="r" style="color:${r.gain >= 0 ? '#1F5C4A' : '#B4432F'}">${(r.gain >= 0 ? '+' : '−') + eur(Math.abs(r.gain) / d)}</td><td class="r" style="font-weight:600">${eur(r.V / d)}</td></tr>`;
       }).join('') + '</tbody>';
   }
 
   function renderChart(c, V, I, defl) {
-    const s = state, { det, endM, saveM, mc, cr, cs } = c;
+    const s = state, { det, endM, saveM, mc, windows } = c;
     let max = 0;
     for (let m = 0; m <= endM; m++) max = Math.max(max, V(m), I(m));
     if (mc) mc.p90.forEach((v, y) => { if (y * 12 <= endM) max = Math.max(max, v / defl(y * 12)); });
@@ -433,14 +587,15 @@
       <div class="abs step" style="top:10px;left:calc(${saveM / endM * 100}% + 10px);color:var(--amber);white-space:nowrap">Entnahmephase</div>`;
     for (let v = 0; v <= yMax + 1e-6; v += step) html += `<div class="abs" style="left:0;right:0;top:${100 - v / yMax * 100}%;border-top:1px solid var(--line2)"></div><div class="abs ytick" style="top:${100 - v / yMax * 100}%">${short(v)}</div>`;
     for (let y = 0; y <= totalY; y += xs) html += `<div class="abs xtick" style="left:${y / totalY * 100}%">${NOW + y}</div>`;
-    if (cr.depth && cs < endM) {
-      html += `<div class="abs" style="top:0;bottom:0;left:${cs / endM * 100}%;width:${Math.min(cr.fall + cr.rec, endM - cs) / endM * 100}%;background:rgba(180,67,47,.08);border-left:1px dashed var(--red)"></div>
-        <div class="abs" style="top:32px;left:${cs / endM * 100}%;padding-left:8px;font-size:12px;font-weight:500;color:var(--red);white-space:nowrap">${esc(cr.name)} (−${Math.round(cr.depth * 100)} %)</div>`;
-    }
+    windows.filter(w => w.cs < endM).forEach((w, i) => {
+      const left = w.cs / endM * 100, width = (Math.min(w.end, endM) - w.cs) / endM * 100;
+      html += `<div class="abs" style="top:0;bottom:0;left:${left}%;width:${width}%;background:rgba(180,67,47,.08);border-left:1px dashed var(--red)"></div>
+        <div class="abs" style="top:${32 + (i % 3) * 16}px;left:${left}%;padding-left:6px;font-size:12px;font-weight:500;color:var(--red);white-space:nowrap;${left > 80 ? 'transform:translateX(-100%);padding-right:6px' : ''}">${esc(w.cr.short)} −${Math.round(w.cr.depth * 100)} %</div>`;
+    });
     html += `<svg viewBox="0 0 1000 360" preserveAspectRatio="none" aria-hidden="true">
-      <path d="${band}" fill="rgba(31,92,74,.14)"/>
+      <path d="${line}L1000,360L0,360Z" fill="rgba(31,92,74,${mc ? '.05' : '.10'})"/>
+      <path d="${band}" fill="rgba(31,92,74,.22)" stroke="rgba(31,92,74,.45)" stroke-width="1" vector-effect="non-scaling-stroke"/>
       <path d="${median}" fill="none" stroke="#1F5C4A" stroke-width="1.5" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>
-      <path d="${line}L1000,360L0,360Z" fill="rgba(31,92,74,.10)"/>
       <path d="${inv}" fill="none" stroke="#8C93A0" stroke-width="1.5" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>
       <path d="${line}" fill="none" stroke="#1F5C4A" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
     const h = s.hover;
@@ -450,7 +605,7 @@
       html += `<div class="abs" style="top:0;bottom:0;left:${left}%;border-left:1px solid var(--ink);pointer-events:none"></div>
         <div class="abs" style="left:${left}%;top:${top}%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px #fff;pointer-events:none"></div>
         <div class="abs tip" style="left:${left}%;transform:${shift}">
-          <div style="font-weight:600">${h <= saveM ? 'Ansparen' : 'Entnahme'} · ${NOW + Math.floor(h / 12)}</div>
+          <div style="font-weight:600">${h <= saveM ? 'Ansparen' : 'Entnahme'} · ${NOW + Math.floor(h / 12)} · Alter ${s.startAge + Math.floor(h / 12)}</div>
           <div class="between"><span class="k">Vermögen</span><span class="num">${eur(V(h))}</span></div>
           <div class="between"><span class="k">Eingezahlt</span><span class="num">${eur(I(h))}</span></div>
           ${mc && mc.p10[yr] !== undefined ? `<div class="between"><span class="k">80 %-Spanne</span><span class="num">${short(mc.p10[yr] / defl(yr * 12))} – ${short(mc.p90[yr] / defl(yr * 12))}</span></div>` : ''}
@@ -463,9 +618,66 @@
     plot.setAttribute('aria-label', `Vermögensverlauf: nach ${s.years} Jahren ${eur(V(saveM))}`);
     $('legend').innerHTML = `<span><span style="width:14px;height:3px;background:var(--green);border-radius:2px"></span>Vermögen</span>
       <span><span style="width:14px;border-top:2px dashed var(--muted)"></span>Eingezahlt</span>` +
-      (mc ? '<span><span style="width:14px;height:10px;background:rgba(31,92,74,.16);border-radius:2px"></span>80 % der Simulationen</span>' : '') +
-      (cr.depth ? '<span><span style="width:14px;height:10px;background:rgba(180,67,47,.14);border-radius:2px"></span>Crash &amp; Erholung</span>' : '');
+      (mc ? '<span><span style="width:14px;height:10px;background:rgba(31,92,74,.22);border:1px solid rgba(31,92,74,.45);border-radius:2px"></span>80 % der Simulationen (10.–90. Perzentil)</span>' : '') +
+      (windows.length ? '<span><span style="width:14px;height:10px;background:rgba(180,67,47,.14);border-radius:2px"></span>Crash &amp; Erholung</span>' : '');
   }
+
+  // ── Lebens-Zeitstrahl ──────────────────────────────────────────────────────
+  const AGE_MAX = 110, ageX = a => a / AGE_MAX * 100;
+  function clampAges() {
+    const s = state;
+    s.startAge = Math.max(16, Math.min(s.startAge, AGE_MAX - s.years - 1));
+    s.endAge = Math.max(s.startAge + s.years + 1, Math.min(s.endAge, AGE_MAX));
+  }
+  function renderLife(c) {
+    const s = state, retireAge = s.startAge + s.years, det = c.det;
+    const depAge = det.dep ? s.startAge + det.dep / 12 : null;
+    const moneyEnd = depAge !== null ? Math.min(depAge, s.endAge) : s.endAge;
+    const seg = (a, b, bg, txt) => b > a ? `<div class="tl-seg" style="left:${ageX(a)}%;width:${ageX(b) - ageX(a)}%;background:${bg}">${ageX(b) - ageX(a) > 9 ? txt : ''}</div>` : '';
+    let html = '<div class="tl-bar">' +
+      seg(0, s.startAge, '#D6D2C8', '') +
+      seg(s.startAge, retireAge, '#1F5C4A', `Ansparen · ${s.years} J.`) +
+      seg(retireAge, moneyEnd, '#B8892B', `Entnahme · ${Math.round(moneyEnd - retireAge)} J.`) +
+      (depAge !== null && depAge < s.endAge ? seg(depAge, s.endAge, 'repeating-linear-gradient(45deg,#B4432F,#B4432F 6px,#C9604C 6px,#C9604C 12px)', `Kein Geld mehr · ${Math.round(s.endAge - depAge)} J.`) : '') +
+      seg(s.endAge, AGE_MAX, '#EEEBE4', '') + '</div>';
+    for (let a = 0; a <= AGE_MAX; a += 10) html += `<div class="tl-tickline" style="left:${ageX(a)}%"></div><div class="tl-tick" style="left:${ageX(a)}%">${a}</div>`;
+    const handle = (key, age, text, fixed) => `<div class="tl-h${fixed ? ' fixed' : ''}" style="left:${ageX(age)}%" ${fixed ? '' : `data-h="${key}" tabindex="0" role="slider" aria-valuemin="16" aria-valuemax="${AGE_MAX}" aria-valuenow="${age}" aria-label="${text}"`}><span class="lab">${text}</span><span class="stem"></span></div>`;
+    html += handle('start', s.startAge, `Start ${s.startAge}`) + handle('', retireAge, `Rente ${retireAge}`, true) + handle('end', s.endAge, `bis ${s.endAge}`);
+    $('tl').innerHTML = html;
+    $('tlLegend').innerHTML = `<span><span class="sw" style="background:#1F5C4A"></span>Ansparen ${NOW}–${NOW + s.years}</span><span><span class="sw" style="background:#B8892B"></span>Entnahme mit ${eur(s.w)} pro Monat</span>` +
+      (depAge !== null && depAge < s.endAge ? `<span><span class="sw" style="background:#B4432F"></span>Geld aufgebraucht mit ${Math.floor(depAge)}</span>` : '');
+    $('startAge').value = s.startAge; $('startAgeLbl').textContent = `${s.startAge} Jahre`;
+    $('endAge').value = s.endAge; $('endAgeLbl').textContent = `${s.endAge} Jahre`;
+    const W = Math.floor(c.toEnd / 10) * 10;
+    $('lifeHead').textContent = `Damit dein Geld von ${retireAge} bis ${s.endAge} reicht, kannst du jeden Monat entnehmen`;
+    $('lifeMax').textContent = `${eur(W)} pro Monat`;
+    const restM = c.lifeM, rest = det.vals[Math.min(restM, det.vals.length - 1)] || 0, restReal = rest / Math.pow(1 + c.inf, restM / 12);
+    let txt = `In heutiger Kaufkraft, ${c.needM / 12} Jahre lang, danach ist das Vermögen aufgebraucht. Das entspricht ${eur(W * Math.pow(1 + c.inf, s.years))} im ersten Rentenjahr ${NOW + s.years}.`;
+    if (s.w > W) txt += ` Deine gewählten ${eur(s.w)} sind ${eur(s.w - W)} zu viel: Das Geld ist mit ${Math.floor(depAge)} aufgebraucht.`;
+    else if (rest > 0) txt += ` Mit deinen gewählten ${eur(s.w)} bleiben mit ${s.endAge} noch ${eur(restReal)} übrig (heutige Kaufkraft), etwa für Erben oder als Puffer.`;
+    $('lifeText').textContent = txt;
+  }
+  // Marker ziehen (Maus, Touch, Stift) und per Pfeiltasten bewegen
+  let drag = null;
+  const tl = $('tl');
+  const ageAt = e => { const r = tl.getBoundingClientRect(); return Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * AGE_MAX); };
+  const setAge = (key, a) => { if (key === 'start') state.startAge = a; else state.endAge = a; clampAges(); render(); };
+  tl.addEventListener('pointerdown', e => { const h = e.target.closest('[data-h]'); if (!h) return; drag = h.dataset.h; if (tl.setPointerCapture) tl.setPointerCapture(e.pointerId); e.preventDefault(); });
+  tl.addEventListener('pointermove', e => { if (drag) setAge(drag, ageAt(e)); });
+  ['pointerup', 'pointercancel'].forEach(t => tl.addEventListener(t, () => {
+    const was = drag; drag = null;
+    if (was) { const h = tl.querySelector(`[data-h="${was}"]`); if (h) h.focus(); }
+  }));
+  tl.addEventListener('keydown', e => {
+    const h = e.target.closest('[data-h]'); if (!h) return;
+    const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (!d) return;
+    e.preventDefault();
+    const key = h.dataset.h;
+    setAge(key, (key === 'start' ? state.startAge : state.endAge) + d);
+    const n = tl.querySelector(`[data-h="${key}"]`); if (n) n.focus();
+  });
+  $('startAge').addEventListener('input', e => setAge('start', Number(e.target.value)));
+  $('endAge').addEventListener('input', e => setAge('end', Number(e.target.value)));
 
   // Hover über dem Chart (Maus und Touch)
   const onMove = e => {
@@ -479,6 +691,7 @@
   $('plot').addEventListener('touchmove', onMove, { passive: true });
   $('plot').addEventListener('mouseleave', () => { state.hover = null; render(); });
 
+  renderCrashList();
   render();
 })();
 </script>
