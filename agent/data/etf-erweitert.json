@@ -1,0 +1,1926 @@
+{
+ "abgerufen": "2026-11-30",
+ "quelle": "justETF-Profilseiten, einzeln abgerufen",
+ "klassen": {
+  "usa": {
+   "titel": "USA und Nordamerika (S&P 500, Nasdaq-100, FTSE North America)",
+   "produkte": [
+    {
+     "name": "Vanguard FTSE North America UCITS ETF (USD) Distributing",
+     "isin": "IE00BKX55R35",
+     "wkn": "A12CXY",
+     "ticker": "VNRT",
+     "index": "FTSE North America",
+     "anlageschwerpunkt": "Aktien, Nordamerika",
+     "ter": "0,08% p.a.",
+     "fondsgroesse": "EUR 2.998 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "30. September 2014",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Irland",
+     "anbieter": "Vanguard",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+14,20%",
+      "3 Jahre": "+65,91%",
+      "5 Jahre": "+70,94%",
+      "seitAuflage": "+385,03%",
+      "jahre": {
+       "2022": "-14,26%",
+       "2023": "+21,80%",
+       "2024": "+32,17%",
+       "2025": "+4,59%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "14,77%",
+      "3 Jahre": "16,39%",
+      "5 Jahre": "18,05%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-9,88%",
+      "3 Jahre": "-23,46%",
+      "5 Jahre": "-23,46%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BKX55R35",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "iShares Core S&P 500 UCITS ETF USD (Acc)",
+     "isin": "IE00B5BMR087",
+     "wkn": "A0YEDG",
+     "ticker": "SXR8",
+     "index": "S&P 500®",
+     "anlageschwerpunkt": "Aktien, USA",
+     "ter": "0,07% p.a.",
+     "fondsgroesse": "EUR 137.529 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "19. Mai 2010",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+14,39%",
+      "3 Jahre": "+65,30%",
+      "5 Jahre": "+73,36%",
+      "seitAuflage": "+833,84%",
+      "jahre": {
+       "2022": "-13,30%",
+       "2023": "+21,54%",
+       "2024": "+32,62%",
+       "2025": "+3,96%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "14,67%",
+      "3 Jahre": "16,16%",
+      "5 Jahre": "17,86%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-9,86%",
+      "3 Jahre": "-22,60%",
+      "5 Jahre": "-22,60%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B5BMR087",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Vanguard S&P 500 UCITS ETF (USD) Accumulating",
+     "isin": "IE00BFMXXD54",
+     "wkn": "A2PFN2",
+     "ticker": "VUAA",
+     "index": "S&P 500®",
+     "anlageschwerpunkt": "Aktien, USA",
+     "ter": "0,07% p.a.",
+     "fondsgroesse": "EUR 33.554 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "14. Mai 2019",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "Vanguard",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+14,31%",
+      "3 Jahre": "+65,29%",
+      "5 Jahre": "+73,35%",
+      "seitAuflage": "+186,77%",
+      "jahre": {
+       "2022": "-13,30%",
+       "2023": "+21,55%",
+       "2024": "+32,61%",
+       "2025": "+3,96%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "14,97%",
+      "3 Jahre": "16,50%",
+      "5 Jahre": "18,09%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-9,87%",
+      "3 Jahre": "-23,74%",
+      "5 Jahre": "-23,74%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BFMXXD54",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Xtrackers S&P 500 Swap UCITS ETF 1C",
+     "isin": "LU0490618542",
+     "wkn": "DBX0F2",
+     "ticker": "D5BM",
+     "index": "S&P 500®",
+     "anlageschwerpunkt": "Aktien, USA",
+     "ter": "0,15% p.a.",
+     "fondsgroesse": "EUR 3.633 Mio.",
+     "replikation": "Synthetisch (Unfunded Swap)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "26. März 2010",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Luxemburg",
+     "anbieter": "Xtrackers",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+14,15%",
+      "3 Jahre": "+65,35%",
+      "5 Jahre": "+73,87%",
+      "seitAuflage": "+889,57%",
+      "jahre": {
+       "2022": "-13,18%",
+       "2023": "+21,70%",
+       "2024": "+32,76%",
+       "2025": "+4,02%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "14,89%",
+      "3 Jahre": "16,30%",
+      "5 Jahre": "17,95%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-9,87%",
+      "3 Jahre": "-22,59%",
+      "5 Jahre": "-22,59%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=LU0490618542",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Vanguard S&P 500 UCITS ETF (USD) Distributing",
+     "isin": "IE00B3XXRP09",
+     "wkn": "A1JX53",
+     "ticker": "VUSA",
+     "index": "S&P 500®",
+     "anlageschwerpunkt": "Aktien, USA",
+     "ter": "0,07% p.a.",
+     "fondsgroesse": "EUR 46.220 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "22. Mai 2012",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Irland",
+     "anbieter": "Vanguard",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+14,31%",
+      "3 Jahre": "+65,28%",
+      "5 Jahre": "+73,34%",
+      "seitAuflage": "+698,58%",
+      "jahre": {
+       "2022": "-13,29%",
+       "2023": "+21,54%",
+       "2024": "+32,62%",
+       "2025": "+3,95%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "14,92%",
+      "3 Jahre": "16,54%",
+      "5 Jahre": "18,13%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-9,86%",
+      "3 Jahre": "-23,75%",
+      "5 Jahre": "-23,75%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B3XXRP09",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "iShares Nasdaq 100 UCITS ETF (Acc)",
+     "isin": "IE00B53SZB19",
+     "wkn": "A0YEDL",
+     "ticker": "SXRV",
+     "index": "Nasdaq 100®",
+     "anlageschwerpunkt": "Aktien, USA",
+     "ter": "0,30% p.a.",
+     "fondsgroesse": "EUR 25.826 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "26. Januar 2010",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+12,33%",
+      "3 Jahre": "+68,86%",
+      "5 Jahre": "+74,87%",
+      "seitAuflage": "+1.978,24%",
+      "jahre": {
+       "2022": "-28,50%",
+       "2023": "+49,07%",
+       "2024": "+33,29%",
+       "2025": "+6,58%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "22,75%",
+      "3 Jahre": "21,86%",
+      "5 Jahre": "23,93%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-18,28%",
+      "3 Jahre": "-26,49%",
+      "5 Jahre": "-30,96%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B53SZB19",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Invesco EQQQ Nasdaq-100 UCITS ETF Acc",
+     "isin": "IE00BFZXGZ54",
+     "wkn": "A2N6RV",
+     "ticker": "EQQB",
+     "index": "Nasdaq 100®",
+     "anlageschwerpunkt": "Aktien, USA",
+     "ter": "0,30% p.a.",
+     "fondsgroesse": "EUR 4.463 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "24. September 2018",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "Invesco",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+12,23%",
+      "3 Jahre": "+68,93%",
+      "5 Jahre": "+75,07%",
+      "seitAuflage": "+293,45%",
+      "jahre": {
+       "2022": "-28,46%",
+       "2023": "+49,10%",
+       "2024": "+33,34%",
+       "2025": "+6,59%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "22,96%",
+      "3 Jahre": "21,99%",
+      "5 Jahre": "24,06%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-18,28%",
+      "3 Jahre": "-26,50%",
+      "5 Jahre": "-31,13%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BFZXGZ54",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Xtrackers Nasdaq 100 UCITS ETF 1C",
+     "isin": "IE00BMFKG444",
+     "wkn": "A2QJU3",
+     "ticker": "XNAS",
+     "index": "Nasdaq 100®",
+     "anlageschwerpunkt": "Aktien, USA",
+     "ter": "0,20% p.a.",
+     "fondsgroesse": "EUR 2.848 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "21. Januar 2021",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "Xtrackers",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+11,70%",
+      "3 Jahre": "+68,44%",
+      "5 Jahre": "+74,77%",
+      "seitAuflage": "+127,06%",
+      "jahre": {
+       "2022": "-28,43%",
+       "2023": "+49,25%",
+       "2024": "+33,49%",
+       "2025": "+6,67%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "22,97%",
+      "3 Jahre": "22,00%",
+      "5 Jahre": "24,02%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-18,28%",
+      "3 Jahre": "-26,46%",
+      "5 Jahre": "-30,93%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BMFKG444",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    }
+   ]
+  },
+  "europa": {
+   "titel": "Europa (MSCI Europe, STOXX Europe 600, FTSE Developed Europe)",
+   "produkte": [
+    {
+     "name": "iShares Core MSCI Europe UCITS ETF EUR (Acc)",
+     "isin": "IE00B4K48X80",
+     "wkn": "A0RPWG",
+     "ticker": "EUNK",
+     "index": "MSCI Europe",
+     "anlageschwerpunkt": "Aktien, Europa",
+     "ter": "0,12% p.a.",
+     "fondsgroesse": "EUR 16.057 Mio.",
+     "replikation": "Physisch (Optimiertes Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "25. September 2009",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+15,26%",
+      "3 Jahre": "+52,42%",
+      "5 Jahre": "+61,84%",
+      "seitAuflage": "+321,78%",
+      "jahre": {
+       "2022": "-9,42%",
+       "2023": "+16,15%",
+       "2024": "+8,84%",
+       "2025": "+20,07%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "12,79%",
+      "3 Jahre": "12,30%",
+      "5 Jahre": "13,74%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-9,39%",
+      "3 Jahre": "-16,26%",
+      "5 Jahre": "-19,31%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B4K48X80",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Amundi Core Stoxx Europe 600 UCITS ETF Acc",
+     "isin": "LU0908500753",
+     "wkn": "LYX0Q0",
+     "ticker": "LYP6",
+     "index": "STOXX® Europe 600",
+     "anlageschwerpunkt": "Aktien, Europa",
+     "ter": "0,07% p.a.",
+     "fondsgroesse": "EUR 22.458 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "3. April 2013",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Luxemburg",
+     "anbieter": "Amundi ETF",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+17,01%",
+      "3 Jahre": "+55,53%",
+      "5 Jahre": "+62,64%",
+      "seitAuflage": "+223,23%",
+      "jahre": {
+       "2022": "-10,41%",
+       "2023": "+16,04%",
+       "2024": "+9,01%",
+       "2025": "+20,17%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "13,01%",
+      "3 Jahre": "12,59%",
+      "5 Jahre": "14,61%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-9,36%",
+      "3 Jahre": "-16,17%",
+      "5 Jahre": "-20,62%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=LU0908500753",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Vanguard FTSE Developed Europe UCITS ETF (EUR) Accumulating",
+     "isin": "IE00BK5BQX27",
+     "wkn": "A2PLBK",
+     "ticker": "VWCG",
+     "index": "FTSE Developed Europe",
+     "anlageschwerpunkt": "Aktien, Europa",
+     "ter": "0,10% p.a.",
+     "fondsgroesse": "EUR 3.358 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "23. Juli 2019",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "Vanguard",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+15,24%",
+      "3 Jahre": "+53,24%",
+      "5 Jahre": "+61,73%",
+      "seitAuflage": "+100,33%",
+      "jahre": {
+       "2022": "-9,98%",
+       "2023": "+16,52%",
+       "2024": "+9,37%",
+       "2025": "+19,92%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "12,80%",
+      "3 Jahre": "12,36%",
+      "5 Jahre": "13,80%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-9,50%",
+      "3 Jahre": "-16,39%",
+      "5 Jahre": "-20,18%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BK5BQX27",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Xtrackers MSCI Europe UCITS ETF 1C",
+     "isin": "LU0274209237",
+     "wkn": "DBX1ME",
+     "ticker": "XMEU",
+     "index": "MSCI Europe",
+     "anlageschwerpunkt": "Aktien, Europa",
+     "ter": "0,12% p.a.",
+     "fondsgroesse": "EUR 7.962 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "10. Januar 2007",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Luxemburg",
+     "anbieter": "Xtrackers",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+15,18%",
+      "3 Jahre": "+52,65%",
+      "5 Jahre": "+61,38%",
+      "seitAuflage": "+204,14%",
+      "jahre": {
+       "2022": "-9,59%",
+       "2023": "+16,00%",
+       "2024": "+8,52%",
+       "2025": "+20,05%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "13,17%",
+      "3 Jahre": "13,35%",
+      "5 Jahre": "15,40%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-9,52%",
+      "3 Jahre": "-16,46%",
+      "5 Jahre": "-19,02%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=LU0274209237",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    }
+   ]
+  },
+  "esg-welt": {
+   "titel": "Welt mit Nachhaltigkeitsfilter (ESG/SRI)",
+   "produkte": [
+    {
+     "name": "iShares MSCI World CTB Enhanced ESG UCITS ETF USD (Acc)",
+     "isin": "IE00BHZPJ569",
+     "wkn": "A2PCB4",
+     "ticker": "EDMW",
+     "index": "MSCI World ESG Enhanced Focus CTB",
+     "anlageschwerpunkt": "Aktien, Welt, Sozial/Nachhaltig",
+     "ter": "0,20% p.a.",
+     "fondsgroesse": "EUR 4.387 Mio.",
+     "replikation": "Physisch (Optimiertes Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Ja",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "16. April 2019",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+13,94%",
+      "3 Jahre": "+57,96%",
+      "5 Jahre": "+56,12%",
+      "seitAuflage": "+141,22%",
+      "jahre": {
+       "2022": "-15,13%",
+       "2023": "+18,50%",
+       "2024": "+25,32%",
+       "2025": "+5,61%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "12,63%",
+      "3 Jahre": "13,56%",
+      "5 Jahre": "15,11%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-8,21%",
+      "3 Jahre": "-20,06%",
+      "5 Jahre": "-20,06%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BHZPJ569",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "iShares MSCI World SRI UCITS ETF EUR (Acc)",
+     "isin": "IE00BYX2JD69",
+     "wkn": "A2DVB9",
+     "ticker": "2B7K",
+     "index": "MSCI World SRI Select Reduced Fossil Fuels",
+     "anlageschwerpunkt": "Aktien, Welt, Sozial/Nachhaltig",
+     "ter": "0,20% p.a.",
+     "fondsgroesse": "EUR 7.208 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Ja",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "12. Oktober 2017",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+16,28%",
+      "3 Jahre": "+45,41%",
+      "5 Jahre": "+44,20%",
+      "seitAuflage": "+176,39%",
+      "jahre": {
+       "2022": "-16,42%",
+       "2023": "+20,60%",
+       "2024": "+17,87%",
+       "2025": "+1,85%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "14,85%",
+      "3 Jahre": "15,22%",
+      "5 Jahre": "16,07%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-9,31%",
+      "3 Jahre": "-20,23%",
+      "5 Jahre": "-20,23%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BYX2JD69",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Xtrackers MSCI World ESG UCITS ETF 1C",
+     "isin": "IE00BZ02LR44",
+     "wkn": "A2AQST",
+     "ticker": "XZW0",
+     "index": "MSCI World Low Carbon SRI Selection",
+     "anlageschwerpunkt": "Aktien, Welt, Sozial/Nachhaltig",
+     "ter": "0,20% p.a.",
+     "fondsgroesse": "EUR 4.751 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Ja",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "24. April 2018",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "Xtrackers",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+10,71%",
+      "3 Jahre": "+55,79%",
+      "5 Jahre": "+57,20%",
+      "seitAuflage": "+187,51%",
+      "jahre": {
+       "2022": "-16,05%",
+       "2023": "+22,34%",
+       "2024": "+27,33%",
+       "2025": "+5,85%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "13,95%",
+      "3 Jahre": "14,58%",
+      "5 Jahre": "15,88%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-10,51%",
+      "3 Jahre": "-21,35%",
+      "5 Jahre": "-21,35%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BZ02LR44",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "iShares MSCI World Screened UCITS ETF USD (Acc)",
+     "isin": "IE00BFNM3J75",
+     "wkn": "A2N6TD",
+     "ticker": "SNAW",
+     "index": "MSCI World Screened",
+     "anlageschwerpunkt": "Aktien, Welt, Sozial/Nachhaltig",
+     "ter": "0,20% p.a.",
+     "fondsgroesse": "EUR 5.169 Mio.",
+     "replikation": "Physisch (Optimiertes Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Ja",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "19. Oktober 2018",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+13,56%",
+      "3 Jahre": "+62,65%",
+      "5 Jahre": "+66,53%",
+      "seitAuflage": "+181,09%",
+      "jahre": {
+       "2022": "-14,69%",
+       "2023": "+22,01%",
+       "2024": "+27,58%",
+       "2025": "+7,27%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "13,35%",
+      "3 Jahre": "14,20%",
+      "5 Jahre": "15,50%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-9,25%",
+      "3 Jahre": "-21,35%",
+      "5 Jahre": "-21,35%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BFNM3J75",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Amundi Index MSCI World SRI PAB UCITS ETF DR (C)",
+     "isin": "LU1861134382",
+     "wkn": "A2JSDA",
+     "ticker": "XAMB",
+     "index": "MSCI World SRI Filtered PAB",
+     "anlageschwerpunkt": "Aktien, Welt, Sozial/Nachhaltig",
+     "ter": "0,18% p.a.",
+     "fondsgroesse": "EUR 3.600 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Ja",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "25. September 2018",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Luxemburg",
+     "anbieter": "Amundi ETF",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "rendite": {
+      "1 Jahr": "+16,92%",
+      "3 Jahre": "+30,72%",
+      "5 Jahre": "+83,67%",
+      "seitAuflage": "+76,14%",
+      "jahre": {
+       "2022": "+8,99%",
+       "2023": "+34,96%",
+       "2024": "-17,33%",
+       "2025": "+20,41%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "12,12%",
+      "3 Jahre": "15,06%",
+      "5 Jahre": "17,53%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-8,84%",
+      "3 Jahre": "-20,33%",
+      "5 Jahre": "-32,75%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=LU1861134382",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    }
+   ]
+  },
+  "dividenden": {
+   "titel": "Dividenden und Qualität weltweit",
+   "produkte": [
+    {
+     "name": "Vanguard FTSE All-World High Dividend Yield UCITS ETF Distributing",
+     "isin": "IE00B8GKDB10",
+     "wkn": "A1T8FV",
+     "ticker": "VGWD",
+     "index": "FTSE All-World High Dividend Yield",
+     "anlageschwerpunkt": "Aktien, Welt, Dividenden",
+     "ter": "0,29% p.a.",
+     "fondsgroesse": "EUR 10.512 Mio.",
+     "replikation": "Physisch (Optimiertes Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "21. Mai 2013",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Irland",
+     "anbieter": "Vanguard",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+23,22%",
+      "3 Jahre": "+66,03%",
+      "5 Jahre": "+77,65%",
+      "seitAuflage": "+228,64%",
+      "jahre": {
+       "2022": "+0,08%",
+       "2023": "+7,64%",
+       "2024": "+16,36%",
+       "2025": "+11,76%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "8,65%",
+      "3 Jahre": "10,15%",
+      "5 Jahre": "10,99%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-6,39%",
+      "3 Jahre": "-14,79%",
+      "5 Jahre": "-14,79%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B8GKDB10",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "State Street SPDR S&P Global Dividend Aristocrats UCITS ETF (Dist)",
+     "isin": "IE00B9CQXS71",
+     "wkn": "A1T8GD",
+     "ticker": "ZPRG",
+     "index": "S&P Global Dividend Aristocrats Quality Income",
+     "anlageschwerpunkt": "Aktien, Welt, Dividenden",
+     "ter": "0,45% p.a.",
+     "fondsgroesse": "EUR 1.647 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "14. Mai 2013",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Irland",
+     "anbieter": "State Street",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+17,20%",
+      "3 Jahre": "+50,06%",
+      "5 Jahre": "+48,45%",
+      "seitAuflage": "+162,82%",
+      "jahre": {
+       "2022": "-1,20%",
+       "2023": "+3,21%",
+       "2024": "+14,61%",
+       "2025": "+3,47%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "9,91%",
+      "3 Jahre": "13,50%",
+      "5 Jahre": "13,59%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-5,94%",
+      "3 Jahre": "-18,57%",
+      "5 Jahre": "-18,83%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B9CQXS71",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "WisdomTree Global Quality Dividend Growth UCITS ETF USD",
+     "isin": "IE00BZ56RN96",
+     "wkn": "A2AG1D",
+     "ticker": "WTEQ",
+     "index": "WisdomTree Global Developed Quality Dividend Growth",
+     "anlageschwerpunkt": "Aktien, Welt, Fundamental/Quality",
+     "ter": "0,38% p.a.",
+     "fondsgroesse": "EUR 242 Mio.",
+     "replikation": "Physisch (Optimiertes Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Ja",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "2. November 2016",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Irland",
+     "anbieter": "WisdomTree",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+12,58%",
+      "3 Jahre": "+41,26%",
+      "5 Jahre": "+48,33%",
+      "seitAuflage": "+207,93%",
+      "jahre": {
+       "2022": "-8,53%",
+       "2023": "+14,13%",
+       "2024": "+15,91%",
+       "2025": "+2,89%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "12,35%",
+      "3 Jahre": "15,62%",
+      "5 Jahre": "15,51%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-9,26%",
+      "3 Jahre": "-18,44%",
+      "5 Jahre": "-18,44%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BZ56RN96",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    }
+   ]
+  },
+  "japan-pazifik": {
+   "titel": "Japan und Pazifik",
+   "produkte": [
+    {
+     "name": "iShares Core MSCI Japan IMI UCITS ETF",
+     "isin": "IE00B4L5YX21",
+     "wkn": "A0RPWL",
+     "ticker": "EUNN",
+     "index": "MSCI Japan IMI",
+     "anlageschwerpunkt": "Aktien, Japan",
+     "ter": "0,12% p.a.",
+     "fondsgroesse": "EUR 7.154 Mio.",
+     "replikation": "Physisch (Optimiertes Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "25. September 2009",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+18,71%",
+      "3 Jahre": "+57,32%",
+      "5 Jahre": "+52,25%",
+      "seitAuflage": "+310,15%",
+      "jahre": {
+       "2022": "-10,97%",
+       "2023": "+14,73%",
+       "2024": "+14,31%",
+       "2025": "+11,78%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "21,15%",
+      "3 Jahre": "21,83%",
+      "5 Jahre": "20,25%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-11,51%",
+      "3 Jahre": "-18,67%",
+      "5 Jahre": "-18,67%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B4L5YX21",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "iShares Core MSCI Pacific ex Japan UCITS ETF (Acc)",
+     "isin": "IE00B52MJY50",
+     "wkn": "A0YEDR",
+     "ticker": "SXR1",
+     "index": "MSCI Pacific ex Japan",
+     "anlageschwerpunkt": "Aktien, Asien-Pazifik",
+     "ter": "0,20% p.a.",
+     "fondsgroesse": "EUR 3.328 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "12. Januar 2010",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+15,29%",
+      "3 Jahre": "+46,51%",
+      "5 Jahre": "+39,44%",
+      "seitAuflage": "+224,21%",
+      "jahre": {
+       "2022": "-0,30%",
+       "2023": "+2,57%",
+       "2024": "+11,09%",
+       "2025": "+6,48%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "11,90%",
+      "3 Jahre": "13,75%",
+      "5 Jahre": "14,37%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-6,93%",
+      "3 Jahre": "-19,87%",
+      "5 Jahre": "-19,87%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B52MJY50",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Xtrackers MSCI Japan UCITS ETF 1C",
+     "isin": "LU0274209740",
+     "wkn": "DBX1MJ",
+     "ticker": "DBXJ",
+     "index": "MSCI Japan",
+     "anlageschwerpunkt": "Aktien, Japan",
+     "ter": "0,12% p.a.",
+     "fondsgroesse": "EUR 5.688 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "9. Januar 2007",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Luxemburg",
+     "anbieter": "Xtrackers",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+18,85%",
+      "3 Jahre": "+57,28%",
+      "5 Jahre": "+52,72%",
+      "seitAuflage": "+164,81%",
+      "jahre": {
+       "2022": "-11,85%",
+       "2023": "+16,00%",
+       "2024": "+15,11%",
+       "2025": "+10,11%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "21,83%",
+      "3 Jahre": "22,86%",
+      "5 Jahre": "21,05%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-11,98%",
+      "3 Jahre": "-19,60%",
+      "5 Jahre": "-19,60%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=LU0274209740",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    }
+   ]
+  },
+  "inflationsanleihen": {
+   "titel": "Inflationsgeschützte Euro-Staatsanleihen",
+   "produkte": [
+    {
+     "name": "iShares Euro Inflation Linked Government Bond UCITS ETF",
+     "isin": "IE00B0M62X26",
+     "wkn": "A0HGV1",
+     "ticker": "IBCI",
+     "index": "Bloomberg Euro Government Inflation-Linked Bond",
+     "anlageschwerpunkt": "Anleihen, EUR, Europa, Inflationsgeschützte Anleihen, Alle Laufzeiten",
+     "ter": "0,09% p.a.",
+     "fondsgroesse": "EUR 1.803 Mio.",
+     "replikation": "Physisch (Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "18. November 2005",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "-0,61%",
+      "3 Jahre": "+4,03%",
+      "5 Jahre": "-2,67%",
+      "seitAuflage": "+48,07%",
+      "jahre": {
+       "2022": "-9,84%",
+       "2023": "+5,87%",
+       "2024": "-0,04%",
+       "2025": "+0,89%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "3,62%",
+      "3 Jahre": "4,11%",
+      "5 Jahre": "6,43%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-4,30%",
+      "3 Jahre": "-4,30%",
+      "5 Jahre": "-15,82%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B0M62X26",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Xtrackers Eurozone Inflation-Linked Bond UCITS ETF 1C",
+     "isin": "LU0290358224",
+     "wkn": "DBX0AM",
+     "ticker": "XEIN",
+     "index": "Bloomberg Euro Government Inflation-Linked Bond",
+     "anlageschwerpunkt": "Anleihen, EUR, Europa, Inflationsgeschützte Anleihen, Alle Laufzeiten",
+     "ter": "0,15% p.a.",
+     "fondsgroesse": "EUR 386 Mio.",
+     "replikation": "Physisch (Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "8. Juni 2007",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Luxemburg",
+     "anbieter": "Xtrackers",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "-0,67%",
+      "3 Jahre": "+3,93%",
+      "5 Jahre": "-2,77%",
+      "seitAuflage": "+67,60%",
+      "jahre": {
+       "2022": "-9,79%",
+       "2023": "+5,95%",
+       "2024": "-0,02%",
+       "2025": "+0,77%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "3,57%",
+      "3 Jahre": "4,08%",
+      "5 Jahre": "6,42%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-4,21%",
+      "3 Jahre": "-4,21%",
+      "5 Jahre": "-15,89%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=LU0290358224",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Amundi Euro Government Inflation-Linked Bond UCITS ETF Acc",
+     "isin": "LU1650491282",
+     "wkn": "LYX0XL",
+     "ticker": "LYQ7",
+     "index": "Bloomberg Euro Government Inflation-Linked Bond",
+     "anlageschwerpunkt": "Anleihen, EUR, Europa, Inflationsgeschützte Anleihen, Alle Laufzeiten",
+     "ter": "0,09% p.a.",
+     "fondsgroesse": "EUR 1.418 Mio.",
+     "replikation": "Physisch (Vollständige Replikation)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "14. April 2005",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Luxemburg",
+     "anbieter": "Amundi ETF",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "-0,62%",
+      "3 Jahre": "+3,97%",
+      "5 Jahre": "-2,73%",
+      "seitAuflage": "+66,96%",
+      "jahre": {
+       "2022": "-9,75%",
+       "2023": "+5,85%",
+       "2024": "-0,03%",
+       "2025": "+0,81%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "3,59%",
+      "3 Jahre": "4,16%",
+      "5 Jahre": "6,65%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-4,23%",
+      "3 Jahre": "-4,23%",
+      "5 Jahre": "-15,83%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=LU1650491282",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    }
+   ]
+  },
+  "unternehmensanleihen": {
+   "titel": "Euro-Unternehmensanleihen (Investment Grade)",
+   "produkte": [
+    {
+     "name": "iShares Core EUR Corporate Bond UCITS ETF (Dist)",
+     "isin": "IE00B3F81R35",
+     "wkn": "A0RGEP",
+     "ticker": "EUN5",
+     "index": "Bloomberg Euro Corporate Bond",
+     "anlageschwerpunkt": "Anleihen, EUR, Welt, Unternehmensanleihen, Alle Laufzeiten",
+     "ter": "0,09% p.a.",
+     "fondsgroesse": "EUR 10.982 Mio.",
+     "replikation": "Physisch (Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "6. März 2009",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "-0,20%",
+      "3 Jahre": "+11,52%",
+      "5 Jahre": "+0,25%",
+      "seitAuflage": "+79,25%",
+      "jahre": {
+       "2022": "-14,14%",
+       "2023": "+8,02%",
+       "2024": "+4,58%",
+       "2025": "+3,19%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "3,03%",
+      "3 Jahre": "2,92%",
+      "5 Jahre": "4,07%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-2,99%",
+      "3 Jahre": "-2,99%",
+      "5 Jahre": "-16,55%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00B3F81R35",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Xtrackers II EUR Corporate Bond UCITS ETF 1C",
+     "isin": "LU0478205379",
+     "wkn": "DBX0EY",
+     "ticker": "D5BG",
+     "index": "Bloomberg Euro Corporate Bond",
+     "anlageschwerpunkt": "Anleihen, EUR, Welt, Unternehmensanleihen, Alle Laufzeiten",
+     "ter": "0,09% p.a.",
+     "fondsgroesse": "EUR 4.672 Mio.",
+     "replikation": "Physisch (Optimiertes Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "23. Februar 2010",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Luxemburg",
+     "anbieter": "Xtrackers",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "-0,10%",
+      "3 Jahre": "+11,54%",
+      "5 Jahre": "+0,38%",
+      "seitAuflage": "+37,51%",
+      "jahre": {
+       "2022": "-13,78%",
+       "2023": "+8,03%",
+       "2024": "+4,64%",
+       "2025": "+2,96%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "2,98%",
+      "3 Jahre": "2,88%",
+      "5 Jahre": "4,06%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-2,92%",
+      "3 Jahre": "-2,92%",
+      "5 Jahre": "-16,49%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=LU0478205379",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Amundi Index Euro Corporate SRI UCITS ETF DR (C)",
+     "isin": "LU1437018168",
+     "wkn": "A2ATY6",
+     "ticker": "A4H8",
+     "index": "Bloomberg MSCI Euro Corporate ESG Sustainability SRI",
+     "anlageschwerpunkt": "Anleihen, EUR, Welt, Unternehmensanleihen, Alle Laufzeiten, Sozial/Nachhaltig",
+     "ter": "0,14% p.a.",
+     "fondsgroesse": "EUR 4.369 Mio.",
+     "replikation": "Physisch (Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Ja",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "11. November 2016",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Luxemburg",
+     "anbieter": "Amundi ETF",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "-0,11%",
+      "3 Jahre": "+11,25%",
+      "5 Jahre": "-0,15%",
+      "seitAuflage": "+8,22%",
+      "jahre": {
+       "2022": "-13,79%",
+       "2023": "+7,66%",
+       "2024": "+4,49%",
+       "2025": "+2,92%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "2,98%",
+      "3 Jahre": "2,89%",
+      "5 Jahre": "4,02%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-2,89%",
+      "3 Jahre": "-2,89%",
+      "5 Jahre": "-16,63%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=LU1437018168",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    }
+   ]
+  },
+  "globale-anleihen": {
+   "titel": "Globale Anleihen (gemischt aus Staats- und Unternehmensanleihen)",
+   "produkte": [
+    {
+     "name": "iShares Core Global Aggregate Bond UCITS ETF EUR Hedged (Acc)",
+     "isin": "IE00BDBRDM35",
+     "wkn": "A2H6ZT",
+     "ticker": "EUNA",
+     "index": "Bloomberg Global Aggregate Bond (EUR Hedged)",
+     "anlageschwerpunkt": "Anleihen, Welt, Aggregat, Alle Laufzeiten",
+     "ter": "0,10% p.a.",
+     "fondsgroesse": "EUR 2.781 Mio.",
+     "replikation": "Physisch (Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Ja",
+     "auflage": "21. November 2017",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "-1,41%",
+      "3 Jahre": "+6,78%",
+      "5 Jahre": "-7,58%",
+      "seitAuflage": "-2,40%",
+      "jahre": {
+       "2022": "-13,55%",
+       "2023": "+4,42%",
+       "2024": "+1,27%",
+       "2025": "+2,92%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "5,17%",
+      "3 Jahre": "6,27%",
+      "5 Jahre": "7,97%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-4,40%",
+      "3 Jahre": "-4,40%",
+      "5 Jahre": "-16,45%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BDBRDM35",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Vanguard Global Aggregate Bond UCITS ETF EUR Hedged Accumulating",
+     "isin": "IE00BG47KH54",
+     "wkn": "A2PJZJ",
+     "ticker": "VAGF",
+     "index": "Bloomberg Global Aggregate Float Adjusted and Scaled (EUR Hedged)",
+     "anlageschwerpunkt": "Anleihen, USD, Welt, Aggregat, Alle Laufzeiten",
+     "ter": "0,08% p.a.",
+     "fondsgroesse": "EUR 2.426 Mio.",
+     "replikation": "Physisch (Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Ja",
+     "auflage": "18. Juni 2019",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "Vanguard",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "-2,05%",
+      "3 Jahre": "+6,36%",
+      "5 Jahre": "-9,58%",
+      "seitAuflage": "-6,55%",
+      "jahre": {
+       "2022": "-15,30%",
+       "2023": "+4,67%",
+       "2024": "+0,57%",
+       "2025": "+3,17%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "5,23%",
+      "3 Jahre": "6,40%",
+      "5 Jahre": "8,33%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-4,98%",
+      "3 Jahre": "-4,98%",
+      "5 Jahre": "-17,90%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BG47KH54",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Xtrackers II ESG Global Aggregate Bond UCITS ETF 1D",
+     "isin": "LU0942970103",
+     "wkn": "DBX0NV",
+     "ticker": "XBAG",
+     "index": "Bloomberg MSCI Global Aggregate Sustainable and SRI Currency Neutral",
+     "anlageschwerpunkt": "Anleihen, Welt, Aggregat, Alle Laufzeiten, Sozial/Nachhaltig",
+     "ter": "0,10% p.a.",
+     "fondsgroesse": "EUR 103 Mio.",
+     "replikation": "Physisch (Sampling)",
+     "struktur": "ETF",
+     "nachhaltig": "Ja",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "6. März 2014",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Luxemburg",
+     "anbieter": "Xtrackers",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+2,92%",
+      "3 Jahre": "+7,70%",
+      "5 Jahre": "-7,48%",
+      "seitAuflage": "+27,16%",
+      "jahre": {
+       "2022": "-11,96%",
+       "2023": "+2,08%",
+       "2024": "+3,58%",
+       "2025": "-4,23%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "4,88%",
+      "3 Jahre": "6,09%",
+      "5 Jahre": "7,83%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-3,45%",
+      "3 Jahre": "-7,52%",
+      "5 Jahre": "-15,63%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=LU0942970103",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    }
+   ]
+  },
+  "rohstoffe": {
+   "titel": "Rohstoffe breit gestreut",
+   "produkte": [
+    {
+     "name": "iShares Diversified Commodity Swap UCITS ETF",
+     "isin": "IE00BDFL4P12",
+     "wkn": "A2DK6R",
+     "ticker": "SXRS",
+     "index": "Bloomberg Commodity",
+     "anlageschwerpunkt": "Rohstoffe, Breiter Markt",
+     "ter": "0,19% p.a.",
+     "fondsgroesse": "EUR 2.087 Mio.",
+     "replikation": "Synthetisch (Unfunded Swap)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "18. Juli 2017",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+29,60%",
+      "3 Jahre": "+44,26%",
+      "5 Jahre": "+59,13%",
+      "seitAuflage": "+103,23%",
+      "jahre": {
+       "2022": "+22,26%",
+       "2023": "-11,49%",
+       "2024": "+11,80%",
+       "2025": "+2,26%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "19,80%",
+      "3 Jahre": "15,94%",
+      "5 Jahre": "17,43%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-12,27%",
+      "3 Jahre": "-15,75%",
+      "5 Jahre": "-27,56%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BDFL4P12",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Amundi Bloomberg Equal-weight Commodity ex-Agriculture UCITS ETF Acc",
+     "isin": "LU1829218749",
+     "wkn": "LYX0Z2",
+     "ticker": "LYTR",
+     "index": "Bloomberg Energy and Metals Equal-Weighted",
+     "anlageschwerpunkt": "Rohstoffe, Breiter Markt",
+     "ter": "0,30% p.a.",
+     "fondsgroesse": "EUR 1.522 Mio.",
+     "replikation": "Synthetisch (Unfunded Swap)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "26. Januar 2006",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Luxemburg",
+     "anbieter": "Amundi ETF",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+35,50%",
+      "3 Jahre": "+64,50%",
+      "5 Jahre": "+84,21%",
+      "seitAuflage": "+39,56%",
+      "jahre": {
+       "2022": "+29,40%",
+       "2023": "-15,84%",
+       "2024": "+12,60%",
+       "2025": "+14,90%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "23,76%",
+      "3 Jahre": "18,77%",
+      "5 Jahre": "19,02%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-14,17%",
+      "3 Jahre": "-16,58%",
+      "5 Jahre": "-30,64%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=LU1829218749",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Invesco Bloomberg Commodity UCITS ETF Acc",
+     "isin": "IE00BD6FTQ80",
+     "wkn": "A2AUD2",
+     "ticker": "CMOD",
+     "index": "Bloomberg Commodity",
+     "anlageschwerpunkt": "Rohstoffe, Breiter Markt",
+     "ter": "0,19% p.a.",
+     "fondsgroesse": "EUR 3.316 Mio.",
+     "replikation": "Synthetisch (Unfunded Swap)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "USD",
+     "waehrungsgesichert": "Nein",
+     "auflage": "9. Januar 2017",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "Invesco",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+29,85%",
+      "3 Jahre": "+44,03%",
+      "5 Jahre": "+57,53%",
+      "seitAuflage": "+77,17%",
+      "jahre": {
+       "2022": "+21,96%",
+       "2023": "-11,65%",
+       "2024": "+11,73%",
+       "2025": "+2,03%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "19,82%",
+      "3 Jahre": "15,83%",
+      "5 Jahre": "17,39%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-12,22%",
+      "3 Jahre": "-15,82%",
+      "5 Jahre": "-27,81%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BD6FTQ80",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "iShares Diversified Commodity Swap UCITS ETF (DE)",
+     "isin": "DE000A0H0728",
+     "wkn": "A0H072",
+     "ticker": "EXXY",
+     "index": "Bloomberg Commodity",
+     "anlageschwerpunkt": "Rohstoffe, Breiter Markt",
+     "ter": "0,46% p.a.",
+     "fondsgroesse": "EUR 335 Mio.",
+     "replikation": "Synthetisch (Unfunded Swap)",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "7. August 2007",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Deutschland",
+     "anbieter": "iShares",
+     "steuerDeutschland": "Keine Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+29,17%",
+      "3 Jahre": "+41,43%",
+      "5 Jahre": "+55,28%",
+      "seitAuflage": "+6,54%",
+      "jahre": {
+       "2022": "+21,44%",
+       "2023": "-11,97%",
+       "2024": "+10,83%",
+       "2025": "+3,98%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "19,14%",
+      "3 Jahre": "15,14%",
+      "5 Jahre": "16,69%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-12,53%",
+      "3 Jahre": "-15,92%",
+      "5 Jahre": "-28,34%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=DE000A0H0728",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    }
+   ]
+  },
+  "mischfonds": {
+   "titel": "Fertige Mischungen (Aktien und Anleihen in einem Fonds)",
+   "produkte": [
+    {
+     "name": "Vanguard LifeStrategy 80% Equity UCITS ETF Accumulating",
+     "isin": "IE00BMVB5R75",
+     "wkn": "A2P7TF",
+     "ticker": "V80A",
+     "anlageschwerpunkt": "Aktien, Welt",
+     "ter": "0,25% p.a.",
+     "fondsgroesse": "EUR 1.333 Mio.",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "8. Dezember 2020",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "Vanguard",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+11,27%",
+      "3 Jahre": "+48,80%",
+      "5 Jahre": "+45,91%",
+      "seitAuflage": "+74,93%",
+      "jahre": {
+       "2022": "-13,01%",
+       "2023": "+15,11%",
+       "2024": "+19,85%",
+       "2025": "+7,14%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "9,77%",
+      "3 Jahre": "10,04%",
+      "5 Jahre": "10,67%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-7,07%",
+      "3 Jahre": "-15,63%",
+      "5 Jahre": "-15,63%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BMVB5R75",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Vanguard LifeStrategy 60% Equity UCITS ETF Accumulating",
+     "isin": "IE00BMVB5P51",
+     "wkn": "A2P7TK",
+     "ticker": "V60A",
+     "anlageschwerpunkt": "Aktien, Welt",
+     "ter": "0,25% p.a.",
+     "fondsgroesse": "EUR 1.065 Mio.",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "8. Dezember 2020",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Irland",
+     "anbieter": "Vanguard",
+     "steuerDeutschland": "30% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+7,84%",
+      "3 Jahre": "+37,12%",
+      "5 Jahre": "+29,25%",
+      "seitAuflage": "+47,35%",
+      "jahre": {
+       "2022": "-13,86%",
+       "2023": "+12,46%",
+       "2024": "+14,71%",
+       "2025": "+6,38%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "7,61%",
+      "3 Jahre": "7,70%",
+      "5 Jahre": "8,33%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-5,02%",
+      "3 Jahre": "-11,78%",
+      "5 Jahre": "-15,38%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BMVB5P51",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Vanguard LifeStrategy 40% Equity UCITS ETF Distributing",
+     "isin": "IE00BMVB5N38",
+     "wkn": "A2P7TL",
+     "ticker": "V40D",
+     "anlageschwerpunkt": "Aktien, Welt",
+     "ter": "0,25% p.a.",
+     "fondsgroesse": "EUR 62 Mio.",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "8. Dezember 2020",
+     "ertragsverwendung": "Ausschüttend",
+     "domizil": "Irland",
+     "anbieter": "Vanguard",
+     "steuerDeutschland": "15% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+4,40%",
+      "3 Jahre": "+26,05%",
+      "5 Jahre": "+14,19%",
+      "seitAuflage": "+23,48%",
+      "jahre": {
+       "2022": "-14,72%",
+       "2023": "+9,83%",
+       "2024": "+9,81%",
+       "2025": "+5,42%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "5,62%",
+      "3 Jahre": "5,61%",
+      "5 Jahre": "6,29%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-4,27%",
+      "3 Jahre": "-7,89%",
+      "5 Jahre": "-16,27%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=IE00BMVB5N38",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    },
+    {
+     "name": "Xtrackers Portfolio UCITS ETF 1C",
+     "isin": "LU0397221945",
+     "wkn": "DBX0BT",
+     "ticker": "XQUI",
+     "anlageschwerpunkt": "Aktien, Welt",
+     "ter": "0,70% p.a.",
+     "fondsgroesse": "EUR 752 Mio.",
+     "struktur": "ETF",
+     "nachhaltig": "Nein",
+     "waehrung": "EUR",
+     "waehrungsgesichert": "Nein",
+     "auflage": "27. November 2008",
+     "ertragsverwendung": "Thesaurierend",
+     "domizil": "Luxemburg",
+     "anbieter": "Xtrackers",
+     "steuerDeutschland": "15% Teilfreistellung",
+     "altersvorsorgedepot": "Ja",
+     "sparplanfaehig": "laut justETF ja",
+     "rendite": {
+      "1 Jahr": "+8,95%",
+      "3 Jahre": "+36,35%",
+      "5 Jahre": "+26,57%",
+      "seitAuflage": "+270,94%",
+      "jahre": {
+       "2022": "-14,08%",
+       "2023": "+11,29%",
+       "2024": "+11,44%",
+       "2025": "+7,59%"
+      }
+     },
+     "volatilitaet": {
+      "1 Jahr": "7,91%",
+      "3 Jahre": "7,06%",
+      "5 Jahre": "7,67%"
+     },
+     "maxDrawdown": {
+      "1 Jahr": "-5,21%",
+      "3 Jahre": "-9,96%",
+      "5 Jahre": "-16,06%"
+     },
+     "quelle": "https://www.justetf.com/de/etf-profile.html?isin=LU0397221945",
+     "abgerufen": "2026-11-30",
+     "hinweis": "Daten von justETF (Renditen in EUR, inkl. Ausschüttungen). Vor dem Kauf aktuelle Angaben und Basisinformationsblatt prüfen."
+    }
+   ]
+  }
+ }
+}
