@@ -15,7 +15,7 @@
 <style>
 .hero { display: flex; flex-direction: column; gap: 14px; max-width: 860px; padding: 24px 0 8px; }
 .hero h1 { font-size: clamp(38px, 5.5vw, 60px); }
-.tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
 .tool { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 28px; display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: var(--ink); transition: border-color .2s, transform .2s; }
 .tool:hover { border-color: var(--green); transform: translateY(-2px); color: var(--ink); }
 .tool .num-badge { width: 32px; height: 32px; border-radius: 8px; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; font-weight: 600; }
@@ -36,12 +36,13 @@
   <a href="vermoegen.html">Vermögensrechner</a>
   <a href="portfolio.html">Portfolio-Mix</a>
   <a href="kosten.html">Vorsorge-Vergleich</a>
+  <a href="gedanken.html">Gedankenexperiment</a>
 </nav>
 <main class="page">
   <section class="hero">
     <div class="eyebrow">Altersvorsorge, verständlich</div>
     <h1>Verstehen, wohin dein Geld fließt. Und es für später arbeiten lassen.</h1>
-    <p class="lead">Die gesetzliche Rente allein wird für die meisten nicht reichen, um den Lebensstandard zu halten. Diese vier Werkzeuge helfen dir, deine Abgaben zu verstehen, einen Sparplan durchzurechnen und eine Mischung zu finden, bei der du auch im Crash ruhig bleibst.</p>
+    <p class="lead">Die gesetzliche Rente allein wird für die meisten nicht reichen, um den Lebensstandard zu halten. Diese Werkzeuge helfen dir, deine Abgaben zu verstehen, einen Sparplan durchzurechnen und eine Mischung zu finden, bei der du auch im Crash ruhig bleibst.</p>
   </section>
 
   <div class="tools">
@@ -49,14 +50,14 @@
       <span class="num-badge">1</span>
       <h2>Steuerrechner 2026</h2>
       <p class="sub">Was dein Arbeitgeber wirklich zahlt, was bei dir ankommt und wofür der Staat das Geld ausgibt.</p>
-      <ul><li>Brutto, Netto und Arbeitgeberkosten</li><li>Was vom nächsten Euro übrig bleibt</li><li>Deine Rentenpunkte</li><li>Bundeshaushalt 2026, Mehrwertsteuer, Inflation</li></ul>
+      <ul><li>Brutto, Netto und Arbeitgeberkosten</li><li>Was vom nächsten Euro übrig bleibt</li><li>Deine Rentenpunkte</li><li>Geldfluss und Bundeshaushalt 2026 im Detail</li><li>Mehrwertsteuer, weitere Steuern, Sparen, Inflation</li></ul>
       <span class="go">Zum Steuerrechner →</span>
     </a>
     <a class="tool" href="vermoegen.html">
       <span class="num-badge">2</span>
       <h2>Vermögensrechner</h2>
       <p class="sub">Was aus deinem Sparplan werden kann und wie lange das Geld im Alter reicht.</p>
-      <ul><li>Sparrate, Rendite, Kosten, Inflation</li><li>Echte Geschichte ab 1970 oder historische Crashs</li><li>Entnahmeplan mit Steuern</li><li>Bandbreite aus 250 Simulationen</li></ul>
+      <ul><li>Sparrate, Rendite, Kosten, Inflation</li><li>Echte Geschichte ab 1970 oder historische Crashs</li><li>Entnahmeplan mit Steuern</li><li>Bandbreite aus 1.000 Simulationen</li></ul>
       <span class="go">Zum Vermögensrechner →</span>
     </a>
     <a class="tool" href="portfolio.html">
@@ -72,6 +73,13 @@
       <p class="sub">ETF, Bankfonds, Rentenversicherung, Altersvorsorgedepot oder Betriebsrente: Was bleibt bei gleichem Einsatz übrig?</p>
       <ul><li>Kosten, Zulagen und Steuererstattung</li><li>Steuern und Krankenkasse im Alter</li><li>Rendite auf deinen eigenen Einsatz</li><li>Arbeitgeberzuschuss und Rentenpunkte</li></ul>
       <span class="go">Zum Vergleich →</span>
+    </a>
+    <a class="tool" href="gedanken.html">
+      <span class="num-badge">5</span>
+      <h2>Gedankenexperiment</h2>
+      <p class="sub">Was wäre, wenn du Rentenbeitrag oder Lohnsteuer selbst anlegen würdest? Und wie ließen sich Steuern und Geld anders organisieren?</p>
+      <ul><li>Depot statt Rentenbeitrag, mit allen Haken</li><li>Was deine Steuern heute bezahlen</li><li>Andere Ideen für Steuern und Geld, mit Pro und Contra</li></ul>
+      <span class="go">Zum Gedankenexperiment →</span>
     </a>
   </div>
 

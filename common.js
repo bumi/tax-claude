@@ -88,7 +88,7 @@
         if (typeof document === 'undefined' || !document.querySelectorAll) return;
         const q = U.share._parts(schema, obj, true);
         document.querySelectorAll('a[href]').forEach(a => {
-          const m = (a.getAttribute('href') || '').match(/^(index|steuern|vermoegen|portfolio|kosten)\.html(?:\?[^#]*)?(#.*)?$/);
+          const m = (a.getAttribute('href') || '').match(/^(index|steuern|vermoegen|portfolio|kosten|gedanken)\.html(?:\?[^#]*)?(#.*)?$/);
           if (!m) return;
           a.setAttribute('href', m[1] + '.html' + (q ? '?' + q : '') + (m[2] || ''));
         });

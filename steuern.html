@@ -29,7 +29,28 @@
 .budget-row .bar > div { height: 100%; background: var(--green); border-radius: 3px; }
 .budget-row .r { text-align: right; }
 .chart svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
-@media (max-width: 1100px) { .hero, .two { grid-template-columns: 1fr; } }
+.budget-row.click { cursor: pointer; }
+.budget-row.click:hover { background: #FAF9F6; }
+.budget-row .go { color: var(--muted); font-size: 13px; }
+.tm { position: relative; width: 100%; aspect-ratio: 1000 / 440; min-height: 300px; }
+.tm button { position: absolute; border: 2px solid #fff; border-radius: 8px; color: #fff; text-align: left; padding: 8px 10px; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.25; }
+.tm button:hover { filter: brightness(1.08); }
+.tm button .t { font-weight: 600; font-size: 13px; }
+.tm button .p { font-family: var(--serif); font-size: 22px; line-height: 1; }
+.tm button.debt { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.16) 0 6px, transparent 6px 12px); }
+.lvl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.lvl .soft { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.lvl .soft .kpi { font-size: 24px; }
+.ctrls { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px 24px; }
+.taxbars .budget-row { grid-template-columns: minmax(150px, 230px) minmax(0, 1fr) 90px; }
+.cards3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.cards3 > div { display: flex; flex-direction: column; gap: 8px; }
+.cards3 h3 { font-size: 18px; }
+.big-num { font-family: var(--serif); font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mbar { height: 8px; background: var(--line2); border-radius: 4px; overflow: hidden; }
+.mbar > div { height: 100%; border-radius: 4px; }
+@media (max-width: 1100px) { .hero, .two { grid-template-columns: 1fr; } .cards3 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .lvl, .cards3 { grid-template-columns: 1fr; } .tm { aspect-ratio: 1 / 1.1; } }
 @media (max-width: 600px) { .budget-row { grid-template-columns: minmax(0, 1fr) 70px 64px; } .budget-row .bar { display: none; } }
 </style>
 </head>
@@ -40,6 +61,7 @@
   <a href="vermoegen.html">Vermögensrechner</a>
   <a href="portfolio.html">Portfolio-Mix</a>
   <a href="kosten.html">Vorsorge-Vergleich</a>
+  <a href="gedanken.html">Gedankenexperiment</a>
   <span class="share"><button type="button" class="share-link" id="shareBtn">Link teilen</button><input id="shareUrl" type="text" readonly hidden aria-label="Link zum Teilen"></span>
 </nav>
 
@@ -81,6 +103,16 @@
         <div class="scroll"><table class="tbl" id="detail"></table></div>
       </div>
     </div>
+  </section>
+
+  <section class="card stack" id="geldfluss">
+    <div class="stack-s">
+      <div class="step">Geldfluss</div>
+      <h2>Wohin jeder Euro fließt</h2>
+      <p class="sub" id="flowIntro" style="max-width:820px"></p>
+    </div>
+    <div class="scroll"><svg id="sankey" viewBox="0 0 1000 540" style="min-width:760px;width:100%;height:auto;display:block;font-family:var(--sans)" role="img" aria-label="Geldfluss von den Arbeitskosten bis zu deinen Ausgaben"></svg></div>
+    <p class="small" style="margin:0">Sozialbeiträge gehen direkt an die Kassen, nicht in den Staatshaushalt. Die Lohnsteuer teilen sich Bund, Länder und Gemeinden nach festen Anteilen (Art. 106 GG).<sup class="ref"><a href="#q8">[8]</a></sup> Wie viel du ausgibst und welche Verbrauchsteuern anfallen, stellst du weiter unten ein (<a href="#mwst">Mehrwertsteuer</a>, <a href="#weitere">weitere Steuern</a>).</p>
   </section>
 
   <section class="card two">
@@ -130,17 +162,27 @@
     </div>
   </section>
 
-  <section class="card stack">
+  <section class="card stack" id="haushalt">
     <div class="stack-s">
       <div class="step">Steuern</div>
-      <h2>Wofür der Bund deine Steuern ausgibt</h2>
-      <p class="sub" id="budgetIntro"></p>
+      <h2>Wofür werden deine Steuern ausgegeben?</h2>
+      <p class="sub" id="budgetIntro" style="max-width:820px"></p>
     </div>
+    <div class="lvl" id="levels"></div>
+    <div class="between" style="flex-wrap:wrap">
+      <h3>Der Bundeshaushalt 2026: <span id="tmTotal"></span></h3>
+      <div class="seg" role="group" aria-label="Darstellung" id="tmMode">
+        <button type="button" data-m="core" aria-pressed="true">Haushalt</button>
+        <button type="button" data-m="sv" aria-pressed="false">mit Sondervermögen</button>
+      </div>
+    </div>
+    <p class="small" style="margin:-6px 0 0">Tippe auf einen Bereich: Du siehst, was darin steckt und wie viel davon rechnerisch aus deinen Steuern kommt.</p>
+    <div class="tm" id="treemap"></div>
     <div id="budget"></div>
-    <p class="small" style="margin:0">Bundeshaushalt 2026 wie vom Bundestag am 28.11.2025 beschlossen: 524,5 Mrd. € Ausgaben, davon rund 98 Mrd. € neue Kredite.<sup class="ref"><a href="#q8">[8]</a></sup> Zusätzlich gibt der Bund 2026 Geld aus Sondervermögen aus: 25,5 Mrd. € für die Bundeswehr und rund 58 Mrd. € für Infrastruktur und Klimaneutralität.<sup class="ref"><a href="#q9">[9]</a></sup> Dein Anteil ist rechnerisch: Wir verteilen deinen Bundesanteil im Verhältnis der Ausgaben. Steuern sind nicht zweckgebunden.</p>
+    <p class="small" style="margin:0" id="budgetNote"></p>
   </section>
 
-  <section class="card two">
+  <section class="card two" id="mwst">
     <div class="stack">
       <div class="stack-s">
         <div class="step">Beim Ausgeben</div>
@@ -160,26 +202,116 @@
       <div class="kpi-label">Von 100 € Arbeitskosten bleiben dir nach allen Abgaben und Mehrwertsteuer</div>
       <div class="kpi-big" id="keep"></div>
       <div class="flow" id="keepBar" style="height:28px"></div>
-      <p class="small" style="margin:0">Energie-, Tabak-, Versicherung- und andere Verbrauchsteuern sind nicht eingerechnet. Sie hängen stark davon ab, wie du lebst.</p>
+      <p class="small" style="margin:0" id="keepNote"></p>
     </div>
   </section>
 
-  <section class="card two">
-    <div class="stack">
-      <div class="stack-s">
-        <div class="step">Inflation</div>
-        <h2>Was 100 € von 1999 im Jahr 2025 noch kaufen</h2>
-        <p class="sub">Die Inflation ist keine Steuer, wirkt aber ähnlich: Geld auf dem Konto verliert jedes Jahr an Kaufkraft. Seit Einführung des Euro haben sich die Preise in Deutschland um rund 64 % erhöht.<sup class="ref"><a href="#q11">[11]</a></sup></p>
-      </div>
-      <div class="chart"><svg id="infChart" viewBox="0 0 640 300" role="img" aria-label="Kaufkraft von 100 Euro seit 1999"></svg></div>
+  <section class="card stack" id="weitere">
+    <div class="stack-s">
+      <div class="step">Weitere Steuern</div>
+      <h2>Und dann sind da noch die vielen kleinen Steuern</h2>
+      <p class="sub" id="moreIntro" style="max-width:820px"></p>
     </div>
-    <div class="stack" style="justify-content:center">
-      <div class="soft stack-s">
-        <div class="kpi-label">100 € aus dem Jahr 1999 entsprechen 2025</div>
-        <div class="kpi-big" style="color:var(--red)">61 €</div>
-        <div class="small">Kaufkraft, berechnet aus dem Verbraucherpreisindex (2020 = 100): 1999 rund 74,5, 2025 = 121,9.</div>
+    <div class="two">
+      <div class="stack">
+        <h3>Was in deinem Alltag steckt</h3>
+        <div class="ctrls" id="dailyCtrls"></div>
+        <div class="scroll"><table class="tbl" id="dailyTable"></table></div>
+        <p class="small" style="margin:0" id="dailyNote"></p>
       </div>
-      <p class="sub">Darum reicht Sparen auf dem Konto nicht für die Altersvorsorge. Wie du dein Geld wachsen lässt, zeigt der <a href="vermoegen.html">Vermögensrechner</a>.</p>
+      <div class="stack">
+        <h3>Was der Staat 2025 eingenommen hat</h3>
+        <div class="taxbars" id="revenue"></div>
+        <p class="small" style="margin:0" id="revenueNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card stack" id="sparen">
+    <div class="stack-s">
+      <div class="step">Beim Sparen</div>
+      <h2>Und wenn du sparst…</h2>
+      <p class="sub" style="max-width:820px" id="saveIntro"></p>
+    </div>
+    <div class="two">
+      <div class="stack">
+        <div class="seg" role="group" aria-label="Anlage" id="saveKind" style="align-self:flex-start">
+          <button type="button" data-k="etf" aria-pressed="true">Aktien-ETF</button>
+          <button type="button" data-k="zins" aria-pressed="false">Tagesgeld / Zinsen</button>
+        </div>
+        <div class="ctrls" id="saveCtrls"></div>
+        <div class="chart"><svg id="saveChart" viewBox="0 0 640 320" role="img" aria-label="Sparplan vor und nach Steuern und Inflation"></svg></div>
+        <div class="row small" id="saveLegend"></div>
+      </div>
+      <div class="stack">
+        <div class="soft stack-s">
+          <div class="kpi-label" id="saveKpiLbl"></div>
+          <div class="kpi-big" id="saveKpi"></div>
+          <div class="small" id="saveKpiSub"></div>
+        </div>
+        <div class="scroll"><table class="tbl" id="saveTable"></table></div>
+        <p class="small" style="margin:0" id="saveNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card stack" id="inflation">
+    <div class="stack-s">
+      <div class="step">Inflation</div>
+      <h2>Inflation: Geld verliert still an Wert</h2>
+      <p class="sub" style="max-width:820px" id="infIntro"></p>
+    </div>
+    <div class="two">
+      <div class="stack">
+        <h3>Was 100 € aus dem Jahr 1999 noch kaufen</h3>
+        <div class="chart"><svg id="infChart" viewBox="0 0 640 300" role="img" aria-label="Kaufkraft von 100 Euro seit 1999"></svg></div>
+        <p class="small" style="margin:0" id="infChartNote"></p>
+      </div>
+      <div class="stack">
+        <h3>Geldmenge im Euroraum (M3)</h3>
+        <div class="chart"><svg id="m3Chart" viewBox="0 0 640 300" role="img" aria-label="Geldmenge M3 im Euroraum seit 1999"></svg></div>
+        <p class="small" style="margin:0" id="m3Note"></p>
+      </div>
+    </div>
+    <div class="cards3" id="infCauses"></div>
+    <div class="two">
+      <div class="stack">
+        <h3>100 € im Monat auf dem Konto, 20 Jahre lang</h3>
+        <div class="chart"><svg id="cashChart" viewBox="0 0 640 280" role="img" aria-label="Kaufkraft von Erspartem ohne Zinsen"></svg></div>
+      </div>
+      <div class="stack" style="justify-content:center">
+        <div class="soft stack-s" id="cashBox"></div>
+        <p class="sub" id="infOutro"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card stack" id="ausblick">
+    <div class="stack-s">
+      <div class="step">Ausblick</div>
+      <h2>Was noch auf dich zukommt</h2>
+      <p class="sub" style="max-width:820px" id="outIntro"></p>
+    </div>
+    <h3>Neue Schulden des Bundes</h3>
+    <div class="cards3" id="outDebt"></div>
+    <h3>Europäische Union</h3>
+    <div class="two">
+      <div class="stack" id="outEu"></div>
+      <div class="stack" id="outEuSpend"></div>
+    </div>
+    <div class="cards3" id="outEuDebt"></div>
+    <h3>Die großen Trends</h3>
+    <div class="cards3" id="outTrends"></div>
+  </section>
+
+  <section class="card two">
+    <div class="stack-s">
+      <div class="step">Weiterdenken</div>
+      <h2>Was wäre, wenn du dieses Geld selbst anlegen könntest?</h2>
+      <p class="sub">Ein Gedankenexperiment: Was würde aus deinem Rentenbeitrag oder deiner Lohnsteuer, wenn du sie jeden Monat in einen breiten Aktienfonds steckst? Und welche ganz anderen Ideen für Steuern und Geld werden diskutiert, mit ihren Stärken und Schwächen?</p>
+    </div>
+    <div class="stack" style="justify-content:center;align-items:flex-start">
+      <a class="pill" href="gedanken.html" style="text-decoration:none;background:var(--green);color:#fff;border-color:var(--green)">Zum Gedankenexperiment →</a>
     </div>
   </section>
 
@@ -193,13 +325,27 @@
       <li id="q5">Übergangsbereich (Midijob) 603,01–2.000 € — <a href="https://www.gesetze-im-internet.de/sgb_4/__20.html" target="_blank" rel="noopener">§ 20 SGB IV</a></li>
       <li id="q6">Durchschnittsentgelt 2026: 51.944 € — <a href="https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2025/250910-sv-rechengroessen-vo-2026.html" target="_blank" rel="noopener">Deutsche Rentenversicherung</a></li>
       <li id="q7">Rentenwert 42,52 € ab 1.7.2026 (+4,24 %) — <a href="https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260305-rentenanpassung-2026.html" target="_blank" rel="noopener">Deutsche Rentenversicherung</a></li>
-      <li id="q8">Bundeshaushalt 2026 und Einzelpläne — <a href="https://www.bundestag.de/dokumente/textarchiv/2025/kw48-de-haushaltsgesetz-2026-dritte-lesung-1126152" target="_blank" rel="noopener">Bundestag, 3. Lesung</a>; Zuschüsse an die Rentenversicherung: <a href="https://www.bundestag.de/presse/hib/kurzmeldungen-1126944" target="_blank" rel="noopener">hib 625/2025</a>; Steuerverteilung: <a href="https://www.gesetze-im-internet.de/gg/art_106.html" target="_blank" rel="noopener">Art. 106 GG</a>, <a href="https://www.gesetze-im-internet.de/gemfinrefg/__1.html" target="_blank" rel="noopener">§ 1 Gemeindefinanzreformgesetz</a></li>
+      <li id="q8">Bundeshaushalt 2026 und Einzelpläne — <a href="https://www.bundeshaushalt.de/static/daten/2026/soll/epl11.pdf" target="_blank" rel="noopener">Einzelpläne als PDF (bundeshaushalt.de)</a>, <a href="https://www.bundestag.de/dokumente/textarchiv/2025/kw48-de-haushaltsgesetz-2026-dritte-lesung-1126152" target="_blank" rel="noopener">Bundestag, 3. Lesung</a>; Zuschüsse an die Rentenversicherung: <a href="https://www.bundestag.de/presse/hib/kurzmeldungen-1126944" target="_blank" rel="noopener">hib 625/2025</a>; Steuerverteilung: <a href="https://www.gesetze-im-internet.de/gg/art_106.html" target="_blank" rel="noopener">Art. 106 GG</a>, <a href="https://www.gesetze-im-internet.de/gemfinrefg/__1.html" target="_blank" rel="noopener">§ 1 Gemeindefinanzreformgesetz</a></li>
       <li id="q9">Sondervermögen Infrastruktur und Klimaneutralität — <a href="https://www.bundesfinanzministerium.de/Web/DE/Themen/Oeffentliche_Finanzen/SVIK/sondervermoegen-infrastruktur-klimaneutralitaet.html" target="_blank" rel="noopener">Bundesfinanzministerium</a>; <a href="https://www.bundestag.de/presse/hib/kurzmeldungen-1126910" target="_blank" rel="noopener">hib 623/2025</a></li>
       <li id="q10">Steuersätze und Steuerbefreiung der Wohnungsmiete — <a href="https://www.gesetze-im-internet.de/ustg_1980/__12.html" target="_blank" rel="noopener">§ 12 UStG</a>, <a href="https://www.gesetze-im-internet.de/ustg_1980/__4.html" target="_blank" rel="noopener">§ 4 Nr. 12 UStG</a>. Der Durchschnitt von 11 Cent ist eine eigene Schätzung.</li>
       <li id="q11">Verbraucherpreisindex Deutschland (2020 = 100) — <a href="https://www.destatis.de/DE/Themen/Wirtschaft/Konjunkturindikatoren/Basisdaten/vpi141a.html" target="_blank" rel="noopener">Destatis</a>. Werte vor 2016 umgerechnet aus der Reihe mit Basis 2015 = 100.</li>
+      <li id="q12">Abgeltungsteuer und Sparer-Pauschbetrag — <a href="https://www.gesetze-im-internet.de/estg/__32d.html" target="_blank" rel="noopener">§ 32d EStG</a>, <a href="https://www.gesetze-im-internet.de/estg/__20.html" target="_blank" rel="noopener">§ 20 Abs. 9 EStG</a>; Teilfreistellung: <a href="https://www.gesetze-im-internet.de/invstg_2018/__20.html" target="_blank" rel="noopener">§ 20 InvStG</a>; Basiszins 2026 (3,20 %): <a href="https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Investmentsteuer/2026-01-13-basiszins-berechnung-vorabpauschale.pdf?__blob=publicationFile&v=3" target="_blank" rel="noopener">BMF-Schreiben vom 13.01.2026</a></li>
+      <li id="q13">Steuereinnahmen 2025 nach Steuerarten — <a href="https://www.bundesfinanzministerium.de/Content/DE/Standardartikel/Themen/Steuern/Steuerschaetzungen_und_Steuereinnahmen/1-kassenmaessige-steuereinnahmen-nach-steuerarten-und-gebietskoerperschaften.html" target="_blank" rel="noopener">Bundesfinanzministerium</a>; Gemeindesteuern: <a href="https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/10/PD26_369_712.html" target="_blank" rel="noopener">Destatis, Realsteuern 2025</a>, <a href="https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/10/PD26_N069_73.html" target="_blank" rel="noopener">Hundesteuer 2025</a>; „fast 40 Steuerarten“: <a href="https://www.bpb.de/shop/zeitschriften/izpb/steuern-und-finanzen-360/555586/unser-steuersystem/" target="_blank" rel="noopener">bpb, Informationen zur politischen Bildung 360</a></li>
+      <li id="q14">Verbrauchsteuersätze 2026 — <a href="https://www.gesetze-im-internet.de/energiestg/__2.html" target="_blank" rel="noopener">§ 2 EnergieStG</a>, <a href="https://www.gesetze-im-internet.de/energiestg/__68.html" target="_blank" rel="noopener">§ 68 EnergieStG (befristete Senkung)</a>, <a href="https://www.gesetze-im-internet.de/stromstg/__3.html" target="_blank" rel="noopener">§ 3 StromStG</a>, <a href="https://www.gesetze-im-internet.de/versstg/__6.html" target="_blank" rel="noopener">§ 6 VersStG</a>, <a href="https://www.gesetze-im-internet.de/luftvstg/__11.html" target="_blank" rel="noopener">§ 11 LuftVStG</a>, <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/aenderung-des-tabaksteuergesetzes.html" target="_blank" rel="noopener">BMF zur Tabaksteuer</a>, <a href="https://www.gesetze-im-internet.de/kaffeestg_2009/__2.html" target="_blank" rel="noopener">KaffeeStG</a>, <a href="https://www.gesetze-im-internet.de/bierstg_2009/__2.html" target="_blank" rel="noopener">BierStG</a>, <a href="https://www.gesetze-im-internet.de/schaumwzwstg_2009/__2.html" target="_blank" rel="noopener">SchaumwZwStG</a>; CO₂-Preis 2026: <a href="https://www.dehst.de/DE/Themen/nEHS/Verkauf-Versteigerung/verkauf-versteigerung_node.html" target="_blank" rel="noopener">Deutsche Emissionshandelsstelle</a></li>
+      <li id="q15">Geplante Änderungen 2027 (Stromsteuer, Alkohol- und Tabaksteuer) — <a href="https://www.bundesregierung.de/breg-de/service/newsletter-und-abos/newsletter-verbraucherschutz/stromsteuer-spritpreisdeckel-bundesregierung-2461514" target="_blank" rel="noopener">Bundesregierung</a>, <a href="https://www.bundestag.de/1233052" target="_blank" rel="noopener">Bundestag, Finanzausschuss</a></li>
+      <li id="q16">Geldmenge M3 im Euroraum — <a href="https://data.ecb.europa.eu/data/datasets/BSI/BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E" target="_blank" rel="noopener">EZB Data Portal</a>; Notfallankaufprogramm PEPP: <a href="https://www.ecb.europa.eu/mopo/implement/pepp/html/index.en.html" target="_blank" rel="noopener">EZB</a>; Kredite des Bundes 2020–2022: <a href="https://www.bundesfinanzministerium.de/Monatsberichte/2023/01/Inhalte/Kapitel-3-Analysen/3-3-vorlaeufiger-abschluss-bundeshaushalt-2022.html" target="_blank" rel="noopener">BMF-Monatsbericht</a>; Solarstrom: <a href="https://www.irena.org/Publications/2024/Sep/Renewable-Power-Generation-Costs-in-2023" target="_blank" rel="noopener">IRENA</a>; Landwirt: <a href="https://www.bauernverband.de/situationsbericht" target="_blank" rel="noopener">Deutscher Bauernverband</a></li>
+      <li id="q17">Finanzplan des Bundes 2026 bis 2030 (Zinsen, Rente, Verteidigung, Sondervermögen) — <a href="https://dserver.bundestag.de/btd/21/073/2107301.pdf" target="_blank" rel="noopener">BT-Drucksache 21/7301</a>; Sondervermögen Bundeswehr: <a href="https://www.bundestag.de/presse/hib/kurzmeldungen-1140068" target="_blank" rel="noopener">hib</a>; <a href="https://www.gesetze-im-internet.de/gg/art_143h.html" target="_blank" rel="noopener">Art. 143h GG</a>, <a href="https://www.gesetze-im-internet.de/gg/art_109.html" target="_blank" rel="noopener">Art. 109 GG</a>; Schuldenstand: <a href="https://www.bundesbank.de/en/press/press-releases/deutsche-staatsschulden-992720" target="_blank" rel="noopener">Bundesbank</a>; NATO-Ziel: <a href="https://www.nato.int/cps/en/natohq/official_texts_236705.htm" target="_blank" rel="noopener">NATO, Gipfelerklärung Den Haag</a></li>
+      <li id="q18">EU-Haushalt — <a href="https://commission.europa.eu/strategy-and-policy/eu-budget/long-term-eu-budget/2021-2027/spending-and-revenue_en" target="_blank" rel="noopener">EU-Kommission, Einnahmen und Ausgaben</a>; Nettozahler: <a href="https://www.bpb.de/kurz-knapp/zahlen-und-fakten/europa/70580/nettozahler-und-nettoempfaenger-in-der-eu/" target="_blank" rel="noopener">bpb</a>, <a href="https://www.bundesbank.de/de/aufgaben/themen/monatsbericht-zum-eu-haushalt-2024-deutschland-weiterhin-nettozahler-aber-kein-spitzenreiter-967478" target="_blank" rel="noopener">Bundesbank</a>; <a href="https://commission.europa.eu/strategy-and-policy/recovery-plan-europe_en" target="_blank" rel="noopener">NextGenerationEU</a>; <a href="https://eur-lex.europa.eu/EN/legal-content/summary/ukraine-facility-2024-2027.html" target="_blank" rel="noopener">Ukraine-Fazilität</a>; <a href="https://www.eeas.europa.eu/delegations/ukraine/council-finalises-€90-billion-support-loan-ukraine_en" target="_blank" rel="noopener">Ukraine-Darlehen 90 Mrd. €</a>; <a href="https://www.consilium.europa.eu/en/policies/safe/" target="_blank" rel="noopener">SAFE</a>; Bevölkerung: <a href="https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/06/PD26_203_124.html" target="_blank" rel="noopener">Destatis</a></li>
     </ol>
   </section>
 </main>
+<div class="modal" id="modal" hidden>
+  <div class="modal-back" data-close="1"></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button type="button" class="modal-close" data-close="1" aria-label="Schließen">×</button>
+    <div id="mBody" class="stack" style="gap:18px"></div>
+  </div>
+</div>
 <footer class="foot">Vereinfachte Modellrechnung, keine Steuerberatung. Stand: November 2026, Rechtsstand 2026.</footer>
 
 <script src="common.js"></script>
@@ -254,8 +400,10 @@
 
     renderMarginal(c);
     renderSV(c);
+    renderSankey(c);
     renderBudget(c);
     renderVat(c);
+    renderOutlook(c);
   }
 
   // Grenzbelastung numerisch: Unterschied zu +100 € Brutto im Monat
@@ -306,60 +454,481 @@
     $('pen45').textContent = eur(ep * 45 * P.rentenwert) + ' im Monat';
   }
 
-  // Bundeshaushalt 2026, Soll nach Beschluss des Bundestags (Mrd. €)
-  const TOTAL = 524.54;
-  const EP = [
-    ['Arbeit und Soziales', 197.34, 'davon ~127 Mrd. € an die Rentenversicherung'],
-    ['Verteidigung', 82.69, 'plus 25,5 Mrd. € aus dem Sondervermögen'],
-    ['Allgemeine Finanzverwaltung', 47.35, 'u. a. Zuweisungen an Länder und EU'],
-    ['Bundesschuld (Zinsen)', 33.65, 'davon rund 30 Mrd. € Zinsen'],
-    ['Verkehr', 27.90, 'Schiene, Straße, Wasserstraßen'],
-    ['Forschung, Technologie, Raumfahrt', 21.82, ''],
-    ['Gesundheit', 21.77, 'Zuschuss an die Krankenkassen, Darlehen'],
-    ['Bildung, Familie, Senioren', 16.66, 'u. a. Elterngeld, BAföG'],
-    ['Inneres', 15.76, 'Bundespolizei, Katastrophenschutz, Migration'],
-    ['Entwicklung', 10.05, ''],
-    ['Wohnen und Bauen', 7.75, ''],
-    ['Landwirtschaft', 6.99, ''],
-    ['Auswärtiges Amt', 6.02, ''],
-    ['Wirtschaft und Energie', 5.90, ''],
-    ['Umwelt', 2.77, ''],
-    ['Digitales', 1.36, ''],
+  // ── Daten (geprüft, Stand November 2026; Quellen unten auf der Seite) ────────
+  const EPL = n => `<a href="https://www.bundeshaushalt.de/static/daten/2026/soll/epl${n}.pdf" target="_blank" rel="noopener">Bundeshaushaltsplan 2026, Einzelplan ${n}</a>`;
+  const LEVELS = [
+    { key: 'bund', name: 'Bund', share: '42,5 % + Soli', text: 'Rente, Bundeswehr, Zinsen, Verkehr, Forschung. Die Aufteilung siehst du unten.' },
+    { key: 'land', name: 'Dein Bundesland', share: '42,5 %', text: 'Vor allem Schulen und Lehrkräfte, Hochschulen, Polizei, Justiz und Finanzämter.' },
+    { key: 'gem', name: 'Deine Gemeinde', share: '15 %', text: 'Kitas, Sozialhilfe, Straßen und Schulgebäude vor Ort, Feuerwehr, Bibliotheken.' },
   ];
-  const rest = TOTAL - EP.reduce((s, e) => s + e[1], 0);
-  EP.push(['Übrige (Kanzleramt, Parlament, Justiz u. a.)', rest, '']);
+  // Bundeshaushalt 2026 (Soll, beschlossen am 28.11.2025), Mrd. €; Unterposten aus den Einzelplänen
+  const BUDGET_TOTAL = 524.54;
+  const BUDGET = [
+    { name: 'Arbeit und Soziales', short: 'Arbeit & Soziales', mrd: 197.34, note: 'davon 127,4 Mrd. € an die Rentenversicherung',
+      text: 'Der größte Posten im Bundeshaushalt. Fast zwei Drittel davon gehen an die Rentenversicherung. Der Bund zahlt dort Zuschüsse, weil die Rentenkasse Leistungen erbringt, für die keine Beiträge gezahlt wurden, etwa für Kindererziehungszeiten. Ohne die Zuschüsse wäre der Rentenbeitrag deutlich höher. Der zweite große Block ist die Grundsicherung: Bürgergeld für Arbeitsuchende, die Miete für Menschen im Bürgergeld und die Grundsicherung im Alter.',
+      items: [['Allgemeiner Zuschuss an die Rentenversicherung', 63.94], ['Zusätzlicher Zuschuss an die Rentenversicherung', 33.61], ['Bürgergeld (inkl. Kranken- und Pflegebeiträge)', 28.05], ['Rentenbeiträge für Kindererziehungszeiten', 19.67], ['Miete und Heizung im Bürgergeld (Bundesanteil)', 13.00], ['Grundsicherung im Alter und bei Erwerbsminderung', 12.45], ['Verwaltung der Jobcenter', 5.25], ['Knappschaft (Rente im Bergbau)', 4.73], ['Hilfen für die Rückkehr in Arbeit', 4.70], ['Darlehen an die Bundesagentur für Arbeit', 3.97], ['Zusatzrenten aus der DDR', 3.62], ['Rentenbeiträge für Menschen in Werkstätten', 1.69]],
+      fact: 'Die Zahlungen an die Rentenversicherung (127,4 Mrd. €) sind höher als die Ausgaben für Verteidigung (82,7 Mrd. €) und Zinsen (30,3 Mrd. €) zusammen. Fast jeder vierte Euro des Bundes geht an die Rente.', src: EPL(11) },
+    { name: 'Verteidigung', mrd: 82.69, note: 'plus 25,5 Mrd. € aus dem Sondervermögen Bundeswehr',
+      text: 'Sold und Gehälter, neue Ausrüstung, Kasernen, Wartung und Betrieb der Bundeswehr. Seit dem russischen Angriff auf die Ukraine steigt dieser Etat stark. Dazu kommen 2026 noch 25,5 Mrd. € aus dem Sondervermögen Bundeswehr, die fast ganz in Beschaffungen fließen. Deutschland kommt damit 2026 auf rund 2,7 % seiner Wirtschaftsleistung für Kernverteidigung.',
+      items: [['Truppe: Sold, Personal, Versorgung', 21.53], ['Militärische Beschaffungen', 19.52], ['Unterbringung: Bau, Mieten, Liegenschaften', 11.46], ['Verwaltung, Bundeswehr-Universitäten, Seelsorge', 8.86], ['Wartung und Reparatur (Materialerhaltung)', 7.66], ['Sonstiger Betrieb', 7.36], ['NATO und internationale Verpflichtungen', 2.02], ['Zentrale Verwaltungsausgaben, Pensionen', 2.00], ['Forschung, Entwicklung, Erprobung', 1.58]],
+      fact: 'Die Hilfe für die Ukraine (11,55 Mrd. € im Jahr 2026) steht nicht hier, sondern in der Allgemeinen Finanzverwaltung. Beim NATO-Gipfel 2025 hat Deutschland zugesagt, bis 2035 jährlich 3,5 % der Wirtschaftsleistung für Verteidigung auszugeben, plus 1,5 % für verwandte Bereiche.', src: EPL(14) },
+    { name: 'Allgemeine Finanzverwaltung', short: 'Finanzverwaltung', mrd: 47.35, note: 'Strompreis-Entlastung, Ukraine-Hilfe, Pensionen',
+      text: 'Ein Sammelposten für Ausgaben, die keinem Ministerium zugeordnet sind. Die größten: Seit Mitte 2022 wird die Förderung erneuerbarer Energien (EEG) nicht mehr über die Stromrechnung bezahlt, sondern vom Bund. Dazu kommen die Militärhilfe für die Ukraine und die Pensionen früherer Beamter der Bundespost. Nicht enthalten sind die Anteile der Länder an der Umsatzsteuer und die Zahlungen an die EU: Sie werden vorher von den Steuereinnahmen abgezogen.',
+      items: [['Entlastung beim Strompreis (EEG-Förderung)', 16.16], ['Militärhilfe für die Ukraine', 11.55], ['Pensionen früherer Postbeamter', 10.34], ['Personalverstärkung, Vorsorge und Übriges', 3.5], ['Strukturhilfen für die Kohleregionen', 2.8], ['Versorgung u. a. ehemaliger NVA-Angehöriger', 2.67], ['Wiederaufbau nach der Flut 2021', 2.50]],
+      minus: ['Pauschale Kürzung (globale Minderausgabe)', 8.00],
+      fact: 'Die „globale Minderausgabe“ ist eine Sparvorgabe ohne konkreten Posten: Der Bund geht davon aus, dass im Laufe des Jahres 8 Mrd. € weniger ausgegeben werden als geplant.', src: EPL(60) },
+    { name: 'Zinsen und Schulden', short: 'Zinsen', mrd: 33.65, note: 'davon 30,3 Mrd. € Zinsen',
+      text: 'Der Bund hat rund 1,9 Billionen Euro Schulden (einschließlich Sondervermögen). Dafür zahlt er Zinsen an die Käufer seiner Anleihen, also an Banken, Versicherungen, Fonds und Sparer im In- und Ausland. Getilgt wird praktisch nicht: Fällige Anleihen werden mit neuen ersetzt. Dazu kommen Ausgaben, wenn der Bund für Bürgschaften einspringen muss.',
+      items: [['Zinsen auf Bundesanleihen', 20.14], ['Zinsen auf Bundesobligationen', 3.19], ['Zinsen auf Schatzanweisungen', 2.43], ['Übrige Zinsen', 2.25], ['Unverzinsliche Schatzanweisungen (Abschlag)', 1.60], ['Zinsen für Kredite des Sondervermögens Infrastruktur', 0.67], ['Bürgschaften und Garantien', 3.37]],
+      fact: '2021 zahlte der Bund nur 3,9 Mrd. € Zinsen, weil die Zinsen damals bei null lagen. 2026 sind es 30,2 Mrd. €. Die Finanzplanung rechnet für 2030 mit 80,7 Mrd. €.', src: EPL(32) },
+    { name: 'Verkehr', mrd: 27.90, note: 'plus 22 Mrd. € aus dem Sondervermögen Infrastruktur',
+      text: 'Autobahnen und Bundesstraßen, Schienen, Wasserstraßen und Zuschüsse für Bus und Bahn in den Gemeinden. Ein großer Teil ist aber keine Investition: Knapp 6 Mrd. € gehen an das Bundeseisenbahnvermögen, das vor allem die Pensionen früherer Bahnbeamter zahlt. Die Sanierung des Schienennetzes läuft 2026 fast ganz über das Sondervermögen Infrastruktur (22 Mrd. € für Verkehr).',
+      items: [['Bundesfernstraßen und Autobahn GmbH', 10.81], ['Bundeseisenbahnvermögen (v. a. Pensionen)', 5.98], ['Wasserstraßen und Schifffahrtsverwaltung', 2.93], ['Schienenwege (Neubau und Ausbau)', 2.69], ['Bus und Bahn in den Gemeinden', 2.04]],
+      fact: 'Aus dem Sondervermögen Infrastruktur fließen 2026 zusätzlich 16,3 Mrd. € in die Erhaltung der Schienen, 3,25 Mrd. € in Autobahnbrücken und -tunnel und 2,45 Mrd. € in moderne Zugsicherung.', src: EPL(12) },
+    { name: 'Forschung, Technologie, Raumfahrt', short: 'Forschung', mrd: 21.82, note: 'u. a. Helmholtz, DFG, Hochschulen, BAföG',
+      text: 'Schulen und Hochschulen sind Sache der Länder. Der Bund finanziert vor allem Forschung: die großen Forschungsgesellschaften, die Deutsche Forschungsgemeinschaft, Raumfahrt und Technologieförderung. Er zahlt außerdem einen Teil der Studienplätze und das BAföG für Studierende und Schüler.',
+      items: [['Technologie- und Innovationsförderung', 4.27], ['Helmholtz-Zentren', 3.22], ['Raumfahrt (u. a. ESA)', 2.39], ['Deutsche Forschungsgemeinschaft (DFG)', 2.16], ['Studienplätze an Hochschulen', 2.14], ['BAföG', 1.78], ['Max-Planck-Gesellschaft', 1.28], ['Fraunhofer-Gesellschaft', 0.84], ['Leibniz-Gemeinschaft', 0.66], ['Exzellenzstrategie', 0.52]],
+      fact: 'Der Bund gibt 2026 für Zinsen (30,3 Mrd. €) mehr aus als für Forschung, Technologie und Raumfahrt zusammen.', src: EPL(30) },
+    { name: 'Gesundheit', mrd: 21.77, note: 'vor allem Zuschuss an die Krankenkassen',
+      text: 'Die gesetzlichen Krankenkassen finanzieren sich vor allem aus deinen Beiträgen. Der Bund zahlt einen festen Zuschuss von 14,5 Mrd. €, pauschal für Leistungen, die nicht zur Versicherung im engeren Sinn gehören, etwa die beitragsfreie Mitversicherung von Kindern. Dazu kommen Darlehen an Kranken- und Pflegekassen, damit die Beiträge nicht noch stärker steigen.',
+      items: [['Zuschuss an den Gesundheitsfonds', 14.50], ['Darlehen an die Pflegeversicherung', 3.20], ['Darlehen an den Gesundheitsfonds', 2.30], ['Prävention und Gesundheitsverbände', 0.73]],
+      fact: 'Der durchschnittliche Zusatzbeitrag der Krankenkassen liegt 2026 bei 2,9 %, höher als je zuvor. Die Darlehen müssen die Kassen später zurückzahlen.', src: EPL(15) },
+    { name: 'Bildung, Familie, Senioren, Frauen, Jugend', short: 'Familie', mrd: 16.66, note: 'u. a. Elterngeld, Kinderzuschlag',
+      text: 'Der größte Posten ist das Elterngeld. Dazu kommen der Kinderzuschlag für Familien mit kleinem Einkommen, der Unterhaltsvorschuss für Alleinerziehende und Programme für Bildung, Jugend und Senioren. Das normale Kindergeld steht nicht im Haushalt: Es wird mit der Lohnsteuer verrechnet und senkt damit die Steuereinnahmen.',
+      items: [['Elterngeld', 7.51], ['Kinderzuschlag', 3.38], ['Bildung (u. a. Aufstiegs-BAföG)', 1.74], ['Unterhaltsvorschuss', 1.31], ['Kinder- und Jugendpolitik', 1.11], ['Zivilgesellschaft, Gleichstellung, Senioren', 0.50], ['Kindergeld nach dem Bundeskindergeldgesetz', 0.23]],
+      fact: 'Das BAföG für Studierende und Schüler steht nicht hier, sondern im Etat für Forschung (1,78 Mrd. €). Hier steht nur das Aufstiegs-BAföG für Meister- und Technikerkurse.', src: EPL(17) },
+    { name: 'Inneres', mrd: 15.76, note: 'Bundespolizei, Migration, Katastrophenschutz',
+      text: 'Bundespolizei und Bundeskriminalamt, Verfassungsschutz, das Bundesamt für Migration und Flüchtlinge mit den Integrationskursen, das Technische Hilfswerk und der Bevölkerungsschutz. Die meisten Kosten für Unterbringung und Versorgung Geflüchteter tragen Länder und Gemeinden.',
+      items: [['Bundespolizei', 5.07], ['Pensionen und zentrale Verwaltung', 1.78], ['Integration und Migration (u. a. Integrationskurse)', 1.40], ['Bundeskriminalamt', 1.24], ['Bundesamt für Migration und Flüchtlinge', 1.00], ['Bundesverwaltungsamt', 0.74], ['IT, Digitalfunk, moderne Verwaltung', 0.74], ['Technisches Hilfswerk', 0.73], ['Verfassungsschutz', 0.69], ['Bevölkerungsschutz und Katastrophenhilfe', 0.61], ['IT-Sicherheit (BSI)', 0.38]],
+      fact: 'Die Bundespolizei ist mit gut 5 Mrd. € der größte Einzelposten. Die Polizei auf der Straße ist dagegen meist Landespolizei und wird aus dem Landesanteil deiner Lohnsteuer bezahlt.', src: EPL('06') },
+    { name: 'Entwicklung', mrd: 10.06, note: 'Zusammenarbeit mit Entwicklungsländern',
+      text: 'Projekte mit Partnerländern, etwa für Wasser, Gesundheit, Bildung und Klimaschutz, Beiträge an internationale Organisationen und Entwicklungsbanken sowie die Arbeit von Kirchen, Stiftungen und Hilfsorganisationen.',
+      items: [['Zusammenarbeit mit einzelnen Ländern', 4.64], ['Internationale Organisationen', 1.78], ['Kirchen, Stiftungen, Zivilgesellschaft', 1.32], ['Entwicklungsbanken', 1.21]], src: EPL(23) },
+    { name: 'Wohnen und Bauen', short: 'Wohnen', mrd: 7.75, note: 'Sozialer Wohnungsbau, Wohngeld',
+      items: [['Sozialer Wohnungsbau', 2.65], ['Wohngeld (Bundesanteil)', 2.43], ['Baukindergeld (Auszahlungen)', 0.81], ['Städtebauförderung', 0.50]],
+      text: 'Zuschüsse an die Länder für Sozialwohnungen, der Bundesanteil am Wohngeld und die Förderung von Städten und Gemeinden. Das Baukindergeld wurde 2021 beendet, wird aber noch über mehrere Jahre ausgezahlt.', src: EPL(25) },
+    { name: 'Landwirtschaft', mrd: 6.99, note: 'vor allem soziale Sicherung der Landwirte',
+      items: [['Alterssicherung der Landwirte', 2.42], ['Krankenversicherung der Landwirte', 1.59], ['Agrarstruktur und Küstenschutz', 0.91]],
+      text: 'Mehr als die Hälfte dieses Etats ist Sozialpolitik: Landwirte haben eine eigene Alterssicherung und Krankenversicherung, die der Bund bezuschusst. Die großen Agrarsubventionen kommen dagegen aus dem EU-Haushalt.', src: EPL(10) },
+    { name: 'Auswärtiges Amt', short: 'Auswärtiges', mrd: 6.03, note: 'Botschaften, humanitäre Hilfe',
+      items: [['Ministerium und Auslandsvertretungen', 2.07], ['Humanitäre Hilfe', 1.05], ['Kultur und Bildung im Ausland (Goethe-Institut, DAAD, Schulen)', 0.98], ['Beitrag an die Vereinten Nationen', 0.52]],
+      text: 'Botschaften und Konsulate, humanitäre Hilfe in Krisen, Kultur- und Bildungsarbeit im Ausland und die Beiträge an die Vereinten Nationen.', src: EPL('05') },
+    { name: 'Wirtschaft und Energie', short: 'Wirtschaft', mrd: 5.90, note: 'Innovation, Mittelstand, Energie',
+      items: [['Innovation, Technologie, neue Mobilität', 1.85], ['Mittelstand und Regionalförderung', 1.16], ['Energie und Nachhaltigkeit', 0.61]],
+      text: 'Förderprogramme für Forschung in Unternehmen, für den Mittelstand und für strukturschwache Regionen. Die großen Energie-Ausgaben laufen nicht hier, sondern über die Finanzverwaltung (Strompreis-Entlastung) und den Klima- und Transformationsfonds.', src: EPL('09') },
+    { name: 'Umwelt und Klimaschutz', short: 'Umwelt', mrd: 2.77, note: 'davon über die Hälfte für Atommüll',
+      items: [['Zwischen- und Endlager für Atommüll', 1.46], ['Umweltschutz', 0.26], ['Umweltbundesamt', 0.21], ['Naturschutz', 0.20]],
+      text: 'Mehr als die Hälfte dieses Etats geht in die Lagerung radioaktiver Abfälle. Die großen Klimaschutz-Programme laufen über den Klima- und Transformationsfonds außerhalb des Kernhaushalts.', src: EPL(16) },
+    { name: 'Digitales und Staatsmodernisierung', short: 'Digitales', mrd: 1.36, note: 'IT des Bundes',
+      items: [['IT-Infrastruktur des Bundes', 0.96], ['Digitalpolitik und Netze', 0.22], ['Ministerium', 0.09]],
+      text: 'Das 2025 neu gegründete Ministerium kümmert sich um die IT der Bundesverwaltung und die Digitalisierung des Staates. Der Breitbandausbau wird zusätzlich aus dem Sondervermögen Infrastruktur gefördert (2026: 6 Mrd. € für Digitalisierung).', src: EPL(24) },
+  ];
+  (function () {
+    const rest = +(BUDGET_TOTAL - BUDGET.reduce((a, e) => a + e.mrd, 0)).toFixed(2);
+    BUDGET.push({ name: 'Übrige Ressorts', short: 'Übrige', mrd: rest, note: 'Finanzministerium, Kanzleramt, Bundestag, Justiz u. a.',
+      items: [['Bundesministerium der Finanzen (u. a. Zoll, Bundesimmobilien)', 10.82], ['Bundeskanzler und Kanzleramt (u. a. Kultur und Medien)', 5.00], ['Bundestag', 1.28], ['Justiz', 1.21], ['Bundespräsident, Bundesrat, Gerichte, Rechnungshof', 0.42]],
+      text: 'Alle weiteren Ministerien und Verfassungsorgane. Beim Finanzministerium sind unter anderem der Zoll und die Bundesanstalt für Immobilienaufgaben angesiedelt, beim Kanzleramt die Kultur- und Medienförderung.', src: '<a href="https://www.bundeshaushalt.de" target="_blank" rel="noopener">bundeshaushalt.de</a>' });
+  })();
+  const SONDER = [
+    { k: 'svik', name: 'Sondervermögen Infrastruktur und Klimaneutralität', short: 'Sondervermögen Infrastruktur', mrd: 58.07, sv: true,
+      text: '500 Mrd. € neue Kredite über 12 Jahre, beschlossen im März 2025 mit einer Änderung des Grundgesetzes. Sie zählen nicht zur Schuldenbremse. 100 Mrd. € gehen an die Länder, 100 Mrd. € in den Klima- und Transformationsfonds, der Rest an Bundesprojekte. 2026 werden daraus 58,1 Mrd. € ausgegeben.',
+      items: [['Verkehr, vor allem Schiene', 22.00], ['Zuweisung an den Klima- und Transformationsfonds', 10.00], ['Zuweisung an die Länder', 8.33], ['Krankenhäuser', 6.00], ['Digitalisierung', 5.99], ['Energie', 2.09], ['Bildung und Betreuung', 1.22], ['Forschung', 1.07], ['Sport', 0.84], ['Wohnungsbau', 0.53]],
+      fact: 'Im Namen steckt „Vermögen“, gemeint sind aber Kredite mit eigenem Wirtschaftsplan außerhalb des Kernhaushalts. Befürworter verweisen auf den Investitionsstau, Kritiker darauf, dass Zinsen und Tilgung künftige Haushalte belasten.', src: EPL(60) },
+    { k: 'bw', name: 'Sondervermögen Bundeswehr', short: 'Sondervermögen Bundeswehr', mrd: 25.51, sv: true,
+      text: '100 Mrd. € neue Kredite, beschlossen 2022 nach dem russischen Angriff auf die Ukraine. Ende 2025 waren 97 % davon vertraglich gebunden. Nach der Planung ist es Ende 2027 aufgebraucht, danach laufen alle Verteidigungsausgaben über den Kernhaushalt.',
+      items: [['Militärische Beschaffungen', 33.12], ['Zinsen', 1.13]],
+      minus: ['Pauschale Kürzung (globale Minderausgabe)', 8.74],
+      fact: 'Die Rückzahlung soll nach aktueller Planung 2033 beginnen.', src: EPL(14) },
+  ];
+  const BUDGET_NOTE = 'Bundeshaushalt 2026 wie vom Bundestag am 28.11.2025 beschlossen: 524,5 Mrd. € Ausgaben, davon 98,0 Mrd. € neue Kredite.<sup class="ref"><a href="#q8">[8]</a></sup> Dein Anteil ist rechnerisch: Wir verteilen deinen Bundesanteil im Verhältnis der Ausgaben, ein Teil davon ist eigentlich kreditfinanziert. Nicht im Haushalt stehen die Anteile der Länder an der Umsatzsteuer und die Zahlungen an die EU (zusammen über 40 Mrd. €), weil sie vorher von den Einnahmen abgezogen werden. Mit „mit Sondervermögen“ siehst du zusätzlich die Ausgaben 2026 aus den beiden großen Sondervermögen, die ganz über Kredite laufen.<sup class="ref"><a href="#q9">[9]</a></sup>';
 
-  function renderBudget(c) {
-    const bund = c.it * 0.425 + c.so; // 42,5 % der Lohnsteuer + 100 % Soli gehen an den Bund
-    $('budgetIntro').innerHTML = `Deine Lohnsteuer teilen sich Bund (42,5 %), Länder (42,5 %) und Gemeinden (15 %). Den Soli bekommt allein der Bund.<sup class="ref"><a href="#q8">[8]</a></sup> Von dir gehen damit <strong>${eur(bund)} im Jahr</strong> an den Bund. So verteilt er sie:`;
-    const max = EP[0][1];
-    $('budget').innerHTML = EP.map(e => `<div class="budget-row"><div><div style="font-weight:500">${esc(e[0])}</div>${e[2] ? `<div class="small">${esc(e[2])}</div>` : ''}</div><div class="bar"><div style="width:${e[1] / max * 100}%"></div></div><div class="r">${e[1].toLocaleString('de-DE', { maximumFractionDigits: 1 })} Mrd.</div><div class="r" style="font-weight:600">${eur(bund * e[1] / TOTAL)}</div></div>`).join('') +
-      `<div class="budget-row" style="border-bottom:0"><div class="small">Mrd. € im Haushalt 2026 · dein Anteil pro Jahr</div><div></div><div class="r small">${TOTAL.toLocaleString('de-DE')} Mrd.</div><div class="r small">${eur(bund)}</div></div>`;
+  // Alltagsrechner: Verbrauchsteuern ohne Mehrwertsteuer, Sätze 2026
+  const CO2 = 65; // €/t, Preis 2026 im nationalen Emissionshandel
+  const DAILY = [
+    { id: 'km', label: 'Autofahren (Benziner, km im Jahr)', tname: 'Energiesteuer und CO₂-Preis auf Benzin', min: 0, max: 30000, step: 1000, def: 12000, fmt: v => U.num(v) + ' km',
+      tax: v => v * 0.07 * (0.6545 + CO2 * 2.4 / 1000), how: v => `${U.num(v * 0.07)} l bei 7 l/100 km · 65,45 ct Energiesteuer + ${(CO2 * 0.24).toLocaleString('de-DE', { maximumFractionDigits: 1 })} ct CO₂-Preis je Liter` },
+    { id: 'gas', label: 'Heizen mit Gas (kWh im Jahr)', tname: 'Energiesteuer und CO₂-Preis auf Erdgas', min: 0, max: 30000, step: 1000, def: 10000, fmt: v => U.num(v) + ' kWh',
+      tax: v => v * (0.0055 + CO2 * 0.000201), how: () => `0,55 ct Energiesteuer + ${(CO2 * 0.0201).toLocaleString('de-DE', { maximumFractionDigits: 1 })} ct CO₂-Preis je kWh` },
+    { id: 'strom', label: 'Strom (kWh im Jahr)', tname: 'Stromsteuer', min: 0, max: 8000, step: 250, def: 2500, fmt: v => U.num(v) + ' kWh',
+      tax: v => v * 0.0205, how: () => '2,05 ct je kWh' },
+    { id: 'vers', label: 'Versicherungen (Beiträge im Jahr)', tname: 'Versicherungsteuer', min: 0, max: 5000, step: 100, def: 1500, fmt: v => eur(v),
+      tax: v => v * 0.19 / 1.19, how: () => '19 % auf Haftpflicht, Hausrat, Kfz, Rechtsschutz u. a. (im Beitrag enthalten)' },
+    { id: 'flug', label: 'Flugreisen (hin und zurück, Europa)', tname: 'Luftverkehrsteuer', min: 0, max: 10, step: 1, def: 1, fmt: v => v + '×',
+      tax: v => v * 13.03, how: () => '13,03 € je Abflug in Deutschland (Kurzstrecke)' },
+    { id: 'rauch', label: 'Zigaretten (Packungen pro Woche)', tname: 'Tabaksteuer', min: 0, max: 14, step: 1, def: 0, fmt: v => String(v),
+      tax: v => v * 52 * 4.05, how: v => `${v * 52} Packungen · 4,05 € je Packung zu 8,05 €` },
+    { id: 'kaffee', label: 'Kaffee (Tassen pro Tag)', tname: 'Kaffeesteuer', min: 0, max: 8, step: 1, def: 2, fmt: v => String(v),
+      tax: v => v * 365 * 0.007 * 2.19, how: v => `${(v * 365 * 0.007).toLocaleString('de-DE', { maximumFractionDigits: 1 })} kg Röstkaffee · 2,19 € je kg` },
+    { id: 'bier', label: 'Bier (Liter pro Woche)', tname: 'Biersteuer', min: 0, max: 10, step: 0.5, def: 1.5, fmt: v => v.toLocaleString('de-DE') + ' l',
+      tax: v => v * 52 * 0.0944, how: v => `${Math.round(v * 52)} l · 9,4 ct je Liter` },
+    { id: 'sekt', label: 'Sekt (Flaschen im Jahr)', tname: 'Schaumweinsteuer', min: 0, max: 30, step: 1, def: 4, fmt: v => String(v),
+      tax: v => v * 1.02, how: () => '1,02 € je 0,75-l-Flasche' },
+  ];
+  const DAILY_NOTE = 'Sätze 2026, ohne Mehrwertsteuer (die steckt schon im Abschnitt oben). Beim Benzin gilt der Regelsatz von 65,45 ct; von Mai bis Juni und von Oktober bis Dezember 2026 war er vorübergehend auf 51,41 ct gesenkt. Der CO₂-Preis (65 € je Tonne) ist formal keine Steuer, sondern der Preis für Emissionszertifikate, den die Händler weitergeben; je Liter Benzin rund 15,6 ct, je kWh Gas rund 1,3 ct (eigene Rechnung). Nicht eingerechnet: Kfz-Steuer (je nach Auto), Alkohol- und Lotteriesteuer und der Rundfunkbeitrag (18,36 € im Monat), der keine Steuer ist.<sup class="ref"><a href="#q14">[14]</a></sup>';
+  // Steuereinnahmen 2025, Mrd. € (BMF, Destatis)
+  const RV_COL = '#B4432F';
+  const REVENUE = [
+    ['Umsatzsteuer (Mehrwertsteuer)', 310.2, 'inkl. Einfuhrumsatzsteuer', RV_COL],
+    ['Lohnsteuer', 262.7, 'nach Abzug des Kindergelds'],
+    ['Einkommensteuer (veranlagt)', 78.4, 'Selbständige, Vermieter, Nachzahlungen'],
+    ['Gewerbesteuer', 76.4, 'für die Gemeinden'],
+    ['Kapitalertragsteuern', 55.9, 'auf Dividenden, Zinsen, Kursgewinne'],
+    ['Körperschaftsteuer', 39.2, 'auf Gewinne von Kapitalgesellschaften'],
+    ['Energiesteuer', 37.6, 'Benzin, Diesel, Gas, Heizöl', RV_COL],
+    ['Versicherungsteuer', 19.6, '', RV_COL],
+    ['Tabaksteuer', 17.6, '', RV_COL],
+    ['Grundsteuer', 16.1, 'für die Gemeinden'],
+    ['Erbschaft- und Schenkungsteuer', 15.4, ''],
+    ['Grunderwerbsteuer', 15.1, '3,5 bis 6,5 % beim Immobilienkauf'],
+    ['Solidaritätszuschlag', 12.9, ''],
+    ['Kraftfahrzeugsteuer', 9.6, '', RV_COL],
+    ['Stromsteuer', 5.9, '', RV_COL],
+    ['Rennwett- und Lotteriesteuer', 2.46, '', RV_COL],
+    ['Luftverkehrsteuer', 2.06, '', RV_COL],
+    ['Alkoholsteuer', 2.05, '', RV_COL],
+    ['Kaffeesteuer', 1.04, '', RV_COL],
+    ['Feuerschutzsteuer', 0.77, '', RV_COL],
+    ['Biersteuer', 0.54, '', RV_COL],
+    ['Hundesteuer', 0.43, '', RV_COL],
+    ['Schaumweinsteuer', 0.37, 'seit 1902', RV_COL],
+  ];
+  const REVENUE_NOTE = 'Kassenmäßige Einnahmen 2025 in Mrd. €. Rot: Verbrauch- und Verkehrsteuern, die du beim Einkaufen mitbezahlst. Insgesamt nahm der Staat 2025 989,8 Mrd. € Steuern ein, 4,4 % mehr als 2024.<sup class="ref"><a href="#q13">[13]</a></sup>';
+  const MORE_INTRO = 'Deutschland hat fast 40 verschiedene Steuern.<sup class="ref"><a href="#q13">[13]</a></sup> Neben Lohn- und Mehrwertsteuer zahlst du viele mit, ohne es zu merken: auf Sprit, Heizung, Strom, Versicherungen, Flüge, Tabak, Kaffee, Bier und Sekt. Diese Verbrauch- und Verkehrsteuern brachten 2025 zusammen rund 100 Mrd. €. Stell ein, wie du lebst: Das Ergebnis fließt in den <a href="#geldfluss">Geldfluss</a> oben ein.';
+
+  // Sparen
+  const ABG = 0.26375, TFS = 0.3, PAUSCH = 1000, BASISZINS = 0.032; // Basiszins 2026 laut BMF
+
+  // Inflation und Geldmenge
+  const VPI = [[1999, 74.5], [2004, 80.2], [2008, 86.9], [2012, 91.7], [2016, 95.0], [2020, 100], [2022, 110.2], [2024, 119.3], [2025, 121.9]];
+  const M3 = [[1999, 4.67], [2004, 6.54], [2008, 9.40], [2012, 9.79], [2016, 11.38], [2020, 14.47], [2022, 16.05], [2024, 16.76], [2025, 17.19]];
+  const M3_NOTE = 'Bestand jeweils im Dezember, in Billionen Euro, saisonbereinigt (EZB). M3 umfasst Bargeld, Girokonten, Tages- und Festgeld und kurzfristige Geldmarktpapiere. Seit 1999 ist M3 auf das 3,7-Fache gewachsen; ein Teil davon kommt daher, dass neue Länder den Euro eingeführt haben. Oktober 2026: 17,8 Billionen Euro.<sup class="ref"><a href="#q16">[16]</a></sup>';
+  const INF_CAUSES = [
+    ['Mehr Geld im Umlauf', 'In der Corona-Zeit nahm der Bund von 2020 bis 2022 gut 460 Mrd. € neue Kredite auf. Die Europäische Zentralbank kaufte in ihrem Notfallprogramm Anleihen für netto 1,72 Billionen Euro und schuf das Geld dafür neu. Wächst die Geldmenge schneller als die Menge an Waren und Leistungen, steigen auf Dauer die Preise.'],
+    ['Teure Energie, knappe Waren', 'Nach Corona fehlten Chips, Container und Vorprodukte. Nach dem russischen Angriff auf die Ukraine 2022 stiegen die Preise für Gas, Strom und Öl stark. Im Oktober 2022 lag die Inflation in Deutschland bei 8,8 % (Verbraucherpreisindex nach heutiger Berechnung; ursprünglich gemeldet: 10,4 %).'],
+    ['Was umstritten ist', 'Wie viel davon an der Geldpolitik lag und wie viel an Energie und Lieferketten, ist unter Ökonomen umstritten. Manche, etwa Jeff Booth („The Price of Tomorrow“, 2020), argumentieren: Technik macht vieles billiger, Solarstrom kostet weltweit rund 90 % weniger als 2010, ein Landwirt ernährt heute 139 statt 10 Menschen (1950). Ohne Geldmengenwachstum würden Preise eher sinken. Notenbanken halten dagegen: Leicht steigende Preise (Ziel 2 %) schützen vor Krisen mit fallenden Preisen und Löhnen.'],
+  ];
+  const INF_OUTRO = 'Wer seine Kaufkraft erhalten will, braucht Anlagen, die mehr bringen als die Inflation. Das geht nicht ohne Schwankungen. Was mit einem Sparplan möglich ist, zeigt der <a href="vermoegen.html">Vermögensrechner</a>; wie man mischt, damit man Krisen aushält, der <a href="portfolio.html">Portfolio-Mix</a>.';
+
+  // Ausblick
+  const OUT_INTRO = 'Der Bund nimmt in den nächsten Jahren deutlich mehr Kredite auf als früher. Befürworter verweisen auf den Investitionsstau bei Schienen, Brücken und Schulen und auf die Sicherheitslage. Kritiker darauf, dass Zinsen und Rückzahlung künftige Haushalte und damit künftige Steuerzahler belasten. Hier die wichtigsten Zahlen.';
+  const OUT_DEBT = [
+    { tag: 'seit 2022 · bis Ende 2027', amount: '100 Mrd. €', title: 'Sondervermögen Bundeswehr', text: 'Kredite für Ausrüstung der Bundeswehr. Ende 2025 waren 97 % vertraglich gebunden, ausgezahlt war rund die Hälfte. Die Rückzahlung soll nach aktueller Planung 2033 beginnen.', perHead: 100e9 / 83.5e6 },
+    { tag: 'seit 2025 · über 12 Jahre', amount: '500 Mrd. €', title: 'Sondervermögen Infrastruktur und Klimaneutralität', text: '300 Mrd. € für Bundesprojekte wie Schiene, Brücken, Krankenhäuser und Digitalisierung, 100 Mrd. € für die Länder, 100 Mrd. € für den Klima- und Transformationsfonds. 2026 fließen 58,1 Mrd. €.', perHead: 500e9 / 83.5e6 },
+    { tag: 'seit März 2025 · ohne Obergrenze', amount: 'über 1 % des BIP', title: 'Ausnahme für Verteidigung', text: 'Ausgaben für Verteidigung, Zivilschutz, Nachrichtendienste und die Hilfe für die Ukraine dürfen über Kredite bezahlt werden, soweit sie 1 % der Wirtschaftsleistung übersteigen. 2026 sind das 57,6 Mrd. € Kredite, für 2030 plant der Bund 151,8 Mrd. €.' },
+  ];
+  const OUT_EXTRA_INTEREST = 80.7 - 30.2;
+  const OUT_INTEREST_TEXT = 'Mehr Schulden bedeuten mehr Zinsen: 2021 zahlte der Bund 3,9 Mrd. € Zinsen, 2026 sind es 30,2 Mrd. €, für 2030 plant er 80,7 Mrd. €. Das sind gut 50 Mrd. € mehr als heute.<sup class="ref"><a href="#q17">[17]</a></sup>';
+  const EU = {
+    text: 'Deutschland zahlt mehr in den EU-Haushalt ein, als es zurückbekommt: 2024 netto 13,1 Mrd. € (operativer Haushaltssaldo nach der Methode der EU-Kommission; die Bundesbank kommt mit anderer Abgrenzung auf rund 18 Mrd. €). Deutschland ist damit der größte Nettozahler. Was dieser Saldo nicht zeigt: Die exportstarke deutsche Wirtschaft profitiert vom Binnenmarkt.<sup class="ref"><a href="#q18">[18]</a></sup>',
+    kpis: [['Zahlungen an die EU 2024', '31,4 Mrd. €', 'red'], ['EU-Ausgaben in Deutschland', '12,6 Mrd. €', 'green'], ['Nettobeitrag', '13,1 Mrd. €']],
+    net: 13.1,
+    spendTitle: 'Wofür die EU 2025 ausgab (174,6 Mrd. € ohne Corona-Fonds)',
+    spend: [['Landwirtschaft und Umwelt', 57.3], ['Regionen und Zusammenhalt', 54.6], ['Forschung, Binnenmarkt, Digitales', 22.7], ['Nachbarschaft und Welt', 17.1], ['Verwaltung', 13.8], ['Migration und Grenzschutz', 3.8], ['Sicherheit und Verteidigung', 1.9], ['Sonstiges', 3.3]],
+    spendNote: 'Rechnerisch aus den Ausgabenanteilen 2025 der EU-Kommission. Dazu kamen 41,7 Mrd. € aus dem Corona-Wiederaufbaufonds. Der Nettobeitrag ist kleiner als die Differenz aus Zahlungen und Rückflüssen, weil Zölle und Verwaltungskosten nach der EU-Methode herausgerechnet werden.',
+    debt: [
+      { tag: 'Rückzahlung 2028–2058', amount: '806,9 Mrd. €', title: 'Corona-Wiederaufbaufonds (NextGenerationEU)', text: 'Die EU hat dafür erstmals in großem Stil gemeinsame Anleihen ausgegeben: 421,1 Mrd. € als Zuschüsse, 385,8 Mrd. € als Darlehen. Die Darlehen zahlen die Empfängerländer zurück, die Zuschüsse der EU-Haushalt. Daran trägt Deutschland nach seiner Wirtschaftskraft knapp 25 %.' },
+      { tag: '2024–2027', amount: '50 + 90 Mrd. €', title: 'Hilfe für die Ukraine', text: 'Die Ukraine-Fazilität (33 Mrd. € Darlehen, 17 Mrd. € Zuschüsse) und ein Unterstützungsdarlehen über 90 Mrd. € für 2026 und 2027, finanziert über EU-Anleihen und abgesichert durch den EU-Haushalt. Die Ukraine soll es aus künftigen russischen Reparationen zurückzahlen. 24 Staaten machen mit, darunter Deutschland.' },
+      { tag: 'seit Mai 2025', amount: '150 Mrd. €', title: 'SAFE: Darlehen für Verteidigung', text: 'Die EU leiht sich Geld am Kapitalmarkt und gibt es als günstige Darlehen an Mitgliedstaaten weiter, die gemeinsam Rüstungsgüter kaufen. Zurückzahlen müssen die Staaten, die die Darlehen nehmen.' },
+    ],
+  };
+  const TRENDS = [
+    ['Rente', 'Die Zahlungen des Bundes an die Rentenversicherung steigen von 127,4 Mrd. € (2026) auf 164,5 Mrd. € (2030), weil die Babyboomer in Rente gehen. Das Rentenniveau ist bis 2031 bei 48 % festgeschrieben; die Mehrkosten trägt der Bund.'],
+    ['Zinsen', 'Von 3,9 Mrd. € (2021) über 30,2 Mrd. € (2026) auf geplante 80,7 Mrd. € (2030). Jeder Euro für Zinsen fehlt für andere Aufgaben.'],
+    ['Verteidigung', 'Deutschland gibt 2026 rund 2,7 % seiner Wirtschaftsleistung für Kernverteidigung aus. Bis 2029 sollen es 3,5 % sein, so wie bei der NATO zugesagt. Der Verteidigungsetat soll bis 2030 auf 183,7 Mrd. € steigen.'],
+    ['Schulden insgesamt', 'Bund, Länder, Gemeinden und Sozialversicherung hatten Ende 2025 zusammen 2.838 Mrd. € Schulden, 63,5 % der Wirtschaftsleistung (2024: 62,2 %). Die EU-Regeln sehen höchstens 60 % vor.'],
+    ['Was 2027 kommt', 'Beschlossen: Die Tabaksteuer steigt ab 2027 schrittweise. Geplant: Die Stromsteuer für alle soll 2027 auf den EU-Mindestsatz sinken, die Alkoholsteuer um 20 % steigen. Der Haushalt 2027 sieht 123 Mrd. € neue Kredite vor.<sup class="ref"><a href="#q15">[15]</a></sup>'],
+    ['Steuereinnahmen', 'Der Staat nimmt jedes Jahr mehr ein: 2025 waren es 989,8 Mrd. €, 4,4 % mehr als 2024. Ein Grund ist die kalte Progression: Wenn Löhne nur mit der Inflation steigen, rutscht man trotzdem in höhere Steuersätze, soweit der Tarif nicht angepasst wird.'],
+  ];
+
+
+  // ── Geldfluss (Sankey) ──────────────────────────────────────────────────────
+  const SPLIT = { bund: 0.425, land: 0.425, gem: 0.15 }; // Lohnsteuer-Verteilung, Art. 106 GG / § 1 GemFinRefG
+  function renderSankey(c) {
+    const m = v => v / 12, sv = c.sv;
+    const net = m(c.net), spend = net * state.spend / 100, vat = spend * VAT_EFF;
+    const exc = Math.min(dailyMonthly(), Math.max(0, spend - vat));
+    const cols = [
+      [{ id: 'labor', label: 'Arbeitskosten', v: m(c.labor), col: '#18202B' }],
+      [
+        { id: 'ag', label: 'Sozialabgaben Arbeitgeber', v: m(c.ag), col: '#A0573F' },
+        { id: 'an', label: 'Sozialabgaben von dir', v: m(c.an), col: '#C98B6B' },
+        { id: 'lst', label: 'Lohnsteuer', v: m(c.it), col: '#B4432F' },
+        { id: 'soli', label: 'Solidaritätszuschlag', v: m(c.so), col: '#8E3322' },
+        { id: 'ki', label: 'Kirchensteuer', v: m(c.ki), col: '#6E3A2E' },
+        { id: 'net', label: 'Dein Netto', v: net, col: '#1F5C4A' },
+      ],
+      [
+        { id: 'rv', label: 'Rentenversicherung', v: m(sv.an.rv + sv.ag.rv), col: '#A0573F' },
+        { id: 'kv', label: 'Krankenkasse', v: m(sv.an.kv + sv.ag.kv), col: '#A0573F' },
+        { id: 'pv', label: 'Pflegekasse', v: m(sv.an.pv + sv.ag.pv), col: '#A0573F' },
+        { id: 'av', label: 'Arbeitsagentur', v: m(sv.an.av + sv.ag.av), col: '#A0573F' },
+        { id: 'bund', label: 'Bund', v: m(c.it * SPLIT.bund + c.so), col: '#B4432F' },
+        { id: 'land', label: 'Dein Bundesland', v: m(c.it * SPLIT.land), col: '#B4432F' },
+        { id: 'gem', label: 'Deine Gemeinde', v: m(c.it * SPLIT.gem), col: '#B4432F' },
+        { id: 'kirche', label: 'Kirche', v: m(c.ki), col: '#6E3A2E' },
+        { id: 'du', label: 'Du', v: net, col: '#1F5C4A' },
+      ],
+      [
+        { id: 'buy', label: 'Was du kaufst', v: spend - vat - exc, col: '#2F7A5F' },
+        { id: 'vat', label: 'Mehrwertsteuer', v: vat, col: '#B4432F' },
+        { id: 'exc', label: 'Weitere Verbrauchsteuern', v: exc, col: '#8E3322' },
+        { id: 'save', label: 'Gespart', v: net - spend, col: '#163F33' },
+      ],
+    ].map(col => col.filter(n => n.v > 0.5));
+    const links = [];
+    cols[1].forEach(n => links.push(['labor', n.id, n.v]));
+    ['rv', 'kv', 'pv', 'av'].forEach(k => { links.push(['ag', k, m(sv.ag[k])]); links.push(['an', k, m(sv.an[k])]); });
+    links.push(['lst', 'bund', m(c.it * SPLIT.bund)], ['lst', 'land', m(c.it * SPLIT.land)], ['lst', 'gem', m(c.it * SPLIT.gem)], ['soli', 'bund', m(c.so)], ['ki', 'kirche', m(c.ki)], ['net', 'du', net]);
+    cols[3].forEach(n => links.push(['du', n.id, n.v]));
+
+    const W = 1000, H = 540, T = 30, NW = 12, X = [110, 330, 590, 780];
+    const total = m(c.labor), gap = 7;
+    const scale = (H - T - 10 - gap * (cols[2].length - 1)) / total;
+    const pos = {};
+    cols.forEach((col, ci) => {
+      let y = T;
+      if (ci === 3) { const du = pos.du; y = du.y - (gap * (col.length - 1)) / 2; y = Math.max(T, Math.min(H - 10 - col.reduce((a, n) => a + n.v * scale, 0) - gap * (col.length - 1), y)); }
+      else if (ci !== 2) { const used = col.reduce((a, n) => a + n.v * scale, 0) + gap * (col.length - 1); y = T + (H - T - 10 - used) / 2; }
+      col.forEach(n => { const h = Math.max(1.5, n.v * scale); pos[n.id] = { x: X[ci], y, h, n, out: 0, inn: 0 }; y += h + gap; });
+    });
+    let g = '';
+    ['Arbeitskosten', 'Wofür abgezogen wird', 'Wer es bekommt', 'Was mit deinem Netto passiert'].forEach((t, i) => { g += `<text x="${X[i] + (i ? 0 : NW)}" y="14" font-size="12" fill="#5D6470" text-anchor="${i ? 'start' : 'end'}" font-weight="500">${t}</text>`; });
+    links.forEach(([a, b, v]) => {
+      if (!(v > 0.5) || !pos[a] || !pos[b]) return;
+      const s = pos[a], t = pos[b], h = v * scale;
+      const y0 = s.y + s.out, y1 = t.y + t.inn; s.out += h; t.inn += h;
+      const x0 = s.x + NW, x1 = t.x, mx = (x0 + x1) / 2;
+      g += `<path d="M${x0},${y0}C${mx},${y0} ${mx},${y1} ${x1},${y1}L${x1},${y1 + h}C${mx},${y1 + h} ${mx},${y0 + h} ${x0},${y0 + h}Z" fill="${t.n.col}" opacity=".22"><title>${esc(s.n.label)} → ${esc(t.n.label)}: ${eur(v)}</title></path>`;
+    });
+    cols.forEach((col, ci) => {
+      // Beschriftungen ohne Überlappung: mindestens 13 px Abstand, notfalls nach unten schieben
+      let last = -1e9;
+      const labels = col.map(n => { const p = pos[n.id]; let ly = Math.max(p.y + p.h / 2 + 4, last + 13); last = ly; return { p, ly }; });
+      let over = labels.length ? labels[labels.length - 1].ly - (H - 2) : 0;
+      if (over > 0) for (let i = labels.length - 1; i >= 0; i--) { labels[i].ly -= over; if (i && labels[i - 1].ly > labels[i].ly - 13) over = labels[i - 1].ly - (labels[i].ly - 13); else break; }
+      labels.forEach(({ p, ly }) => {
+        g += `<rect x="${p.x}" y="${p.y}" width="${NW}" height="${p.h}" rx="2" fill="${p.n.col}"><title>${esc(p.n.label)}: ${eur(p.n.v)}</title></rect>`;
+        const tx = ci === 0 ? p.x - 8 : p.x + NW + 6, anchor = ci === 0 ? 'end' : 'start';
+        if (ci === 0) g += `<text x="${tx}" y="${p.y + p.h / 2 - 4}" font-size="13" fill="#18202B" text-anchor="end" font-weight="600">${eur(p.n.v)}</text><text x="${tx}" y="${p.y + p.h / 2 + 13}" font-size="12" fill="#5D6470" text-anchor="end">im Monat</text>`;
+        else g += `<text x="${tx}" y="${ly}" font-size="12" fill="#18202B" text-anchor="${anchor}">${esc(p.n.label)} <tspan font-weight="600">${eur(p.n.v)}</tspan></text>`;
+      });
+    });
+    $('sankey').innerHTML = g;
+    $('flowIntro').innerHTML = `Dein Arbeitgeber gibt für dich <strong>${eur(total)}</strong> im Monat aus. Davon gehen <strong>${eur(m(c.ag + c.an))}</strong> an die Sozialversicherungen und <strong>${eur(m(c.it + c.so + c.ki))}</strong> an Bund, Land, Gemeinde${c.ki ? ' und Kirche' : ''}. Von deinem Netto fließt beim Einkaufen noch einmal Geld an den Staat.`;
   }
 
+  // ── Bundeshaushalt mit Detailfenster ────────────────────────────────────────
+  const fmtMrd = v => v.toLocaleString('de-DE', { minimumFractionDigits: v < 10 ? 2 : 1, maximumFractionDigits: v < 10 ? 2 : 1 }) + ' Mrd. €';
+  const BCOL = ['#1F5C4A', '#2F7A5F', '#4F6F86', '#3E6F5C', '#8A5A44', '#56707F', '#6B7C59', '#7D6E8C', '#5D6470', '#A0573F', '#7A6A4F', '#4E7F7A', '#6E5A7E', '#8C6D3F', '#3F5F73', '#7B5E57', '#5F7A4E'];
+  function squarify(items, x, y, w, h) {
+    // Squarified Treemap (Bruls et al.): Kacheln möglichst quadratisch
+    const out = [], total = items.reduce((a, b) => a + b.v, 0);
+    let rest = items.slice(), rx = x, ry = y, rw = w, rh = h, sum = total;
+    const worst = (row, len, area) => { const s = row.reduce((a, b) => a + b.v, 0) * area / sum; const mx = Math.max(...row.map(r => r.v)) * area / sum, mn = Math.min(...row.map(r => r.v)) * area / sum; return Math.max(len * len * mx / (s * s), s * s / (len * len * mn)); };
+    while (rest.length) {
+      const area = rw * rh, len = Math.min(rw, rh);
+      let row = [rest[0]], i = 1;
+      while (i < rest.length && worst(row.concat(rest[i]), len, area) <= worst(row, len, area)) { row.push(rest[i]); i++; }
+      const rs = row.reduce((a, b) => a + b.v, 0), frac = rs / sum;
+      if (rw >= rh) { const cw = rw * frac; let cy = ry; row.forEach(r => { const ch = rh * r.v / rs; out.push({ it: r, x: rx, y: cy, w: cw, h: ch }); cy += ch; }); rx += cw; rw -= cw; }
+      else { const ch = rh * frac; let cx = rx; row.forEach(r => { const cw = rw * r.v / rs; out.push({ it: r, x: cx, y: ry, w: cw, h: ch }); cx += cw; }); ry += ch; rh -= ch; }
+      sum -= rs; rest = rest.slice(i);
+    }
+    return out;
+  }
+  let tmMode = 'core', lastC = null;
+  const bundShare = c => c.it * SPLIT.bund + c.so; // Jahresbetrag, der von dir an den Bund geht
+  function renderBudget(c) {
+    lastC = c;
+    const bund = bundShare(c), land = c.it * SPLIT.land, gem = c.it * SPLIT.gem;
+    $('budgetIntro').innerHTML = `Deine Lohnsteuer (${eur(c.it)} im Jahr) teilen sich Bund, Länder und Gemeinden. Den Solidaritätszuschlag bekommt nur der Bund.<sup class="ref"><a href="#q8">[8]</a></sup> Steuern sind nicht zweckgebunden: Wir zeigen, wie sich dein Anteil rechnerisch verteilt, wenn er wie der ganze Haushalt ausgegeben wird.`;
+    $('levels').innerHTML = LEVELS.map(l => `<div class="soft"><div class="kpi-label">${l.name} · ${l.share}</div><div class="kpi">${eur(l.key === 'bund' ? bund : l.key === 'land' ? land : gem)} <span class="small">im Jahr</span></div><div class="small">${l.text}</div></div>`).join('');
+    const items = BUDGET.map((e, i) => ({ ...e, i, v: e.mrd }));
+    if (tmMode === 'sv') SONDER.forEach(e => items.push({ ...e, v: e.mrd, sv: true }));
+    items.sort((a, b) => b.v - a.v);
+    const sum = items.reduce((a, b) => a + b.v, 0);
+    $('tmTotal').textContent = fmtMrd(sum);
+    const TW = 1000, TH = 440, rects = squarify(items, 0, 0, TW, TH); // im Seitenverhältnis der Fläche rechnen, dann in Prozent
+    $('treemap').innerHTML = rects.map(r => {
+      const e = r.it, small = r.w < 150 || r.h < 95, tiny = r.w < 70 || r.h < 45;
+      r = { it: e, x: r.x / TW * 100, y: r.y / TH * 100, w: r.w / TW * 100, h: r.h / TH * 100 };
+      const bg = e.sv ? '#B4432F' : BCOL[e.i % BCOL.length];
+      const mine = e.sv ? null : bund * e.mrd / BUDGET_TOTAL;
+      return `<button type="button" class="${e.sv ? 'debt' : ''}" data-b="${e.sv ? 's' + e.k : e.i}" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%;background-color:${bg}" title="${esc(e.name)}: ${fmtMrd(e.mrd)}${mine !== null ? ' · dein Anteil ' + eur(mine) + ' im Jahr' : ' · auf Kredit'}" aria-label="${esc(e.name)}, ${fmtMrd(e.mrd)}, Details öffnen">` +
+        (tiny ? '' : `<span class="p">${Math.round(e.mrd / sum * 100)} %</span><span class="t">${esc(e.short || e.name)}</span>${small ? '' : `<span>${fmtMrd(e.mrd)}</span><span>${mine !== null ? 'dein Anteil: ' + eur(mine) + ' / Jahr' : 'auf Kredit finanziert'}</span>`}`) + '</button>';
+    }).join('');
+    const max = BUDGET[0].mrd;
+    $('budget').innerHTML = BUDGET.map((e, i) => `<div class="budget-row click" data-b="${i}" role="button" tabindex="0"><div><div style="font-weight:500">${esc(e.name)} <span class="go">›</span></div>${e.note ? `<div class="small">${esc(e.note)}</div>` : ''}</div><div class="bar"><div style="width:${e.mrd / max * 100}%"></div></div><div class="r">${e.mrd.toLocaleString('de-DE', { maximumFractionDigits: 1 })} Mrd.</div><div class="r" style="font-weight:600">${eur(bund * e.mrd / BUDGET_TOTAL)}</div></div>`).join('') +
+      `<div class="budget-row" style="border-bottom:0"><div class="small">Bundeshaushalt 2026 in Mrd. € · dein Anteil pro Jahr</div><div></div><div class="r small">${BUDGET_TOTAL.toLocaleString('de-DE')} Mrd.</div><div class="r small">${eur(bund)}</div></div>`;
+    $('budgetNote').innerHTML = BUDGET_NOTE;
+  }
+  function openModal(key) {
+    const c = lastC, bund = bundShare(c);
+    let e, mine;
+    if (String(key)[0] === 's') { e = SONDER.find(x => x.k === String(key).slice(1)); mine = null; }
+    else { e = BUDGET[Number(key)]; mine = bund * e.mrd / BUDGET_TOTAL; }
+    const itSum = (e.items || []).reduce((a, b) => a + b[1], 0) - (e.minus ? e.minus[1] : 0);
+    const maxIt = Math.max(1e-9, ...(e.items || []).map(x => x[1]));
+    $('mBody').innerHTML = `<div class="stack-s" style="padding-right:40px"><div class="eyebrow">${e.sv ? 'Sondervermögen 2026 · auf Kredit' : `${pct(e.mrd / BUDGET_TOTAL)} des Bundeshaushalts 2026`}</div><h2 id="mTitle">${esc(e.name)}</h2></div>
+      <div class="kpis" style="grid-template-columns:1fr 1fr 1fr"><div><span class="kpi-label">Ausgaben 2026</span><span class="kpi">${fmtMrd(e.mrd)}</span></div>` +
+      (mine !== null ? `<div><span class="kpi-label">Dein Anteil im Jahr</span><span class="kpi green">${eur(mine)}</span></div><div><span class="kpi-label">im Monat</span><span class="kpi">${eur2(mine / 12)}</span></div>` : `<div style="grid-column:span 2"><span class="kpi-label">Finanziert über</span><span class="small" style="font-size:14px">neue Schulden außerhalb des Kernhaushalts. Zurückgezahlt und verzinst wird später aus Steuern.</span></div>`) + `</div>
+      <p class="sub" style="font-size:15px">${e.text}</p>` +
+      (e.items && e.items.length ? `<div class="stack-s"><div class="kpi-label" style="font-weight:500;color:var(--ink)">Was darin steckt</div>${e.items.map(it => `<div class="stack-s" style="gap:4px"><div class="between"><span style="font-size:14px">${esc(it[0])}</span><span class="num" style="font-size:14px;white-space:nowrap"><strong>${fmtMrd(it[1])}</strong>${mine !== null ? ` · <span class="green">${eur(mine * it[1] / e.mrd)}</span>` : ''}</span></div><div class="mbar"><div style="width:${it[1] / maxIt * 100}%;background:${e.sv ? '#B4432F' : '#1F5C4A'}"></div></div></div>`).join('')}` +
+        (e.minus ? `<div class="between small"><span>abzüglich ${esc(e.minus[0])}</span><span class="red">−${fmtMrd(e.minus[1])}</span></div>` : '') +
+        (itSum < e.mrd - 0.05 ? `<div class="between small"><span>Übrige Posten</span><span>${fmtMrd(e.mrd - itSum)}</span></div>` : '') + `</div>` : '') +
+      (e.fact ? `<div class="note"><strong>Gut zu wissen:</strong> ${e.fact}</div>` : '') +
+      (e.src ? `<p class="small" style="margin:0">Quelle: ${e.src}</p>` : '');
+    $('modal').hidden = false; document.body.classList.add('modal-open');
+    lastFocus = document.activeElement; $('modal').querySelector('.modal-close').focus();
+  }
+  let lastFocus = null;
+  function closeModal() { $('modal').hidden = true; document.body.classList.remove('modal-open'); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+
+  // ── Mehrwertsteuer ──────────────────────────────────────────────────────────
   const VAT_EFF = 0.11;
   function renderVat(c) {
-    const net = c.net / 12, spend = net * state.spend / 100, vat = spend * VAT_EFF;
+    const net = c.net / 12, spend = net * state.spend / 100, vat = spend * VAT_EFF, exc = Math.min(dailyMonthly(), Math.max(0, spend - vat));
     $('spendLbl').textContent = `${state.spend} % · ${eur(spend)}`;
     $('vatM').textContent = eur(vat) + ' / Monat';
     $('vatRest').textContent = eur(net - vat) + ' / Monat';
-    const labor = c.labor / 12, keep = (net - vat) / labor;
+    const labor = c.labor / 12, keep = (net - vat - exc) / labor;
     $('keep').textContent = Math.round(keep * 100) + ' €';
-    $('keepBar').innerHTML = `<div style="width:${(1 - keep) * 100}%;background:#B4432F">Steuern &amp; Abgaben ${Math.round((1 - keep) * 100)} %</div><div style="width:${keep * 100}%;background:#1F5C4A">du ${Math.round(keep * 100)} %</div>`;
+    $('keepBar').innerHTML = `<div style="width:${(1 - keep) * 100}%;background:#B4432F">Staat ${Math.round((1 - keep) * 100)} %</div><div style="width:${keep * 100}%;background:#1F5C4A">du ${Math.round(keep * 100)} %</div>`;
+    $('keepNote').innerHTML = `Eingerechnet: Sozialabgaben beider Seiten, Lohnsteuer, Soli${c.ki ? ', Kirchensteuer' : ''}, Mehrwertsteuer und ${eur(exc)} weitere Verbrauchsteuern im Monat aus deinem <a href="#weitere">Alltag</a>. Sozialbeiträge sind keine Steuern: Du bekommst dafür Rente, Krankenversicherung und andere Leistungen.`;
   }
 
-  function renderInflation() {
-    // VPI 2020 = 100 (Destatis); Kaufkraft von 100 € aus 1999
-    const vpi = [[1999, 74.5], [2004, 80.2], [2008, 86.9], [2012, 91.8], [2016, 95.0], [2020, 100], [2022, 110.2], [2024, 119.3], [2025, 121.9]];
-    const W = 640, H = 300, L = 44, R = 16, T = 16, B = 34;
-    const X = y => L + (y - 1999) / 26 * (W - L - R), Y = v => T + (1 - (v - 50) / 55) * (H - T - B);
-    const pts = vpi.map(([y, v]) => [y, 100 * 74.5 / v]);
+  // ── Weitere Steuern: Alltagsrechner und Einnahmen ───────────────────────────
+  const daily = {};
+  DAILY.forEach(d => { daily[d.id] = d.def; });
+  function dailyRows() { return DAILY.map(d => ({ d, x: daily[d.id], tax: d.tax(daily[d.id]) })); }
+  const dailyMonthly = () => dailyRows().reduce((a, r) => a + r.tax, 0) / 12;
+  function renderDaily() {
+    const rows = dailyRows(), sum = rows.reduce((a, r) => a + r.tax, 0);
+    DAILY.forEach(d => { $('dl_' + d.id).textContent = d.fmt(daily[d.id]); });
+    $('dailyTable').innerHTML = `<thead><tr><th>Steuer</th><th>Worauf</th><th class="r">pro Jahr</th></tr></thead><tbody>` +
+      rows.filter(r => r.tax > 0.5).map(r => `<tr><td>${esc(r.d.tname)}</td><td class="small" style="font-size:13px">${r.d.how(r.x)}</td><td class="r">${eur(r.tax)}</td></tr>`).join('') +
+      `<tr><td style="font-weight:600">Zusammen</td><td class="small">${eur(sum / 12)} im Monat</td><td class="r" style="font-weight:600">${eur(sum)}</td></tr></tbody>`;
+    $('dailyNote').innerHTML = DAILY_NOTE;
+  }
+  function renderRevenue() {
+    const max = REVENUE[0][1];
+    $('revenue').innerHTML = REVENUE.map(r => `<div class="budget-row"><div><div style="font-weight:500">${esc(r[0])}</div>${r[2] ? `<div class="small">${r[2]}</div>` : ''}</div><div class="bar"><div style="width:${Math.max(0.6, r[1] / max * 100)}%;background:${r[3] || 'var(--green)'}"></div></div><div class="r">${r[1] < 1 ? r[1].toLocaleString('de-DE', { maximumFractionDigits: 2 }) : r[1].toLocaleString('de-DE', { maximumFractionDigits: 1 })} Mrd.</div></div>`).join('');
+    $('revenueNote').innerHTML = REVENUE_NOTE;
+    $('moreIntro').innerHTML = MORE_INTRO;
+  }
+
+  // ── Sparen: Abgeltungsteuer und Inflation ───────────────────────────────────
+  const sv8 = { kind: 'etf', rate: 300, years: 20, ret: 6, inf: 2 };
+  const SAVE_CTRLS = [
+    ['rate', 'Monatlich sparen', 25, 2000, 25, v => eur(v)],
+    ['years', 'Wie lange', 1, 45, 1, v => v + ' Jahre'],
+    ['ret', 'Rendite pro Jahr (vor Steuern)', 0, 10, 0.5, v => U.pp(v)],
+    ['inf', 'Inflation pro Jahr', 0, 6, 0.5, v => U.pp(v)],
+  ];
+  function saveSim() {
+    // Monatlich einzahlen; Steuer: Abgeltungsteuer + Soli 26,375 %, Sparerpauschbetrag 1.000 €
+    // ETF: 30 % Teilfreistellung, jährliche Vorabpauschale (Basiszins × 70 %), Rest beim Verkauf
+    // Zinsen: jedes Jahr voll steuerpflichtig, soweit über dem Pauschbetrag
+    const r = Math.pow(1 + sv8.ret / 100, 1 / 12) - 1, Y = sv8.years, etf = sv8.kind === 'etf';
+    let V = 0, gross = 0, paid = 0, taxed = 0, taxSum = 0;
+    const pts = [{ y: 0, paid: 0, gross: 0, net: 0, real: 0 }];
+    for (let y = 1; y <= Y; y++) {
+      const V0 = V, paid0 = paid;
+      for (let mo = 0; mo < 12; mo++) { V = (V + sv8.rate) * (1 + r); gross = (gross + sv8.rate) * (1 + r); paid += sv8.rate; }
+      const gainY = V - V0 - (paid - paid0);
+      let base = etf ? Math.max(0, Math.min(V0 * BASISZINS * 0.7, gainY)) * (1 - TFS) : Math.max(0, gainY);
+      const tax = Math.max(0, base - PAUSCH) * ABG;
+      V -= tax; taxSum += tax; if (etf) taxed += base / (1 - TFS);
+      // beim Verkauf: restlicher Gewinn (abzüglich schon versteuerter Vorabpauschalen)
+      const rest = etf ? Math.max(0, (V - paid - taxed) * (1 - TFS) - PAUSCH) * ABG : 0;
+      const netV = V - rest, defl = Math.pow(1 + sv8.inf / 100, y);
+      pts.push({ y, paid, gross, net: netV, real: netV / defl, tax: taxSum + rest });
+    }
+    return pts;
+  }
+  function renderSave() {
+    SAVE_CTRLS.forEach(([k, , , , , f]) => { $('sv_' + k).textContent = f(sv8[k]); });
+    [...$('saveKind').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === sv8.kind)));
+    const pts = saveSim(), last = pts[pts.length - 1];
+    const W = 640, H = 320, L = 60, R = 14, T = 14, B = 32, Y = sv8.years;
+    const yMax = (() => { const st = U.niceStep(last.gross); return st * Math.ceil(last.gross / st) || 1; })();
+    const X = y => L + y / Y * (W - L - R), Yv = v => T + (1 - v / yMax) * (H - T - B);
     let g = '';
-    for (let v = 50; v <= 100; v += 10) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEEBE4"/><text x="${L - 8}" y="${Y(v) + 4}" font-size="12" fill="#5D6470" text-anchor="end">${v} €</text>`;
-    const line = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
-    g += `<path d="${line}L${X(2025)},${Y(50)}L${X(1999)},${Y(50)}Z" fill="rgba(180,67,47,.08)"/><path d="${line}" fill="none" stroke="#B4432F" stroke-width="2.5"/>`;
-    g += pts.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="#B4432F"/>${p[0] === 2024 ? '' : `<text x="${X(p[0])}" y="${H - 12}" font-size="12" fill="#5D6470" text-anchor="middle">${p[0]}</text>`}<text x="${X(p[0])}" y="${Y(p[1]) - 9}" font-size="11" fill="#18202B" text-anchor="middle">${Math.round(p[1])}</text>`).join('');
-    $('infChart').innerHTML = g;
+    for (let v = 0; v <= yMax + 1e-6; v += U.niceStep(last.gross)) g += `<line x1="${L}" x2="${W - R}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="#EEEBE4"/><text x="${L - 8}" y="${Yv(v) + 4}" font-size="12" fill="#5D6470" text-anchor="end">${U.short(v)}</text>`;
+    const xs = Y <= 10 ? 1 : Y <= 25 ? 5 : 10;
+    for (let y = 0; y <= Y; y += xs) g += `<text x="${X(y)}" y="${H - 10}" font-size="12" fill="#5D6470" text-anchor="middle">${y} J.</text>`;
+    const line = (k, col, wd, dash) => `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + X(p.y).toFixed(1) + ',' + Yv(p[k]).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="${wd}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+    g += line('gross', '#8DB89E', 2) + line('net', '#1F5C4A', 2.6) + line('real', '#B4432F', 2.6) + line('paid', '#8C93A0', 1.5, '5 5');
+    $('saveChart').innerHTML = g;
+    $('saveLegend').innerHTML = [['#8DB89E', 'ohne Steuern'], ['#1F5C4A', 'nach Steuern'], ['#B4432F', 'nach Steuern, in heutiger Kaufkraft'], ['#8C93A0', 'eingezahlt', 1]].map(([c, t, d]) => `<span class="row" style="gap:6px"><span style="width:16px;${d ? 'border-top:2px dashed ' + c : 'height:3px;background:' + c};display:inline-block"></span>${t}</span>`).join('');
+    $('saveKpiLbl').textContent = `Nach ${Y} Jahren kannst du dir davon kaufen, was heute`;
+    $('saveKpi').textContent = eur(last.real);
+    $('saveKpiSub').innerHTML = `kostet. Nominal stehen ${eur(last.net)} auf dem Konto, eingezahlt hast du ${eur(last.paid)}.`;
+    const realRet = Math.pow(1 + sv8.ret / 100, 1) / (1 + sv8.inf / 100) - 1;
+    $('saveTable').innerHTML = `<tbody>
+      <tr><td>Eingezahlt</td><td class="r">${eur(last.paid)}</td></tr>
+      <tr><td>Ertrag vor Steuern</td><td class="r green">+${eur(last.gross - last.paid)}</td></tr>
+      <tr><td>Steuern auf den Ertrag${sv8.kind === 'etf' ? ' (inkl. Verkauf)' : ''}</td><td class="r red">−${eur(last.tax)}</td></tr>
+      <tr><td>Kaufkraftverlust durch Inflation</td><td class="r red">−${eur(last.net - last.real)}</td></tr>
+      <tr><td style="font-weight:600">In heutiger Kaufkraft</td><td class="r" style="font-weight:600">${eur(last.real)}</td></tr></tbody>`;
+    $('saveNote').innerHTML = (sv8.kind === 'etf' ? `Aktien-ETF: 30 % der Erträge sind steuerfrei (Teilfreistellung). Jedes Jahr wird eine kleine Vorabpauschale versteuert (Basiszins ${U.pp(BASISZINS * 100, 2)} × 70 %), der Rest beim Verkauf am Ende.` : 'Zinsen werden jedes Jahr versteuert, soweit sie über dem Sparerpauschbetrag liegen.') +
+      ` Sparerpauschbetrag 1.000 € pro Jahr (Paare 2.000 €), Abgeltungsteuer 25 % plus Soli, ohne Kirchensteuer.<sup class="ref"><a href="#q12">[12]</a></sup> Real (nach Inflation) bringt die Anlage vor Steuern ${U.pct(realRet)} pro Jahr.`;
+    $('saveIntro').innerHTML = `Auf Zinsen, Dividenden und Kursgewinne zahlst du <strong>26,375 % Abgeltungsteuer</strong> (25 % plus Soli). Die ersten 1.000 € Ertrag im Jahr bleiben steuerfrei. Bei Aktienfonds sind zusätzlich 30 % der Erträge steuerfrei, effektiv sind es dann 18,5 %. Und die Inflation zehrt weiter an der Kaufkraft. So sieht das für einen Sparplan aus:`;
+  }
+
+  // ── Inflation ───────────────────────────────────────────────────────────────
+  function lineChart(id, data, opt) {
+    const W = 640, H = 300, L = 50, R = 18, T = 22, B = 30;
+    const x0 = data[0][0], x1 = data[data.length - 1][0];
+    const X = y => L + (y - x0) / (x1 - x0) * (W - L - R), Y = v => T + (1 - (v - opt.min) / (opt.max - opt.min)) * (H - T - B);
+    let g = '';
+    for (let v = opt.min; v <= opt.max + 1e-9; v += opt.step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEEBE4"/><text x="${L - 8}" y="${Y(v) + 4}" font-size="12" fill="#5D6470" text-anchor="end">${opt.yfmt(v)}</text>`;
+    const line = data.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
+    g += `<path d="${line}L${X(x1)},${Y(opt.min)}L${X(x0)},${Y(opt.min)}Z" fill="${opt.fill}"/><path d="${line}" fill="none" stroke="${opt.col}" stroke-width="2.5"/>`;
+    const shown = opt.marks || data.map(p => p[0]);
+    data.forEach(p => { g += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="${opt.col}"/>`; if (!shown.includes(p[0])) return; g += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="${opt.col}"/><text x="${X(p[0])}" y="${Y(p[1]) - 9}" font-size="11" fill="#18202B" text-anchor="middle">${opt.vfmt(p[1])}</text><text x="${X(p[0])}" y="${H - 10}" font-size="12" fill="#5D6470" text-anchor="middle">${p[0]}</text>`; });
+    $(id).innerHTML = g;
+  }
+  function renderInflation() {
+    const base = VPI[0][1], last = VPI[VPI.length - 1];
+    const kk = VPI.map(([y, v]) => [y, 100 * base / v]);
+    lineChart('infChart', kk, { marks: [1999, 2004, 2008, 2012, 2016, 2020, 2022, 2025], min: 50, max: 100, step: 10, yfmt: v => v + ' €', vfmt: v => Math.round(v), col: '#B4432F', fill: 'rgba(180,67,47,.08)' });
+    const kkLast = Math.round(100 * base / last[1]);
+    $('infChartNote').innerHTML = `Aus dem Verbraucherpreisindex (2020 = 100): ${VPI[0][0]} ${VPI[0][1].toLocaleString('de-DE')}, ${last[0]} ${last[1].toLocaleString('de-DE')}. Die Preise sind seitdem um ${Math.round((last[1] / base - 1) * 100)} % gestiegen.<sup class="ref"><a href="#q11">[11]</a></sup>`;
+    lineChart('m3Chart', M3, { marks: [1999, 2004, 2008, 2012, 2016, 2020, 2022, 2025], min: 0, max: 20, step: 5, yfmt: v => v + ' Bio.', vfmt: v => v.toLocaleString('de-DE', { maximumFractionDigits: 1 }), col: '#4F6F86', fill: 'rgba(79,111,134,.1)' });
+    $('m3Note').innerHTML = M3_NOTE;
+    $('infIntro').innerHTML = `Inflation ist keine Steuer, wirkt aber ähnlich: Wer Geld auf dem Konto hat, kann sich jedes Jahr etwas weniger davon kaufen. <strong>100 € aus dem Jahr ${VPI[0][0]} kaufen ${last[0]} nur noch so viel wie damals ${kkLast} €.</strong> Woher kommt das?`;
+    $('infCauses').innerHTML = INF_CAUSES.map(cz => `<div class="soft"><h3>${cz[0]}</h3><p class="sub">${cz[1]}</p></div>`).join('');
+    // 100 € im Monat, 20 Jahre, ohne Zinsen, 2 % Inflation: jede Einzahlung verliert ab ihrem Einzahlungsmonat
+    const infl = 0.02, M = 240, pts = [];
+    for (let y = 0; y <= 20; y++) { let real = 0; for (let mo = 0; mo < y * 12; mo++) real += 100 / Math.pow(1 + infl, (y * 12 - mo) / 12); pts.push([y, y * 1200, real]); }
+    const W = 640, H = 280, L = 56, R = 150, T = 16, B = 30, X = y => L + y / 20 * (W - L - R), Y = v => T + (1 - v / 24000) * (H - T - B);
+    let g = '';
+    for (let v = 0; v <= 24000; v += 6000) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEEBE4"/><text x="${L - 8}" y="${Y(v) + 4}" font-size="12" fill="#5D6470" text-anchor="end">${U.short(v)}</text>`;
+    for (let y = 0; y <= 20; y += 5) g += `<text x="${X(y)}" y="${H - 10}" font-size="12" fill="#5D6470" text-anchor="middle">${y} J.</text>`;
+    const nom = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]) + ',' + Y(p[1])).join(''), real = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]) + ',' + Y(p[2])).join('');
+    const back = pts.slice().reverse().map(p => 'L' + X(p[0]) + ',' + Y(p[2])).join('');
+    const lp = pts[20];
+    g += `<path d="${nom}${back}Z" fill="rgba(180,67,47,.12)"/><path d="${nom}" fill="none" stroke="#8C93A0" stroke-width="2" stroke-dasharray="5 5"/><path d="${real}" fill="none" stroke="#B4432F" stroke-width="2.6"/>`;
+    g += `<text x="${X(20) + 6}" y="${Y(lp[1]) + 4}" font-size="12" fill="#5D6470">${eur(lp[1])} eingezahlt</text><text x="${X(20) + 6}" y="${Y(lp[2]) + 14}" font-size="12" fill="#B4432F" font-weight="600">${eur(lp[2])} Kaufkraft</text>`;
+    $('cashChart').innerHTML = g;
+    $('cashBox').innerHTML = `<div class="kpi-label">Von 24.000 € Erspartem bleiben nach 20 Jahren bei 2 % Inflation</div><div class="kpi-big" style="color:var(--red)">${eur(lp[2])}</div><div class="small">an heutiger Kaufkraft. ${eur(lp[1] - lp[2])} hat die Inflation aufgezehrt, ganz ohne Steuern, weil es keine Zinsen gab.</div>`;
+    $('infOutro').innerHTML = INF_OUTRO;
+  }
+
+  // ── Ausblick ───────────────────────────────────────────────────────────────
+  function renderOutlook(c) {
+    const bund = bundShare(c), f = bund / BUDGET_TOTAL; // dein Anteil an einer Milliarde Bundesausgaben (€ pro Mrd.)
+    $('outIntro').innerHTML = OUT_INTRO;
+    $('outDebt').innerHTML = OUT_DEBT.map(d => `<div class="soft"><div class="eyebrow">${d.tag}</div><div class="big-num">${d.amount}</div><h3>${d.title}</h3><p class="sub">${d.text}</p>${d.perHead ? `<div class="small">Pro Einwohner: <strong>${eur(d.perHead)}</strong></div>` : ''}</div>`).join('');
+    const extraInt = OUT_EXTRA_INTEREST; // Mrd. € pro Jahr, wenn die Sondervermögen ausgeschöpft sind
+    $('outDebt').insertAdjacentHTML('beforeend', `<div class="soft" style="grid-column:1/-1"><p class="sub" style="margin:0">${OUT_INTEREST_TEXT} Auf dich heruntergerechnet wären das rund <strong>${eur(extraInt * f)} im Jahr</strong> (${eur(extraInt * f / 12)} im Monat), wenn die Zinsen wie der übrige Haushalt aus Steuern bezahlt werden.</p></div>`);
+    $('outEu').innerHTML = `<p class="sub">${EU.text}</p><div class="kpis" style="grid-template-columns:1fr 1fr 1fr">${EU.kpis.map(k => `<div><span class="kpi-label">${k[0]}</span><span class="kpi ${k[2] || ''}">${k[1]}</span></div>`).join('')}</div>
+      <div class="soft stack-s"><div class="kpi-label">Rechnerisch dein Anteil am deutschen Nettobeitrag</div><div class="kpi">${eur(EU.net * f)} <span class="small">im Jahr · ${eur(EU.net * f / 12)} im Monat</span></div><div class="small">Wir rechnen wie beim Bundeshaushalt: dein Bundesanteil (${eur(bund)}) im Verhältnis zu ${BUDGET_TOTAL.toLocaleString('de-DE')} Mrd. €.</div></div>`;
+    const mx = Math.max(...EU.spend.map(x => x[1]));
+    $('outEuSpend').innerHTML = `<div class="kpi-label" style="font-weight:500;color:var(--ink)">${EU.spendTitle}</div>` + EU.spend.map(x => `<div class="stack-s" style="gap:4px"><div class="between"><span style="font-size:14px">${x[0]}</span><span class="num" style="font-size:14px">${x[1].toLocaleString('de-DE', { maximumFractionDigits: 1 })} Mrd. €</span></div><div class="mbar"><div style="width:${x[1] / mx * 100}%;background:#4F6F86"></div></div></div>`).join('') + `<p class="small" style="margin:0">${EU.spendNote}</p>`;
+    $('outEuDebt').innerHTML = EU.debt.map(d => `<div class="soft"><div class="eyebrow">${d.tag}</div><div class="big-num">${d.amount}</div><h3>${d.title}</h3><p class="sub">${d.text}</p></div>`).join('');
+    $('outTrends').innerHTML = TRENDS.map(t => `<div class="soft"><h3>${t[0]}</h3><p class="sub">${t[1]}</p></div>`).join('');
   }
 
   // ── Eingaben ───────────────────────────────────────────────────────────────
@@ -387,7 +956,25 @@
   U.toggle($('tChurch'), () => state.church, v => { state.church = v; render(); });
   $('spend').addEventListener('input', e => { state.spend = Number(e.target.value); render(); });
 
+  // Haushalt: Kacheln, Liste und Detailfenster
+  const onB = e => { const el = e.target.closest('[data-b]'); if (!el) return; if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); } openModal(el.dataset.b); };
+  ['click', 'keydown'].forEach(t => $('budget').addEventListener(t, onB));
+  $('treemap').addEventListener('click', onB);
+  $('modal').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
+  $('tmMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; tmMode = b.dataset.m; [...$('tmMode').children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderBudget(lastC); });
+  // Alltag
+  $('dailyCtrls').innerHTML = DAILY.map(d => `<label class="field"><div class="between"><span class="lbl">${d.label}</span><span class="val" id="dl_${d.id}"></span></div><input type="range" data-d="${d.id}" min="${d.min}" max="${d.max}" step="${d.step}" value="${d.def}"></label>`).join('');
+  $('dailyCtrls').addEventListener('input', e => { const el = e.target.closest('[data-d]'); if (!el) return; daily[el.dataset.d] = Number(el.value); renderDaily(); render(); });
+  // Sparen
+  $('saveCtrls').innerHTML = SAVE_CTRLS.map(([k, l, mn, mx, st]) => `<label class="field"><div class="between"><span class="lbl">${l}</span><span class="val" id="sv_${k}"></span></div><input type="range" id="si_${k}" min="${mn}" max="${mx}" step="${st}"></label>`).join('');
+  SAVE_CTRLS.forEach(([k]) => { $('si_' + k).value = sv8[k]; $('si_' + k).addEventListener('input', e => { sv8[k] = Number(e.target.value); renderSave(); }); });
+  $('saveKind').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { sv8.kind = b.dataset.k; renderSave(); } });
+
   renderInflation();
+  renderRevenue();
+  renderDaily();
+  renderSave();
   setSalary('salary' in fromUrl ? fromUrl.salary : 4330);
 })();
 </script>
