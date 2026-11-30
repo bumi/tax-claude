@@ -103,9 +103,30 @@
   </header>
 
   <aside class="a-inputs">
-    <section class="card stack" style="gap:20px;padding:24px">
+    <section class="card stack" style="gap:18px;padding:24px">
       <div class="stack-s">
         <div class="step">Schritt 1</div>
+        <h2>Deine Ausgangslage</h2>
+        <p class="sub">Was bekommst du später von der gesetzlichen Rente, und wie viel solltest du dazu selbst sparen?</p>
+      </div>
+      <label class="field"><div class="between"><span class="lbl">Bruttogehalt im Monat</span><span class="val" id="v_salary"></span></div><input type="range" id="i_salary" min="1000" max="12000" step="10"></label>
+      <button class="toggle" id="tGrv" type="button"><span class="track"></span><span><span class="t1">Gesetzlich rentenversichert</span><span class="t2">Angestellte ja; Beamte und viele Selbständige nein</span></span></button>
+      <label class="field" id="grvSinceField"><div class="between"><span class="lbl">Rentenversichert ab dem Alter</span><span class="val" id="v_grvSince"></span></div><input type="range" id="i_grvSince" min="16" max="45" step="1"></label>
+      <button class="toggle" id="tKids" type="button"><span class="track"></span><span><span class="t1">Ich habe Kinder</span><span class="t2">Wirkt auf die Pflegeversicherung, heute und im Alter</span></span></button>
+      <label class="field"><div class="between"><span class="lbl">Wunsch-Einkommen im Alter</span><span class="val" id="v_target"></span></div><input type="range" id="i_target" min="50" max="100" step="5"></label>
+      <div class="soft stack-s" style="gap:10px" id="sitBox">
+        <div class="between"><span class="sub">Dein Netto heute</span><span class="num" style="font-weight:600" id="sitNet"></span></div>
+        <div class="between"><span class="sub" id="sitPenLbl">Gesetzliche Rente ab 67, netto</span><span class="num" style="font-weight:600" id="sitPen"></span></div>
+        <div class="small" id="sitPenSub"></div>
+        <div class="between" style="border-top:1px solid var(--line);padding-top:10px"><span class="sub">Lücke zum Wunsch-Einkommen</span><span class="num red" style="font-weight:600" id="sitGap"></span></div>
+        <div class="between"><span class="sub">Empfohlene Sparrate</span><span class="num green" style="font-weight:600;font-size:18px" id="sitRate"></span></div>
+        <div class="small" id="sitRateSub"></div>
+        <button type="button" class="pill" id="sitApply" style="align-self:flex-start">Sparrate und Entnahme übernehmen</button>
+      </div>
+    </section>
+    <section class="card stack" style="gap:20px;padding:24px">
+      <div class="stack-s">
+        <div class="step">Schritt 2</div>
         <h2>Dein Sparplan</h2>
         <p class="sub">Regelmäßig sparen ist wichtiger als der perfekte Zeitpunkt. Mit der jährlichen Erhöhung wächst deine Sparrate mit deinem Gehalt mit.</p>
       </div>
@@ -114,7 +135,7 @@
 
     <section class="card stack" style="gap:20px;padding:24px">
       <div class="stack-s">
-        <div class="step">Schritt 2</div>
+        <div class="step">Schritt 3</div>
         <h2>Worin du anlegst</h2>
         <p class="sub">Die Rendite ist der durchschnittliche Wertzuwachs pro Jahr. Inflation frisst Kaufkraft: Bei 2 % ist dein Geld in 35 Jahren nur noch halb so viel wert. Laufende Kosten (TER) werden jedes Jahr abgezogen.</p>
       </div>
@@ -133,7 +154,7 @@
 
     <section class="card stack" style="gap:20px;padding:24px">
       <div class="stack-s">
-        <div class="step">Schritt 3</div>
+        <div class="step">Schritt 4</div>
         <h2>Wenn der Markt fällt</h2>
         <p class="sub">Märkte steigen nicht gleichmäßig. Stell dir eine Folge historischer Crashs zusammen oder lass den Zufall entscheiden. Am härtesten trifft ein Crash kurz vor oder zu Beginn der Entnahme.</p>
       </div>
@@ -173,7 +194,7 @@
   <section class="a-withdraw card withdraw" style="padding:24px 28px">
     <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:20px">
       <div class="stack-s">
-        <div class="step" style="color:var(--amber)">Schritt 4</div>
+        <div class="step" style="color:var(--amber)">Schritt 5</div>
         <h2>Entnahme planen</h2>
         <p class="sub" id="wIntro"></p>
       </div>
@@ -196,11 +217,18 @@
         <div class="stack-s" style="gap:4px"><span class="small" style="font-size:13px" id="taxLbl">Steuern in der Entnahme</span><span class="num" style="font-size:17px;font-weight:600" id="taxSum"></span></div>
         <div class="stack-s" style="gap:4px;grid-column:1 / -1"><span class="small" style="font-size:13px" id="toEndLbl"></span><span class="num green" style="font-size:17px;font-weight:600" id="toEnd"></span></div>
       </div>
+      <div class="stack-s" style="gap:6px;border-top:1px solid var(--amber-line);padding-top:16px" id="totalBox">
+        <div class="kpi-label">Dein Einkommen im Alter (pro Monat, netto)</div>
+        <div class="between"><span class="sub">Gesetzliche Rente</span><span class="num" id="totPen"></span></div>
+        <div class="between"><span class="sub">Entnahme aus dem Depot</span><span class="num" id="totW"></span></div>
+        <div class="between" style="font-weight:600"><span>Zusammen</span><span class="num" style="font-size:18px" id="totSum"></span></div>
+        <div class="small" id="totSub"></div>
+      </div>
     </div>
     <div class="life">
       <div class="stack-s">
         <h3>Dein Leben auf einem Zeitstrahl</h3>
-        <p class="sub">Zieh die dunklen Marker, um zu verschieben, wann du mit dem Sparen beginnst und bis zu welchem Alter dein Geld reichen soll. Die Ansparzeit stellst du in Schritt 1 ein.</p>
+        <p class="sub">Zieh die dunklen Marker, um zu verschieben, wann du mit dem Sparen beginnst und bis zu welchem Alter dein Geld reichen soll. Die Ansparzeit stellst du in Schritt 2 ein. Wer 65 wird, lebt im Schnitt noch 18 (Männer) bis 21 Jahre (Frauen).<sup class="ref"><a href="#q9">[9]</a></sup> Bis 90 zu planen lässt einen Puffer.</p>
       </div>
       <div class="tl" id="tl" role="group" aria-label="Lebens-Zeitstrahl"></div>
       <div class="tl-legend" id="tlLegend"></div>
@@ -233,6 +261,7 @@
 <script src="common.js"></script>
 <script src="sim.js"></script>
 <script src="history.js"></script>
+<script src="tax.js"></script>
 <script>
 (function () {
   'use strict';
@@ -245,6 +274,7 @@
   //      'annual' = Zinsen jedes Jahr versteuert
   //      'free' = nach einem Jahr Haltedauer steuerfrei (private Veräußerung, § 23 EStG)
   const PRESETS = [
+    { id: 'mix', name: 'Ausgewogen 70/30', ret: 6.5, vol: 13, ter: 0.2, tax: 'mix', mix: { equity: 0.7, bond: 0.3 }, note: 'Ausgewogen: 70 % Welt-Aktien-ETF, 30 % Staatsanleihen-ETF, einmal im Jahr zurück auf 70/30. Rund 6,5 % pro Jahr erwartet (Aktien 8 %, Anleihen heute rund 3 %), Schwankung etwa ±13 %. Ein guter Standard für die meisten: Crashs fallen deutlich milder aus als bei reinen Aktien.', src: 'q3' },
     { id: 'festgeld', name: 'Festgeld', ret: 1.5, vol: 0.5, ter: 0, tax: 'annual', note: 'Festgeld bis 1 Jahr: im Schnitt 1,4 % Zinsen seit 2003, von 2010 bis 2025 sogar unter 1 %. Aktuell rund 2,4 %. Kaum Schwankung, aber meist unter der Inflation. Zinsen werden jedes Jahr versteuert.', src: 'q1' },
     { id: 'gold', name: 'Gold', ret: 7.5, vol: 16, ter: 0.15, tax: 'free', note: 'Gold in Euro (vorher D-Mark): im Schnitt rund 7,5 % pro Jahr seit 1971, von 2000 bis 2025 sogar 10,4 %. Keine Zinsen, dafür lange Durststrecken wie 1980–2001. Physisches Gold und Gold-ETCs mit Lieferanspruch sind nach einem Jahr steuerfrei.', src: 'q2' },
     { id: 'msci', name: 'MSCI World', ret: 8, vol: 15, ter: 0.2, tax: 'etf', note: 'MSCI World: im Schnitt rund 8,5 % pro Jahr seit 1970, gerechnet in D-Mark bzw. Euro inklusive Dividenden. Wir rechnen etwas vorsichtiger mit 8 %. Rund 1.300 Unternehmen aus 23 Industrieländern, etwa 70 % davon aus den USA.', src: 'q3' },
@@ -261,17 +291,21 @@
     q5: 'Bitcoin: <a href="https://coinmarketcap.com/currencies/bitcoin/historical-data/" target="_blank" rel="noopener">CoinMarketCap, Kurshistorie</a>; Steuer: <a href="https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte.html" target="_blank" rel="noopener">BMF-Schreiben zu Kryptowerten</a>',
     q6: 'Steuern: Abgeltungsteuer 25 % + Soli = 26,375 % (<a href="https://www.gesetze-im-internet.de/estg/__32d.html" target="_blank" rel="noopener">§ 32d EStG</a>), Sparerpauschbetrag 1.000 € (<a href="https://www.gesetze-im-internet.de/estg/__20.html" target="_blank" rel="noopener">§ 20 Abs. 9 EStG</a>), Teilfreistellung 30 % für Aktienfonds (<a href="https://www.gesetze-im-internet.de/invstg_2018/__20.html" target="_blank" rel="noopener">§ 20 InvStG</a>). Nicht berücksichtigt: Vorabpauschale und Kirchensteuer.',
     q8: 'Echte Geschichte: Jahresrenditen 1970–2025 in Euro bzw. D-Mark (MSCI World brutto, S&amp;P 500 inkl. Dividenden, Goldpreis, Bitcoin ab 2012, Geldmarktzins als Näherung für Festgeld) und Inflation Deutschland; Details und Quellen im <a href="portfolio.html#quellen">Portfolio-Mix</a>.',
+    q9: 'Lebenserwartung: <a href="https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Sterbefaelle-Lebenserwartung/sterbetafel.html" target="_blank" rel="noopener">Destatis, Sterbetafel 2022/2024</a>. Voreinstellungen: Sparstart mit 30, Rente mit 67 (Regelaltersgrenze), 300 € Sparrate (rund 11 % vom Netto eines Durchschnittsverdieners), 700 € Entnahme als typische Rentenlücke.',
+    q10: 'Gesetzliche Rente: Rentenpunkte = Brutto ÷ Durchschnittsentgelt 2026 (51.944 €), aktueller Rentenwert 42,52 € (<a href="https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260305-rentenanpassung-2026.html" target="_blank" rel="noopener">DRV</a>); Besteuerungsanteil nach <a href="https://www.gesetze-im-internet.de/estg/__22.html" target="_blank" rel="noopener">§ 22 EStG</a>; Krankenversicherung der Rentner: halber allgemeiner Beitrag plus halber Zusatzbeitrag, Pflege voll. Annahme: Der Rentenwert steigt wie die Preise; wie sich das Rentenniveau nach 2031 entwickelt, ist offen.',
     q7: 'Inflation: <a href="https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/_inhalt.html" target="_blank" rel="noopener">Destatis, Verbraucherpreisindex</a> (Ø 1999–2025 rund 1,9 % pro Jahr); Inflationsziel der <a href="https://www.ecb.europa.eu/mopo/strategy/html/index.de.html" target="_blank" rel="noopener">EZB: 2 %</a>',
   };
 
-  const state = { start: 10000, rate: 300, dyn: 2, years: 25, preset: 'msci', ret: 8, vol: 15, ter: 0.2, taxMode: 'etf', inf: 2, tax: true,
-    crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mc: false, real: false, w: 1500, wInf: true, startAge: 30, endAge: 100, hist: false, histYear: 2000, basePreset: 'msci', hover: null };
+  const state = { start: 5000, rate: 300, dyn: 2, years: 37, preset: 'mix', ret: 6.5, vol: 13, ter: 0.2, taxMode: 'mix', inf: 2, tax: true,
+    crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mc: false, real: false, w: 700, wInf: true, startAge: 30, endAge: 90, salary: 4330, grv: true, grvSince: 22, kids: false, target: 80, hist: false, histYear: 2000, basePreset: 'mix', hover: null };
 
   const CRASH_BY = SIM.CRASH_BY;
   // Zuletzt verwendete Einstellungen (auch aus dem Portfolio-Mix) übernehmen
   (function restore() {
     const v = SIM.load(); if (!v) return;
-    const LIM = { start: [0, 200000], rate: [25, 3000], dyn: [0, 10], years: [1, 50], inf: [0, 8], seed: [0, 2147483647], startAge: [16, 110], endAge: [16, 110] };
+    const LIM = { start: [0, 200000], rate: [25, 3000], dyn: [0, 10], years: [1, 50], inf: [0, 8], seed: [0, 2147483647], startAge: [16, 110], endAge: [16, 110], salary: [1000, 12000], grvSince: [16, 45], target: [50, 100] };
+    if (typeof v.grv === 'boolean') state.grv = v.grv;
+    if (typeof v.kids === 'boolean') state.kids = v.kids;
     Object.keys(LIM).forEach(k => { if (typeof v[k] === 'number' && isFinite(v[k])) state[k] = Math.min(LIM[k][1], Math.max(LIM[k][0], v[k])); });
     if (v.crashMode === 'manual' || v.crashMode === 'random') state.crashMode = v.crashMode;
     if (Array.isArray(v.crashList)) state.crashList = SIM.normalize(v.crashList.map(e => ({ id: String(e.id), year: Number(e.year) })));
@@ -286,23 +320,30 @@
   const jahre = n => n + (n === 1 ? ' Jahr' : ' Jahre');
   const dauer = mo => { const y = Math.floor(mo / 12), r = mo % 12; return [y ? jahre(y) : '', r ? `${r} ${r === 1 ? 'Monat' : 'Monate'}` : ''].filter(Boolean).join(' und ') || '0 Monate'; };
 
-  const HIST_KEY = { msci: 'equity', sp500: 'sp500', gold: 'gold', btc: 'btc', festgeld: 'cash', custom: 'equity' };
+  const HIST_KEY = { mix: 'mix', msci: 'equity', sp500: 'sp500', gold: 'gold', btc: 'btc', festgeld: 'cash', custom: 'equity' };
+  const MIX = { equity: 0.7, bond: 0.3 };
   function histSeries(s) { return window.HIST ? HIST_KEY[s.preset === 'custom' ? s.basePreset : s.preset] || null : null; }
   // Startjahr auf die verfügbaren Daten der Reihe begrenzen, ohne die Wahl dauerhaft zu ändern
   function histYearEff(s) { const k = histSeries(s); if (!k) return s.histYear; const last = HIST.years[HIST.years.length - 1]; return Math.min(last, Math.max(histFirst(k), s.histYear)); }
-  const histFirst = key => { const v = HIST.series[key]; return HIST.years[v.findIndex(x => x !== null)]; };
+  const histFirst = key => { if (key === 'mix') return Math.max(...Object.keys(MIX).map(histFirst)); const v = HIST.series[key]; return HIST.years[v.findIndex(x => x !== null)]; };
 
   // ── Simulation ─────────────────────────────────────────────────────────────
   let cache = { key: null, val: null };
-  function compute() {
-    const { hover, real, ...s } = state;
+  const SIT_KEYS = ['salary', 'grv', 'grvSince', 'kids', 'target'];
+  function compute(over) {
+    const { hover, real, ...s } = over ? Object.assign({}, state, over, { mc: false }) : state;
+    SIT_KEYS.forEach(k => delete s[k]); // Ausgangslage ändert die Simulation nicht
     const key = JSON.stringify(s);
-    if (cache.key === key) return cache.val;
+    if (!over && cache.key === key) return cache.val;
     const rNet = (s.ret - s.ter) / 100, inf = s.inf / 100, rm = Math.pow(1 + rNet, 1 / 12) - 1;
     // Echte Geschichte: tatsächliche Jahresrenditen und Inflation ab dem gewählten Jahr, danach Durchschnittswerte
     const hser = histSeries(s), H = window.HIST;
     const hy0 = histYearEff(s), hYear = m => s.hist && hser ? hy0 + Math.floor(m / 12) : null;
-    const hVal = (key, m) => { const y = hYear(m); if (y === null) return null; const k = H.years.indexOf(y); return k < 0 ? null : H.series[key][k]; };
+    const hVal = (key, m) => {
+      const y = hYear(m); if (y === null) return null; const k = H.years.indexOf(y); if (k < 0) return null;
+      if (key === 'mix') return Object.keys(MIX).reduce((sum, kk) => sum + MIX[kk] * H.series[kk][k], 0); // jährlich auf 70/30 zurückgesetzt
+      return H.series[key][k];
+    };
     const saveM = s.years * 12;
     const needM = Math.max(0, (s.endAge - s.startAge - s.years) * 12); // Entnahmemonate bis zum gewählten Alter
     const N = saveM + Math.max(720, needM + 12);
@@ -321,11 +362,19 @@
     events.forEach((ev, i) => {
       const cr = CRASH_BY[ev.id], cs = (ev.year - 1) * 12, next = events[i + 1];
       const end = Math.min(N, cs + cr.fall + cr.rec, next ? (next.year - 1) * 12 : Infinity);
-      for (let m = cs; m < end; m++) sched[m] = terM * ((m - cs) < cr.fall ? Math.pow(1 - cr.depth, 1 / cr.fall) : Math.pow(1 / (1 - cr.depth), 1 / cr.rec));
+      for (let m = cs; m < end; m++) {
+        const inFall = (m - cs) < cr.fall, stock = inFall ? Math.pow(1 - cr.depth, 1 / cr.fall) : Math.pow(1 / (1 - cr.depth), 1 / cr.rec);
+        let mult = stock;
+        if (s.taxMode === 'mix') { // 70 % Aktien wie im Crash, 30 % Anleihen mit ihrer historischen Rendite im selben Zeitraum
+          const b = cr.assets && cr.assets.bond, bond = b ? Math.pow(1 + b[inFall ? 0 : 1] / 100, 1 / (inFall ? cr.fall : cr.rec)) : 1;
+          mult = 0.7 * stock + 0.3 * bond;
+        }
+        sched[m] = terM * mult;
+      }
       if (end > cs) windows.push({ cr, cs, end, year: ev.year });
     });
-    const tf = s.taxMode === 'etf' ? 0.3 : 0;
-    const taxDeferred = s.tax && s.taxMode === 'etf', taxAnnual = s.tax && s.taxMode === 'annual';
+    const tf = s.taxMode === 'etf' ? 0.3 : s.taxMode === 'mix' ? 0.21 : 0;
+    const taxDeferred = s.tax && (s.taxMode === 'etf' || s.taxMode === 'mix'), taxAnnual = s.tax && s.taxMode === 'annual';
 
     const detMult = m => (sched[m] === sched[m] ? sched[m] : baseMult(m));
     // Ø Rendite der Ansparphase mit dieser Crash-Folge (nach Kosten)
@@ -406,7 +455,41 @@
       mc = { p10, p50, p90, life10: life[25], life50: life[125] };
     }
     const val = { det, endM, saveM, inf, F, histOn: !!(s.hist && hser), toEnd: lo, needM, lifeM, mc, windows, effRet, rNet };
-    cache = { key, val };
+    if (!over) cache = { key, val };
+    return val;
+  }
+
+  // ── Ausgangslage: gesetzliche Rente und empfohlene Sparrate ────────────────
+  // Rente in heutiger Kaufkraft: Rentenpunkte × heutiger Rentenwert (Annahme: Rentenwert steigt wie die Preise).
+  // Netto: Kranken- (7,3 % + halber Zusatzbeitrag) und volle Pflegeversicherung, Einkommensteuer mit dem
+  // Besteuerungsanteil des Rentenbeginns (2023: 82,5 %, +0,5 Punkte pro Jahr, ab 2058: 100 %), heutiger Tarif.
+  const ENG = window.TAX; // Steuer-Engine (TAX ist hier der Abgeltungsteuersatz)
+  function pension(s) {
+    const TP = ENG.P, retireAge = s.startAge + s.years, retireYear = NOW + s.years;
+    const net0 = ENG.calc(s.salary * 12, s.kids, false).net / 12;
+    if (!s.grv) return { net0, gross: 0, net: 0, ep: 0, years: 0, retireAge, retireYear };
+    const years = Math.max(0, retireAge - s.grvSince);
+    const ep = years * Math.min(s.salary * 12, TP.bbgRV) / TP.durchschnitt;
+    const gross = ep * TP.rentenwert;
+    const kvpv = gross * (TP.kv / 2 + TP.zusatz / 2 + TP.pv + (s.kids ? 0 : TP.pvChildless));
+    const share = Math.min(1, 0.825 + 0.005 * (retireYear - 2023));
+    const zvE = Math.max(0, gross * 12 * share - kvpv * 12 - 102 - 36);
+    const it = ENG.incomeTax(zvE), tax = (it + ENG.soli(it)) / 12;
+    return { net0, gross, net: gross - kvpv - tax, ep, years, retireAge, retireYear, share };
+  }
+  // Sparrate, mit der die Entnahme die Lücke bis zum gewählten Lebensende schließt (Binärsuche über die Simulation)
+  let recCache = { key: null, val: null };
+  function recommend(gap) {
+    const key = JSON.stringify([gap, state.start, state.dyn, state.years, state.ret, state.ter, state.inf, state.tax, state.taxMode, state.preset, state.basePreset, state.hist, state.histYear, state.crashMode, state.crashList, state.seed, state.startAge, state.endAge]);
+    if (recCache.key === key) return recCache.val;
+    let val;
+    if (gap <= 0) val = 0;
+    else {
+      let lo = 0, hi = 3000;
+      if (compute({ rate: hi, w: gap }).toEnd < gap) val = null; // auch 3.000 € reichen nicht
+      else { for (let k = 0; k < 16; k++) { const mid = (lo + hi) / 2; if (compute({ rate: mid, w: gap }).toEnd >= gap) hi = mid; else lo = mid; } val = Math.ceil(hi / 5) * 5; }
+    }
+    recCache = { key, val };
     return val;
   }
 
@@ -510,6 +593,14 @@
   $('w').addEventListener('input', e => { state.w = Number(e.target.value); render(); });
   U.toggle($('tTax'), () => state.tax, v => { state.tax = v; render(); });
   U.toggle($('tHist'), () => state.hist, v => { state.hist = v; render(); });
+  U.toggle($('tGrv'), () => state.grv, v => { state.grv = v; render(); });
+  U.toggle($('tKids'), () => state.kids, v => { state.kids = v; render(); });
+  ['salary', 'grvSince', 'target'].forEach(k => $('i_' + k).addEventListener('input', e => { state[k] = Number(e.target.value); render(); }));
+  $('sitApply').addEventListener('click', () => {
+    const pen = pension(state), gap = Math.max(0, Math.round(pen.net0 * state.target / 100 - pen.net)), need = recommend(gap);
+    const rec = need === null ? null : Math.max(need, Math.ceil(pen.net0 * 0.10 / 5) * 5);
+    if (rec) { state.rate = Math.min(3000, Math.max(25, Math.ceil(rec / 25) * 25)); state.w = Math.min(10000, Math.max(100, Math.round(Math.max(gap, 100) / 50) * 50)); render(); }
+  });
   $('histYear').addEventListener('input', e => { state.histYear = Number(e.target.value); render(); });
   $('histPicks').addEventListener('click', e => { const b = e.target.closest('[data-y]'); if (b) { state.histYear = Number(b.dataset.y); render(); } });
   U.toggle($('tMc'), () => state.mc, v => { state.mc = v; render(); });
@@ -521,16 +612,45 @@
   // ── Rendern ────────────────────────────────────────────────────────────────
   function render() {
     const s = state, c = compute(), { det, endM, saveM, inf, mc } = c;
-    SIM.save({ start: s.start, rate: s.rate, dyn: s.dyn, years: s.years, inf: s.inf, crashMode: s.crashMode, crashList: s.crashList, seed: s.seed, startAge: s.startAge, endAge: s.endAge });
+    SIM.save({ start: s.start, rate: s.rate, dyn: s.dyn, years: s.years, inf: s.inf, crashMode: s.crashMode, crashList: s.crashList, seed: s.seed, startAge: s.startAge, endAge: s.endAge, salary: s.salary, grv: s.grv, grvSince: s.grvSince, kids: s.kids, target: s.target });
     const defl = m => s.real ? c.F(m) : 1;
     syncFields();
     [...$('presets').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === s.preset)));
     $('bNom').setAttribute('aria-pressed', String(!s.real)); $('bReal').setAttribute('aria-pressed', String(s.real));
     const pr = PRESETS.find(p => p.id === s.preset);
     $('presetNote').innerHTML = pr ? `${esc(pr.note)} <sup class="ref"><a href="#${pr.src}">Quelle</a></sup>` : `Eigene Rendite. Für Steuer und Simulation gelten die Eigenschaften der zuletzt gewählten Anlage (Schwankung ±${pp(s.vol)}).`;
-    $('taxHint').textContent = s.taxMode === 'etf' ? 'Aktien-ETF: 26,375 % auf 70 % des Gewinnanteils jeder Entnahme, 1.000 € pro Jahr frei'
+    $('taxHint').textContent = s.taxMode === 'mix' ? 'Zwei ETFs: 26,375 % auf den Gewinnanteil jeder Entnahme; 30 % Teilfreistellung beim Aktienteil, keine bei Anleihen; 1.000 € pro Jahr frei'
+      : s.taxMode === 'etf' ? 'Aktien-ETF: 26,375 % auf 70 % des Gewinnanteils jeder Entnahme, 1.000 € pro Jahr frei'
       : s.taxMode === 'annual' ? 'Zinsen: jedes Jahr 26,375 % über 1.000 € Freibetrag' : 'Nach einem Jahr Haltedauer steuerfrei';
     $('mcHint').textContent = c.histOn ? 'Im Modus „Echte Geschichte“ ausgesetzt: Dort siehst du einen echten Verlauf.' : `250 zufällige Verläufe mit typischer Schwankung (±${pp(s.vol)} pro Jahr). Deine Crash-Folge bleibt dabei außen vor.`;
+
+    // Ausgangslage
+    const pen = pension(s), F0 = c.F(saveM);
+    $('v_salary').textContent = eur(s.salary); $('i_salary').value = s.salary;
+    $('v_grvSince').textContent = s.grvSince + ' Jahre'; $('i_grvSince').value = s.grvSince;
+    $('v_target').textContent = `${s.target} % vom Netto (${eur(pen.net0 * s.target / 100)})`; $('i_target').value = s.target;
+    $('grvSinceField').hidden = !s.grv;
+    $('sitNet').textContent = eur(pen.net0);
+    $('sitPenLbl').textContent = `Gesetzliche Rente ab ${pen.retireAge}, netto`;
+    $('sitPen').textContent = s.grv ? eur(pen.net) : '–';
+    $('sitPenSub').textContent = s.grv ? `In heutiger Kaufkraft. Nominal im Jahr ${pen.retireYear}: ${eur(pen.net * F0)} netto, ${eur(pen.gross * F0)} brutto. Grundlage: ${pen.ep.toLocaleString('de-DE', { maximumFractionDigits: 1 })} Rentenpunkte aus ${pen.years} Beitragsjahren.`
+      : 'Ohne gesetzliche Rente musst du dein Einkommen im Alter vollständig selbst aufbauen (oder hast eine Pension bzw. ein Versorgungswerk).';
+    const gap = Math.max(0, Math.round(pen.net0 * s.target / 100 - pen.net));
+    $('sitGap').textContent = eur(gap) + ' pro Monat';
+    const need = recommend(gap), floor10 = Math.ceil(pen.net0 * 0.10 / 5) * 5;
+    const rec = need === null ? null : Math.max(need, floor10);
+    $('sitRate').textContent = rec === null ? 'über 3.000 €' : eur(rec) + ' pro Monat';
+    $('sitRateSub').textContent = rec === null ? 'Selbst mit 3.000 € im Monat reicht es nicht bis zum gewählten Alter. Spare länger, plane eine kürzere Entnahme oder ein niedrigeres Ziel.'
+      : `${Math.round(rec / pen.net0 * 100)} % deines Nettos. ` + (need === 0 ? 'Deine gesetzliche Rente deckt dein Wunsch-Einkommen rechnerisch bereits. ' : `Rechnerisch reichen ${eur(need)}, um ab ${pen.retireAge} bis ${s.endAge} jeden Monat ${eur(gap)} (heutige Kaufkraft) zu entnehmen. `) +
+        (rec > need ? 'Wir empfehlen trotzdem mindestens 10 % vom Netto als Puffer: Das Rentenniveau ist nur bis 2031 gesichert, Lücken im Lebenslauf kosten Rentenpunkte, und Märkte liefern nicht immer den Durchschnitt.' : 'Das liegt über der Faustregel von 10–15 % vom Netto.');
+    $('sitApply').hidden = rec === null;
+    // Gesamteinkommen im Alter
+    const wUse = Math.min(s.w, c.toEnd);
+    $('totPen').textContent = s.grv ? eur(pen.net) : '–';
+    $('totW').textContent = eur(s.w);
+    $('totSum').textContent = eur((s.grv ? pen.net : 0) + s.w);
+    $('totSub').textContent = `In heutiger Kaufkraft. Nominal im Jahr ${pen.retireYear}: ${eur(((s.grv ? pen.net : 0) + s.w) * F0)}. Dein Wunsch: ${eur(pen.net0 * s.target / 100)}.` +
+      (s.w > c.toEnd ? ` Achtung: Die Entnahme von ${eur(s.w)} reicht nicht bis ${s.endAge}, dauerhaft möglich sind ${eur(Math.floor(wUse / 10) * 10)}.` : '');
 
     // Echte Geschichte
     const hk = histSeries(s);

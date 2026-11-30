@@ -54,14 +54,14 @@
       <div class="stack-s">
         <div class="step">Dein Gehalt</div>
         <label class="kpi-label" for="salary">Monatliches Bruttogehalt</label>
-        <div class="salary"><input id="salary" type="number" min="604" max="50000" step="50" value="4000" inputmode="numeric"><span style="font-size:18px;color:var(--dim)">€</span></div>
-        <input id="salaryRange" type="range" min="604" max="15000" step="50" value="4000" aria-label="Bruttogehalt">
+        <div class="salary"><input id="salary" type="number" min="604" max="50000" step="10" value="4330" inputmode="numeric"><span style="font-size:18px;color:var(--dim)">€</span></div>
+        <input id="salaryRange" type="range" min="604" max="15000" step="10" value="4330" aria-label="Bruttogehalt">
         <div class="pills" id="hints"></div>
       </div>
       <div class="divider"></div>
       <button class="toggle" id="tKids" type="button"><span class="track"></span><span><span class="t1">Ich habe Kinder</span><span class="t2">Kein Kinderlosenzuschlag in der Pflegeversicherung (0,6 %). Abschläge ab dem 2. Kind unter 25 und Sachsens Sonderregel sind nicht berücksichtigt.</span></span></button>
       <button class="toggle" id="tChurch" type="button"><span class="track"></span><span><span class="t1">Kirchensteuer</span><span class="t2">9 % der Lohnsteuer (in Bayern und Baden-Württemberg 8 %)</span></span></button>
-      <p class="note">Gerechnet wird wie auf der Lohnabrechnung: Steuerklasse I, gesetzlich versichert, durchschnittlicher Zusatzbeitrag der Krankenkasse (2,9 %). Abweichungen von wenigen Euro sind normal. Minijobs bis 603 € sind nicht abgebildet.</p>
+      <p class="note">Voreingestellt ist das Durchschnittsentgelt 2026 (51.944 € im Jahr, rund 4.330 € im Monat): Damit bekommst du genau einen Rentenpunkt pro Jahr. Gerechnet wird wie auf der Lohnabrechnung: Steuerklasse I, gesetzlich versichert, durchschnittlicher Zusatzbeitrag der Krankenkasse (2,9 %). Abweichungen von wenigen Euro sind normal. Minijobs bis 603 € sind nicht abgebildet.</p>
     </div>
 
     <div class="stack" style="gap:20px;min-width:0">
@@ -209,7 +209,7 @@
   const { $, esc, eur, eur2, pct } = U;
 
   const { P, calc } = TAX;
-  const state = { salary: 4000, kids: false, church: false, spend: 85 };
+  const state = { salary: 4330, kids: false, church: false, spend: 85 };
 
   // ── Rendern ────────────────────────────────────────────────────────────────
   const COL = { agsv: '#A0573F', ansv: '#C98B6B', tax: '#B4432F', soli: '#8E3322', church: '#6E3A2E', net: '#1F5C4A' };
@@ -373,14 +373,14 @@
   inp.addEventListener('input', () => { if (Number(inp.value) >= 604) setSalary(inp.value); });
   inp.addEventListener('change', () => setSalary(inp.value));
   rng.addEventListener('input', () => setSalary(rng.value));
-  $('hints').innerHTML = [2000, 3000, 4000, 5000, 7000, 10000].map(v => `<button class="pill" type="button" data-v="${v}" aria-pressed="false">${U.num(v)} €</button>`).join('');
+  $('hints').innerHTML = [2000, 3000, 4330, 5500, 7000, 10000].map(v => `<button class="pill" type="button" data-v="${v}" aria-pressed="false"${v === 4330 ? ' title="Durchschnittsentgelt 2026 laut Rentenversicherung"' : ''}>${U.num(v)} €${v === 4330 ? ' (Ø)' : ''}</button>`).join('');
   $('hints').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) setSalary(b.dataset.v); });
   U.toggle($('tKids'), () => state.kids, v => { state.kids = v; render(); });
   U.toggle($('tChurch'), () => state.church, v => { state.church = v; render(); });
   $('spend').addEventListener('input', e => { state.spend = Number(e.target.value); render(); });
 
   renderInflation();
-  setSalary(4000);
+  setSalary(4330);
 })();
 </script>
 </body>

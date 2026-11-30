@@ -489,7 +489,7 @@
   // ── Sparplan-Simulation ────────────────────────────────────────────────────
   const KEYS = ['gold', 'bond', 'immo', 'btc']; // Reihenfolge wie A[1..4]
   const saved = SIM.load();
-  const sp = { start: 10000, rate: 300, dyn: 2, years: 25, inf: 2, crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mode: 'mc', mcSeed: 20261130, histStart: 2000 };
+  const sp = { start: 5000, rate: 300, dyn: 2, years: 37, inf: 2, crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mode: 'mc', mcSeed: 20261130, histStart: 2000 };
   if (saved) {
     ['start', 'rate', 'dyn', 'years', 'inf', 'seed', 'startAge', 'endAge'].forEach(k => { if (typeof saved[k] === 'number' && isFinite(saved[k])) sp[k] = saved[k]; });
     if (saved.crashMode === 'manual' || saved.crashMode === 'random') sp.crashMode = saved.crashMode;
