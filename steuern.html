@@ -84,7 +84,7 @@
       <div class="divider"></div>
       <button class="toggle" id="tKids" type="button"><span class="track"></span><span><span class="t1">Ich habe Kinder</span><span class="t2">Kein Kinderlosenzuschlag in der Pflegeversicherung (0,6 %). Abschläge ab dem 2. Kind unter 25 und Sachsens Sonderregel sind nicht berücksichtigt.</span></span></button>
       <button class="toggle" id="tChurch" type="button"><span class="track"></span><span><span class="t1">Kirchensteuer</span><span class="t2">9 % der Lohnsteuer (in Bayern und Baden-Württemberg 8 %)</span></span></button>
-      <p class="note">Voreingestellt ist das Durchschnittsentgelt 2026 (51.944 € im Jahr, rund 4.330 € im Monat): Damit bekommst du genau einen Rentenpunkt pro Jahr. Gerechnet wird wie auf der Lohnabrechnung: Steuerklasse I, gesetzlich versichert, durchschnittlicher Zusatzbeitrag der Krankenkasse (2,9 %). Abweichungen von wenigen Euro sind normal. Minijobs bis 603 € sind nicht abgebildet.</p>
+      <p class="note">Voreingestellt ist das Durchschnittsentgelt 2026 (51.944 € im Jahr, rund 4.330 € im Monat): Damit bekommst du genau einen Rentenpunkt pro Jahr. Gerechnet wird wie auf der Lohnabrechnung<sup class="ref"><a href="#q2">[2]</a></sup>: Steuerklasse I, gesetzlich versichert, durchschnittlicher Zusatzbeitrag der Krankenkasse (2,9 %). Abweichungen von wenigen Euro sind normal. Minijobs bis 603 € sind nicht abgebildet.</p>
     </div>
 
     <div class="stack" style="gap:20px;min-width:0">
@@ -129,7 +129,7 @@
         <h2>Warum die Kurve Knicke hat</h2>
         <p class="sub">Bis zur <strong>Beitragsbemessungsgrenze</strong> zahlst du auf jeden Euro Sozialabgaben. Darüber nicht mehr: 2026 liegt die Grenze bei <span id="bbgKV"></span> im Monat für Kranken- und Pflegeversicherung und bei <span id="bbgRV"></span> für Rente und Arbeitslosenversicherung.<sup class="ref"><a href="#q3">[3]</a></sup></p>
         <p class="sub">Gleichzeitig steigt der Steuersatz mit dem Einkommen: von 14 % auf den ersten steuerpflichtigen Euro bis 42 % ab einem zu versteuernden Einkommen von 69.879 € im Jahr.<sup class="ref"><a href="#q1">[1]</a></sup> Weil Sozialabgaben steuerlich absetzbar sind, ist die Steuerlast auf den nächsten Brutto-Euro etwas geringer als der Steuersatz.</p>
-        <p class="sub">Zwei Sonderfälle machen weitere Knicke: Im <strong>Midijob-Bereich</strong> bis 2.000 € steigen deine Beiträge schneller als dein Lohn. Und zwischen etwa 7.000 und 11.000 € im Monat wird der <strong>Solidaritätszuschlag</strong> schrittweise eingeführt: Dort kostet jeder zusätzliche Euro rund 5 Cent extra.<sup class="ref"><a href="#q4">[4]</a></sup></p>
+        <p class="sub">Zwei Sonderfälle machen weitere Knicke: Im <strong>Midijob-Bereich</strong> bis 2.000 € steigen deine Beiträge schneller als dein Lohn.<sup class="ref"><a href="#q5">[5]</a></sup> Und zwischen etwa 7.700 und 11.300 € im Monat wird der <strong>Solidaritätszuschlag</strong> schrittweise eingeführt: Dort kostet jeder zusätzliche Euro rund 5 Cent extra.<sup class="ref"><a href="#q4">[4]</a></sup></p>
         <p class="sub">Das Ergebnis: Schon mittlere Einkommen geben vom nächsten Euro fast die Hälfte ab, die höchste Belastung liegt knapp unter der Rentengrenze. Erst bei sehr hohen Gehältern sinkt sie wieder etwas.</p>
       </div>
       <div class="soft stack-s">
@@ -187,7 +187,7 @@
       <div class="stack-s">
         <div class="step">Beim Ausgeben</div>
         <h2>Und dann kommt die Mehrwertsteuer</h2>
-        <p class="sub">Steckt in einem Preis 19 % Mehrwertsteuer, gehen von jedem Euro 15,97 Cent an den Staat. Lebensmittel und Bücher haben 7 %, die Kaltmiete ist steuerfrei.<sup class="ref"><a href="#q10">[10]</a></sup> Über alle Ausgaben eines typischen Haushalts liegt der Anteil grob bei 10 bis 12 Cent je Euro. Wir rechnen mit 11 Cent.</p>
+        <p class="sub">Steckt in einem Preis 19 % Mehrwertsteuer, gehen von jedem Euro 15,97 Cent an den Staat. Lebensmittel und Bücher haben 7 %, die Kaltmiete ist steuerfrei.<sup class="ref"><a href="#q10">[10]</a></sup> Über alle Ausgaben außer der Miete (Lebensmittel, Kleidung, Energie, Freizeit, aber auch steuerfreie Posten wie Versicherungen) rechnen wir mit rund 14 Cent je Euro, einer eigenen Schätzung.</p>
       </div>
       <div class="field">
         <div class="between"><span class="lbl">So viel deines Nettos gibst du aus</span><span class="val" id="spendLbl"></span></div>
@@ -196,11 +196,11 @@
       <div class="field">
         <div class="between"><span class="lbl">Davon Miete (kalt plus Nebenkosten ohne Heizung)</span><span class="val" id="rentLbl"></span></div>
         <input type="range" id="rent" min="0" max="60" step="1" value="28">
-        <span class="small">Mieterhaushalte zahlen im Schnitt 27,9 % ihres Nettoeinkommens, Alleinlebende 32,7 %.<sup class="ref"><a href="#q19">[19]</a></sup> Die Miete ist von der Mehrwertsteuer befreit. Wohnst du im eigenen Haus ohne Kredit, stell 0 % ein.</span>
+        <span class="small">Mieterhaushalte zahlen im Schnitt 27,9 % ihres Nettoeinkommens, Alleinlebende 32,7 %.<sup class="ref"><a href="#q19">[19]</a></sup> Die Miete ist von der Mehrwertsteuer befreit, darum rechnen wir die Mehrwertsteuer nur auf die übrigen Ausgaben. Wohnst du im eigenen Haus ohne Kredit, stell 0 % ein.</span>
       </div>
       <div class="soft stack-s">
         <div class="between"><span class="sub">Darin enthaltene Mehrwertsteuer</span><span class="num" style="font-weight:600" id="vatM"></span></div>
-        <div class="between"><span class="sub">Was du dir tatsächlich kaufst oder sparst</span><span class="num green" style="font-weight:600" id="vatRest"></span></div>
+        <div class="between"><span class="sub">Bleibt nach Mehrwert- und Verbrauchsteuern</span><span class="num green" style="font-weight:600" id="vatRest"></span></div>
       </div>
     </div>
     <div class="soft stack" style="align-self:start">
@@ -486,7 +486,7 @@
     { name: 'Zinsen und Schulden', short: 'Zinsen', mrd: 33.65, note: 'davon 30,3 Mrd. € Zinsen',
       text: 'Der Bund hat rund 1,9 Billionen Euro Schulden (einschließlich Sondervermögen). Dafür zahlt er Zinsen an die Käufer seiner Anleihen, also an Banken, Versicherungen, Fonds und Sparer im In- und Ausland. Getilgt wird praktisch nicht: Fällige Anleihen werden mit neuen ersetzt. Dazu kommen Ausgaben, wenn der Bund für Bürgschaften einspringen muss.',
       items: [['Zinsen auf Bundesanleihen', 20.14], ['Zinsen auf Bundesobligationen', 3.19], ['Zinsen auf Schatzanweisungen', 2.43], ['Übrige Zinsen', 2.25], ['Unverzinsliche Schatzanweisungen (Abschlag)', 1.60], ['Zinsen für Kredite des Sondervermögens Infrastruktur', 0.67], ['Bürgschaften und Garantien', 3.37]],
-      fact: '2021 zahlte der Bund nur 3,9 Mrd. € Zinsen, weil die Zinsen damals bei null lagen. 2026 sind es 30,2 Mrd. €. Die Finanzplanung rechnet für 2030 mit 80,7 Mrd. €.', src: EPL(32) },
+      fact: '2021 zahlte der Bund nur 3,9 Mrd. € Zinsen, weil die Zinsen bei null lagen und er beim Verkauf neuer Anleihen Aufgelder (Agio) einnahm, die die Zinsausgaben senkten. 2026 sind es 30,3 Mrd. €. Die Finanzplanung rechnet für 2030 mit 80,7 Mrd. €.', src: EPL(32) },
     { name: 'Verkehr', mrd: 27.90, note: 'plus 22 Mrd. € aus dem Sondervermögen Infrastruktur',
       text: 'Autobahnen und Bundesstraßen, Schienen, Wasserstraßen und Zuschüsse für Bus und Bahn in den Gemeinden. Ein großer Teil ist aber keine Investition: Knapp 6 Mrd. € gehen an das Bundeseisenbahnvermögen, das vor allem die Pensionen früherer Bahnbeamter zahlt. Die Sanierung des Schienennetzes läuft 2026 fast ganz über das Sondervermögen Infrastruktur (22 Mrd. € für Verkehr).',
       items: [['Bundesfernstraßen und Autobahn GmbH', 10.81], ['Bundeseisenbahnvermögen (v. a. Pensionen)', 5.98], ['Wasserstraßen und Schifffahrtsverwaltung', 2.93], ['Schienenwege (Neubau und Ausbau)', 2.69], ['Bus und Bahn in den Gemeinden', 2.04]],
@@ -552,7 +552,7 @@
   const CO2 = 65; // €/t, Preis 2026 im nationalen Emissionshandel
   const DAILY = [
     { id: 'km', label: 'Autofahren (Benziner, km im Jahr)', tname: 'Energiesteuer und CO₂-Preis auf Benzin', min: 0, max: 30000, step: 1000, def: 12000, fmt: v => U.num(v) + ' km',
-      tax: v => v * 0.07 * (0.6545 + CO2 * 2.4 / 1000), how: v => `${U.num(v * 0.07)} l bei 7 l/100 km · 65,45 ct Energiesteuer + ${(CO2 * 0.24).toLocaleString('de-DE', { maximumFractionDigits: 1 })} ct CO₂-Preis je Liter` },
+      tax: v => v * 0.07 * (0.596 + CO2 * 2.4 / 1000), how: v => `${U.num(v * 0.07)} l bei 7 l/100 km · im Schnitt 59,6 ct Energiesteuer + ${(CO2 * 0.24).toLocaleString('de-DE', { maximumFractionDigits: 1 })} ct CO₂-Preis je Liter` },
     { id: 'gas', label: 'Heizen mit Gas (kWh im Jahr)', tname: 'Energiesteuer und CO₂-Preis auf Erdgas', min: 0, max: 30000, step: 1000, def: 10000, fmt: v => U.num(v) + ' kWh',
       tax: v => v * (0.0055 + CO2 * 0.000201), how: () => `0,55 ct Energiesteuer + ${(CO2 * 0.0201).toLocaleString('de-DE', { maximumFractionDigits: 1 })} ct CO₂-Preis je kWh` },
     { id: 'strom', label: 'Strom (kWh im Jahr)', tname: 'Stromsteuer', min: 0, max: 8000, step: 250, def: 2500, fmt: v => U.num(v) + ' kWh',
@@ -570,7 +570,7 @@
     { id: 'sekt', label: 'Sekt (Flaschen im Jahr)', tname: 'Schaumweinsteuer', min: 0, max: 30, step: 1, def: 4, fmt: v => String(v),
       tax: v => v * 1.02, how: () => '1,02 € je 0,75-l-Flasche' },
   ];
-  const DAILY_NOTE = 'Sätze 2026, ohne Mehrwertsteuer (die steckt schon im Abschnitt oben). Beim Benzin gilt der Regelsatz von 65,45 ct; von Mai bis Juni und von Oktober bis Dezember 2026 war er vorübergehend auf 51,41 ct gesenkt. Der CO₂-Preis (65 € je Tonne) ist formal keine Steuer, sondern der Preis für Emissionszertifikate, den die Händler weitergeben; je Liter Benzin rund 15,6 ct, je kWh Gas rund 1,3 ct (eigene Rechnung). Nicht eingerechnet: Kfz-Steuer (je nach Auto), Alkohol- und Lotteriesteuer und der Rundfunkbeitrag (18,36 € im Monat), der keine Steuer ist.<sup class="ref"><a href="#q14">[14]</a></sup>';
+  const DAILY_NOTE = 'Sätze 2026, ohne Mehrwertsteuer (die steckt schon im Abschnitt oben). Beim Benzin gilt der Regelsatz von 65,45 ct je Liter; von Mai bis Juni und von Oktober bis Dezember 2026 ist er vorübergehend auf 51,41 ct gesenkt. Im Jahresschnitt 2026 sind das 59,6 ct, ab 2027 wieder 65,45 ct. Der CO₂-Preis (65 € je Tonne) ist formal keine Steuer, sondern der Preis für Emissionszertifikate, den die Händler weitergeben; je Liter Benzin rund 15,6 ct, je kWh Gas rund 1,3 ct (eigene Rechnung). Nicht eingerechnet: Kfz-Steuer (je nach Auto), Alkohol- und Lotteriesteuer und der Rundfunkbeitrag (18,36 € im Monat), der keine Steuer ist.<sup class="ref"><a href="#q14">[14]</a></sup>';
   // Steuereinnahmen 2025, Mrd. € (BMF, Destatis)
   const RV_COL = '#B4432F';
   const REVENUE = [
@@ -595,7 +595,7 @@
     ['Kaffeesteuer', 1.04, '', RV_COL],
     ['Feuerschutzsteuer', 0.77, '', RV_COL],
     ['Biersteuer', 0.54, '', RV_COL],
-    ['Hundesteuer', 0.43, '', RV_COL],
+    ['Hundesteuer', 0.43, 'für die Gemeinden'],
     ['Schaumweinsteuer', 0.37, 'seit 1902', RV_COL],
   ];
   const REVENUE_NOTE = 'Kassenmäßige Einnahmen 2025 in Mrd. €. Rot: Verbrauch- und Verkehrsteuern, die du beim Einkaufen mitbezahlst. Insgesamt nahm der Staat 2025 989,8 Mrd. € Steuern ein, 4,4 % mehr als 2024.<sup class="ref"><a href="#q13">[13]</a></sup>';
@@ -608,10 +608,11 @@
   const VPI = [[1999, 74.5], [2004, 80.2], [2008, 86.9], [2012, 91.7], [2016, 95.0], [2020, 100], [2022, 110.2], [2024, 119.3], [2025, 121.9]];
   const M3 = [[1999, 4.67], [2004, 6.54], [2008, 9.40], [2012, 9.79], [2016, 11.38], [2020, 14.47], [2022, 16.05], [2024, 16.76], [2025, 17.19]];
   const M3_NOTE = 'Bestand jeweils im Dezember, in Billionen Euro, saisonbereinigt (EZB). M3 umfasst Bargeld, Girokonten, Tages- und Festgeld und kurzfristige Geldmarktpapiere. Seit 1999 ist M3 auf das 3,7-Fache gewachsen; ein Teil davon kommt daher, dass neue Länder den Euro eingeführt haben. Oktober 2026: 17,8 Billionen Euro.<sup class="ref"><a href="#q16">[16]</a></sup>';
+  const REF16 = '<sup class="ref"><a href="#q16">[16]</a></sup>';
   const INF_CAUSES = [
-    ['Mehr Geld im Umlauf', 'In der Corona-Zeit nahm der Bund von 2020 bis 2022 gut 460 Mrd. € neue Kredite auf. Die Europäische Zentralbank kaufte in ihrem Notfallprogramm Anleihen für netto 1,72 Billionen Euro und schuf das Geld dafür neu. Wächst die Geldmenge schneller als die Menge an Waren und Leistungen, steigen auf Dauer die Preise.'],
-    ['Teure Energie, knappe Waren', 'Nach Corona fehlten Chips, Container und Vorprodukte. Nach dem russischen Angriff auf die Ukraine 2022 stiegen die Preise für Gas, Strom und Öl stark. Im Oktober 2022 lag die Inflation in Deutschland bei 8,8 % (Verbraucherpreisindex nach heutiger Berechnung; ursprünglich gemeldet: 10,4 %).'],
-    ['Was umstritten ist', 'Wie viel davon an der Geldpolitik lag und wie viel an Energie und Lieferketten, ist unter Ökonomen umstritten. Manche, etwa Jeff Booth („The Price of Tomorrow“, 2020), argumentieren: Technik macht vieles billiger, Solarstrom kostet weltweit rund 90 % weniger als 2010, ein Landwirt ernährt heute 139 statt 10 Menschen (1950). Ohne Geldmengenwachstum würden Preise eher sinken. Notenbanken halten dagegen: Leicht steigende Preise (Ziel 2 %) schützen vor Krisen mit fallenden Preisen und Löhnen.'],
+    ['Mehr Geld im Umlauf', 'In der Corona-Zeit nahm der Bund von 2020 bis 2022 gut 460 Mrd. € neue Kredite auf. Die Europäische Zentralbank kaufte in ihrem Notfallprogramm Anleihen für netto 1,72 Billionen Euro und schuf das Geld dafür neu. Wächst die Geldmenge schneller als die Menge an Waren und Leistungen, steigen auf Dauer die Preise.' + REF16],
+    ['Teure Energie, knappe Waren', 'Nach Corona fehlten Chips, Container und Vorprodukte. Nach dem russischen Angriff auf die Ukraine 2022 stiegen die Preise für Gas, Strom und Öl stark. Im Oktober 2022 lag die Inflation in Deutschland bei 8,8 % (Verbraucherpreisindex nach heutiger Berechnung; ursprünglich gemeldet: 10,4 %).<sup class="ref"><a href="#q11">[11]</a></sup>'],
+    ['Was umstritten ist', 'Wie viel davon an der Geldpolitik lag und wie viel an Energie und Lieferketten, ist unter Ökonomen umstritten. Manche, etwa Jeff Booth („The Price of Tomorrow“, 2020), argumentieren: Technik macht vieles billiger, Solarstrom kostet weltweit rund 90 % weniger als 2010, ein Landwirt ernährt heute 139 statt 10 Menschen (1950). Ohne Geldmengenwachstum würden Preise eher sinken. Notenbanken halten dagegen: Leicht steigende Preise (Ziel 2 %) schützen vor Krisen mit fallenden Preisen und Löhnen.' + REF16],
   ];
   const INF_OUTRO = 'Wer seine Kaufkraft erhalten will, braucht Anlagen, die mehr bringen als die Inflation. Das geht nicht ohne Schwankungen. Was mit einem Sparplan möglich ist, zeigt der <a href="vermoegen.html">Vermögensrechner</a>; wie man mischt, damit man Krisen aushält, der <a href="portfolio.html">Portfolio-Mix</a>.';
 
@@ -622,8 +623,8 @@
     { tag: 'seit 2025 · über 12 Jahre', amount: '500 Mrd. €', title: 'Sondervermögen Infrastruktur und Klimaneutralität', text: '300 Mrd. € für Bundesprojekte wie Schiene, Brücken, Krankenhäuser und Digitalisierung, 100 Mrd. € für die Länder, 100 Mrd. € für den Klima- und Transformationsfonds. 2026 fließen 58,1 Mrd. €.', perHead: 500e9 / 83.5e6 },
     { tag: 'seit März 2025 · ohne Obergrenze', amount: 'über 1 % des BIP', title: 'Ausnahme für Verteidigung', text: 'Ausgaben für Verteidigung, Zivilschutz, Nachrichtendienste und die Hilfe für die Ukraine dürfen über Kredite bezahlt werden, soweit sie 1 % der Wirtschaftsleistung übersteigen. 2026 sind das 57,6 Mrd. € Kredite, für 2030 plant der Bund 151,8 Mrd. €.' },
   ];
-  const OUT_EXTRA_INTEREST = 80.7 - 30.2;
-  const OUT_INTEREST_TEXT = 'Mehr Schulden bedeuten mehr Zinsen: 2021 zahlte der Bund 3,9 Mrd. € Zinsen, 2026 sind es 30,2 Mrd. €, für 2030 plant er 80,7 Mrd. €. Das sind gut 50 Mrd. € mehr als heute.<sup class="ref"><a href="#q17">[17]</a></sup>';
+  const OUT_EXTRA_INTEREST = 80.7 - 30.3;
+  const OUT_INTEREST_TEXT = 'Mehr Schulden bedeuten mehr Zinsen: 2021 zahlte der Bund 3,9 Mrd. € Zinsen, 2026 sind es 30,3 Mrd. €, für 2030 plant er 80,7 Mrd. €. Das sind gut 50 Mrd. € mehr als heute.<sup class="ref"><a href="#q17">[17]</a></sup>';
   const EU = {
     text: 'Deutschland zahlt mehr in den EU-Haushalt ein, als es zurückbekommt: 2024 netto 13,1 Mrd. € (operativer Haushaltssaldo nach der Methode der EU-Kommission; die Bundesbank kommt mit anderer Abgrenzung auf rund 18 Mrd. €). Deutschland ist damit der größte Nettozahler. Was dieser Saldo nicht zeigt: Die exportstarke deutsche Wirtschaft profitiert vom Binnenmarkt.<sup class="ref"><a href="#q18">[18]</a></sup>',
     kpis: [['Zahlungen an die EU 2024', '31,4 Mrd. €', 'red'], ['EU-Ausgaben in Deutschland', '12,6 Mrd. €', 'green'], ['Nettobeitrag', '13,1 Mrd. €']],
@@ -675,8 +676,8 @@
   };
   const TRENDS = [
     ['Rente', 'Die Zahlungen des Bundes an die Rentenversicherung steigen von 127,4 Mrd. € (2026) auf 164,5 Mrd. € (2030), weil die Babyboomer in Rente gehen. Das Rentenniveau ist bis 2031 bei 48 % festgeschrieben; die Mehrkosten trägt der Bund.'],
-    ['Zinsen', 'Von 3,9 Mrd. € (2021) über 30,2 Mrd. € (2026) auf geplante 80,7 Mrd. € (2030). Jeder Euro für Zinsen fehlt für andere Aufgaben.'],
-    ['Verteidigung', 'Deutschland gibt 2026 rund 2,7 % seiner Wirtschaftsleistung für Kernverteidigung aus. Bis 2029 sollen es 3,5 % sein, so wie bei der NATO zugesagt. Der Verteidigungsetat soll bis 2030 auf 183,7 Mrd. € steigen.'],
+    ['Zinsen', 'Von 3,9 Mrd. € (2021) über 30,3 Mrd. € (2026) auf geplante 80,7 Mrd. € (2030). Jeder Euro für Zinsen fehlt für andere Aufgaben.'],
+    ['Verteidigung', 'Deutschland gibt 2026 rund 2,7 % seiner Wirtschaftsleistung für Kernverteidigung aus. Bis 2029 sollen es 3,5 % sein; zugesagt hat Deutschland das bei der NATO für spätestens 2035. Der Verteidigungsetat soll bis 2030 auf 183,7 Mrd. € steigen.'],
     ['Schulden insgesamt', 'Bund, Länder, Gemeinden und Sozialversicherung hatten Ende 2025 zusammen 2.838 Mrd. € Schulden, 63,5 % der Wirtschaftsleistung (2024: 62,2 %). Die EU-Regeln sehen höchstens 60 % vor.'],
     ['Was 2027 kommt', 'Beschlossen: Die Tabaksteuer steigt ab 2027 schrittweise. Geplant: Die Stromsteuer für alle soll 2027 auf den EU-Mindestsatz sinken, die Alkoholsteuer um 20 % steigen. Der Haushalt 2027 sieht 123 Mrd. € neue Kredite vor.<sup class="ref"><a href="#q15">[15]</a></sup>'],
     ['Steuereinnahmen', 'Der Staat nimmt jedes Jahr mehr ein: 2025 waren es 989,8 Mrd. €, 4,4 % mehr als 2024. Ein Grund ist die kalte Progression: Wenn Löhne nur mit der Inflation steigen, rutscht man trotzdem in höhere Steuersätze, soweit der Tarif nicht angepasst wird.'],
@@ -685,12 +686,16 @@
 
   // ── Geldfluss (Sankey) ──────────────────────────────────────────────────────
   const SPLIT = { bund: 0.425, land: 0.425, gem: 0.15 }; // Lohnsteuer-Verteilung, Art. 106 GG / § 1 GemFinRefG
+  // Ausgaben pro Monat: Miete (mehrwertsteuerfrei), Mehrwertsteuer auf den Rest, Verbrauchsteuern aus dem Alltag
+  const VAT_Q = 0.14; // MwSt-Anteil an Ausgaben ohne Miete: Mischung aus 19 %, 7 % und steuerfreien Ausgaben (eigene Schätzung)
+  function spending(c) {
+    const net = c.net / 12, spend = net * state.spend / 100, rent = Math.min(net * state.rent / 100, spend);
+    const vat = (spend - rent) * VAT_Q, exc = Math.min(dailyMonthly(), Math.max(0, spend - rent - vat));
+    return { net, spend, rent, vat, exc, buy: spend - rent - vat - exc, save: net - spend };
+  }
   function renderSankey(c) {
     const m = v => v / 12, sv = c.sv;
-    const net = m(c.net), spend = net * state.spend / 100, vat = spend * VAT_EFF;
-    // Miete (bruttokalt) ist Teil der Ausgaben; die durchschnittliche MwSt-Quote von 11 % berücksichtigt schon, dass Miete steuerfrei ist
-    const rent = Math.min(net * state.rent / 100, Math.max(0, spend - vat));
-    const exc = Math.min(dailyMonthly(), Math.max(0, spend - vat - rent));
+    const { net, spend, rent, vat, exc } = spending(c);
     const cols = [
       [{ id: 'labor', label: 'Arbeitskosten', v: m(c.labor), col: '#18202B' }],
       [
@@ -793,7 +798,9 @@
     items.sort((a, b) => b.v - a.v);
     const sum = items.reduce((a, b) => a + b.v, 0);
     $('tmTotal').textContent = fmtMrd(sum);
-    const TW = 1000, TH = 440, rects = squarify(items, 0, 0, TW, TH); // im Seitenverhältnis der Fläche rechnen, dann in Prozent
+    // im tatsächlichen Seitenverhältnis der Fläche rechnen (am Handy fast quadratisch), dann in Prozent
+    const box = $('treemap').getBoundingClientRect ? $('treemap').getBoundingClientRect() : null;
+    const TW = box && box.width > 0 ? box.width : 1000, TH = box && box.height > 0 ? box.height : 440, rects = squarify(items, 0, 0, TW, TH);
     $('treemap').innerHTML = rects.map(r => {
       const e = r.it, small = r.w < 150 || r.h < 95, tiny = r.w < 70 || r.h < 45;
       r = { it: e, x: r.x / TW * 100, y: r.y / TH * 100, w: r.w / TW * 100, h: r.h / TH * 100 };
@@ -832,13 +839,12 @@
   function closeModal() { $('modal').hidden = true; document.body.classList.remove('modal-open'); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
 
   // ── Mehrwertsteuer ──────────────────────────────────────────────────────────
-  const VAT_EFF = 0.11;
   function renderVat(c) {
-    const net = c.net / 12, spend = net * state.spend / 100, vat = spend * VAT_EFF, exc = Math.min(dailyMonthly(), Math.max(0, spend - vat));
+    const { net, spend, rent, vat, exc } = spending(c);
     $('spendLbl').textContent = `${state.spend} % · ${eur(spend)}`;
-    $('rentLbl').textContent = `${state.rent} % · ${eur(Math.min(net * state.rent / 100, spend))}`;
+    $('rentLbl').textContent = `${state.rent} % · ${eur(rent)}${rent < net * state.rent / 100 - 0.5 ? ' (mehr gibst du nicht aus)' : ''}`;
     $('vatM').textContent = eur(vat) + ' / Monat';
-    $('vatRest').textContent = eur(net - vat) + ' / Monat';
+    $('vatRest').textContent = eur(net - vat - exc) + ' / Monat';
     const labor = c.labor / 12, keep = (net - vat - exc) / labor;
     $('keep').textContent = Math.round(keep * 100) + ' €';
     $('keepBar').innerHTML = `<div style="width:${(1 - keep) * 100}%;background:#B4432F">Staat ${Math.round((1 - keep) * 100)} %</div><div style="width:${keep * 100}%;background:#1F5C4A">du ${Math.round(keep * 100)} %</div>`;
@@ -885,10 +891,10 @@
       for (let mo = 0; mo < 12; mo++) { V = (V + sv8.rate) * (1 + r); gross = (gross + sv8.rate) * (1 + r); paid += sv8.rate; }
       const gainY = V - V0 - (paid - paid0);
       let base = etf ? Math.max(0, Math.min(V0 * BASISZINS * 0.7, gainY)) * (1 - TFS) : Math.max(0, gainY);
-      const tax = Math.max(0, base - PAUSCH) * ABG;
+      const tax = Math.max(0, base - PAUSCH) * ABG, allowLeft = Math.max(0, PAUSCH - base);
       V -= tax; taxSum += tax; if (etf) taxed += base / (1 - TFS);
-      // beim Verkauf: restlicher Gewinn (abzüglich schon versteuerter Vorabpauschalen)
-      const rest = etf ? Math.max(0, (V - paid - taxed) * (1 - TFS) - PAUSCH) * ABG : 0;
+      // beim Verkauf: restlicher Gewinn (abzüglich schon versteuerter Vorabpauschalen); der Pauschbetrag gilt nur einmal im Jahr
+      const rest = etf ? Math.max(0, (V - paid - taxed) * (1 - TFS) - allowLeft) * ABG : 0;
       const netV = V - rest, defl = Math.pow(1 + sv8.inf / 100, y);
       pts.push({ y, paid, gross, net: netV, real: netV / defl, tax: taxSum + rest });
     }
@@ -917,6 +923,7 @@
       <tr><td>Eingezahlt</td><td class="r">${eur(last.paid)}</td></tr>
       <tr><td>Ertrag vor Steuern</td><td class="r green">+${eur(last.gross - last.paid)}</td></tr>
       <tr><td>Steuern auf den Ertrag${sv8.kind === 'etf' ? ' (inkl. Verkauf)' : ''}</td><td class="r red">−${eur(last.tax)}</td></tr>
+      ${last.gross - last.tax - last.net > 0.5 ? `<tr><td>Entgangene Rendite auf die gezahlten Steuern</td><td class="r red">−${eur(last.gross - last.tax - last.net)}</td></tr>` : ''}
       <tr><td>Kaufkraftverlust durch Inflation</td><td class="r red">−${eur(last.net - last.real)}</td></tr>
       <tr><td style="font-weight:600">In heutiger Kaufkraft</td><td class="r" style="font-weight:600">${eur(last.real)}</td></tr></tbody>`;
     $('saveNote').innerHTML = (sv8.kind === 'etf' ? `Aktien-ETF: 30 % der Erträge sind steuerfrei (Teilfreistellung). Jedes Jahr wird eine kleine Vorabpauschale versteuert (Basiszins ${U.pp(BASISZINS * 100, 2)} × 70 %), der Rest beim Verkauf am Ende.` : 'Zinsen werden jedes Jahr versteuert, soweit sie über dem Sparerpauschbetrag liegen.') +
@@ -1015,7 +1022,18 @@
   const onEu = e => { const el = e.target.closest('[data-eu]'); if (!el) return; if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); } openModal('e' + el.dataset.eu); };
   ['click', 'keydown'].forEach(t => $('outEuSpend').addEventListener(t, onEu));
   $('modal').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
+  document.addEventListener('keydown', e => {
+    if ($('modal').hidden) return;
+    if (e.key === 'Escape') { closeModal(); return; }
+    if (e.key === 'Tab') { // Fokus im Detailfenster halten
+      const f = [...$('modal').querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')];
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  if (typeof window.addEventListener === 'function') { let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (lastC) renderBudget(lastC); }, 150); }); }
   $('tmMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; tmMode = b.dataset.m; [...$('tmMode').children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderBudget(lastC); });
   // Alltag
   $('dailyCtrls').innerHTML = DAILY.map(d => `<label class="field"><div class="between"><span class="lbl">${d.label}</span><span class="val" id="dl_${d.id}"></span></div><input type="range" data-d="${d.id}" min="${d.min}" max="${d.max}" step="${d.step}" value="${d.def}"></label>`).join('');

@@ -155,11 +155,13 @@
       V = (V + c) * (1 + r); paid += c;
       if ((m + 1) % 12 === 0) save.push([(m + 1) / 12, V, paid]);
     }
-    // Steuer bei Entnahme: Gewinnanteil × 70 % × 26,375 % (vereinfacht über den durchschnittlichen Gewinnanteil)
-    const gainShare = V > 0 ? Math.max(0, 1 - paid / V) : 0, taxRate = gainShare * (1 - TFS) * ABG;
     // Gleichbleibende reale Entnahme, die das Kapital in PAYOUT_YEARS Jahren aufbraucht (Rendite läuft weiter)
     const rr = (1 + state.ret / 100) / (1 + i) - 1, n = PAYOUT_YEARS;
     const annReal0 = rr === 0 ? V / n : V * rr / (1 - Math.pow(1 + rr, -n)) / (1 + rr); // vorschüssig
+    // Steuer: Gewinnanteil aller Auszahlungen zusammen (Einzahlungen ÷ Summe der Auszahlungen), davon 70 % mit 26,375 %.
+    // Näherung: gleichmäßig verteilt, ohne Sparerpauschbetrag und Vorabpauschale.
+    let outSum = 0; for (let y = 0; y < n; y++) outSum += annReal0 * Math.pow(1 + i, y);
+    const gainShare = outSum > 0 ? Math.max(0, 1 - paid / outSum) : 0, taxRate = gainShare * (1 - TFS) * ABG;
     const defl = Math.pow(1 + i, Y);
     const payReal = annReal0 / defl / 12 * (1 - taxRate); // Monat, heutige Kaufkraft, nach Steuern
     const out = [[Y, V]]; let W = V;
@@ -190,7 +192,7 @@
 
   function drawChart(sim, Y) {
     const W = 1000, H = 380, L = 70, R = 16, T = 20, B = 34, Ytot = Y + PAYOUT_YEARS;
-    const max = Math.max(...sim.save.map(p => p[1]), 1), st = U.niceStep(max), yMax = st * Math.ceil(max / st);
+    const max = Math.max(...sim.save.map(p => p[1]), ...sim.out.map(p => p[1]), 1), st = U.niceStep(max), yMax = st * Math.ceil(max / st);
     const X = y => L + y / Ytot * (W - L - R), Yv = v => T + (1 - v / yMax) * (H - T - B);
     let g = '';
     for (let v = 0; v <= yMax + 1e-6; v += st) g += `<line x1="${L}" x2="${W - R}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="#EEEBE4"/><text x="${L - 8}" y="${Yv(v) + 4}" font-size="12" fill="#5D6470" text-anchor="end">${U.short(v)}</text>`;
@@ -209,9 +211,9 @@
   }
 
   function renderCatches() {
-    const rv = state.mode === 'rv';
-    $('catchIntro').textContent = rv ? 'Die Rechnung oben sieht für das Depot gut aus. Sie lässt aber Wichtiges weg:' : 'Steuern bezahlen auch Dinge, die du selbst nutzt. Und irgendwoher müsste das Geld kommen:';
-    $('catches').innerHTML = (rv ? CATCH_RV : CATCH_TAX).map(x => `<div class="soft"><h3>${x[0]}</h3><p class="sub">${x[1]}</p></div>`).join('');
+    const m = state.mode, list = m === 'rv' ? CATCH_RV : m === 'tax' ? CATCH_TAX : CATCH_SV.concat(CATCH_RV.slice(0, 4), CATCH_TAX.slice(0, 2));
+    $('catchIntro').textContent = m === 'rv' ? 'Die Rechnung oben sieht für das Depot gut aus. Sie lässt aber Wichtiges weg:' : m === 'tax' ? 'Steuern bezahlen auch Dinge, die du selbst nutzt. Und irgendwoher müsste das Geld kommen:' : 'Ohne Steuern und Sozialabgaben fielen viele Leistungen weg, die du sonst selbst absichern müsstest:';
+    $('catches').innerHTML = list.map(x => `<div class="soft"><h3>${x[0]}</h3><p class="sub">${x[1]}</p></div>`).join('');
   }
 
 
@@ -222,7 +224,11 @@
     ['Hinterbliebene', 'Stirbst du früh, bekommen Ehepartner und Kinder eine Witwen- bzw. Waisenrente. Beim Depot erben sie das, was angespart ist. Das kann je nach Zeitpunkt mehr oder weniger sein.'],
     ['Ein Leben lang', 'Die gesetzliche Rente zahlt bis zum Lebensende, egal wie alt du wirst, und steigt mit den Löhnen. Ein Depot kann aufgebraucht sein. Wer länger lebt als geplant, hat dann ein Problem.'],
     ['Schwankungen und Disziplin', 'Die Rendite oben ist ein fester Durchschnitt. Ein Crash kurz vor oder nach Rentenbeginn kann viel kosten. Und das Geld muss jahrzehntelang liegen bleiben, auch in schlechten Zeiten.'],
-    ['Was für das Depot spricht', 'Es gehört dir, ist vererbbar und hängt nicht von politischen Entscheidungen über das Rentenniveau ab. Schweden legt seit 2000 einen Teil des Rentenbeitrags verpflichtend in Fonds an. Deutschland fördert ab 2027 das private Altersvorsorgedepot.'],
+    ['Was für das Depot spricht', 'Es gehört dir, ist vererbbar und hängt nicht von politischen Entscheidungen über das Rentenniveau ab. Schweden legt seit 2000 einen Teil des Rentenbeitrags verpflichtend in Fonds an. Deutschland fördert ab 2027 das private Altersvorsorgedepot (<a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/reform-der-privaten-altersvorsorge.html" target="_blank" rel="noopener">BMF</a>).'],
+  ];
+  const CATCH_SV = [
+    ['Krankheit und Pflege', 'Deine Kranken- und Pflegeversicherung zahlt Arzt, Krankenhaus, Medikamente und Pflege, ohne Gesundheitsprüfung, und deine Kinder sind beitragsfrei mitversichert. Privat müsstest du das selbst bezahlen, mit steigenden Beiträgen im Alter.'],
+    ['Arbeitslosigkeit', 'Die Arbeitslosenversicherung zahlt bei Jobverlust je nach Alter 12 bis 24 Monate Arbeitslosengeld, rund 60 % des letzten Nettos (mit Kind 67 %). Ohne sie bräuchtest du ein deutlich größeres Polster.'],
   ];
   const CATCH_TAX = [
     ['Du nutzt vieles selbst', 'Schulen und Kitas, Straßen, Polizei, Gerichte, Hochschulen, Forschung: Das bezahlen Bund, Länder und Gemeinden zu einem großen Teil aus der Lohn- und Einkommensteuer.'],

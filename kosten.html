@@ -183,32 +183,34 @@
     // Abgeltungsteuer mit Günstigerprüfung (§ 32d Abs. 6 EStG): nie mehr als der persönliche Steuersatz
     const capRate = Math.min(0.26375, tOld);
     const etfTax = (gross, gs) => Math.max(0, gross * gs * 0.7 - 1000 / 12) * capRate;
+    // Auszahlplan mit Abgeltungsteuer: Gewinnanteil über die ganze Laufzeit (Gewinne aus Anspar- und Auszahlphase), gleichmäßig verteilt
+    const payoutTaxed = (K, basis, cost) => { const g0 = payout(K, cost, x => x).gross, gs = g0 > 0 ? Math.max(0, 1 - basis / (g0 * n)) : 0; return payout(K, cost, gr => gr - etfTax(gr, gs)); };
     const etfSide = (monthly, opts) => { const e = accumulate(M, monthly, 0.002, opts); return { e, gs: e.V ? Math.max(0, (e.V - e.basis) / e.V) : 0 }; };
 
     // ETF
-    { const { e, gs } = etfSide(B), p = payout(e.V, 0.002, gr => gr - etfTax(gr, gs));
+    { const { e } = etfSide(B), p = payoutTaxed(e.V, e.basis, 0.002);
       res.push({ id: 'etf', K: e.V, inv: B * M, costs: free(B) - e.V, pay: p, irr: irr(flows(B, p.net)) }); }
     // Bank-Fondssparplan
-    { const a = accumulate(M, B, 0.016, { entry: 0.05 }), gs = Math.max(0, (a.V - a.basis) / a.V);
-      const p = payout(a.V, 0.016, gr => gr - etfTax(gr, gs));
+    { const a = accumulate(M, B, 0.016, { entry: 0.05 });
+      const p = payoutTaxed(a.V, a.basis, 0.016);
       res.push({ id: 'bank', K: a.V, inv: B * M, costs: free(B) - a.V, pay: p, irr: irr(flows(B, p.net)) }); }
     // Rentenversicherung: Kapitalauszahlung; ab 12 Jahren (und Alter 62) halber Gewinn mit persönlichem Steuersatz,
     // sonst Abgeltungsteuer; jeweils 15 % Teilfreistellung. Danach selbst verwalteter Auszahlplan (ETF-Kosten).
     { const prem = B * M, a = accumulate(M, B, 0.015, { zillmer: 0.025 * prem });
       const gain = Math.max(0, a.V - prem);
       const tax = s.years >= 12 ? gain * 0.85 * 0.5 * tOld : Math.max(0, gain * 0.85 - 1000) * capRate;
-      const p = payout(a.V - tax, 0.002, gr => gr);
+      const p = payoutTaxed(a.V - tax, a.V - tax, 0.002); // neues Depot: nur die Gewinne im Auszahlplan sind steuerpflichtig
       res.push({ id: 'rv', K: a.V, inv: prem, costs: free(B) - a.V, pay: p, taxNote: tax, irr: irr(flows(B, p.net)) }); }
     // Altersvorsorgedepot: gefördert bis 150 €/Monat, Rest und Steuererstattung in einen ETF-Sparplan
     { const own = Math.min(B, 150), rest = B - own, own12 = own * 12;
       const zul = 0.5 * Math.min(own12, 360) + 0.25 * Math.max(0, Math.min(own12, 1800) - 360) + kids * Math.min(own12, 300);
-      const base = T.calc(annual, hasKids, false), ded = own12 + zul; // Sonderausgaben: Beiträge (max. 1.800 €) + Zulagen
+      const base = T.calc(annual, hasKids, false), ded = own12 + zul; // Sonderausgaben: Eigenbeiträge (max. 1.800 €) zuzüglich der Zulagen
       const it0 = T.incomeTax(base.zvE), it1 = T.incomeTax(Math.max(0, base.zvE - ded));
       // Günstigerprüfung: Einkommensteuer-Vorteil über der Zulage wird erstattet; beim Soli wirkt der Abzug immer (§ 51a EStG)
       const refund = Math.max(0, (it0 - it1) - zul) + (T.soli(it0) - T.soli(it1));
       const a = accumulate(M, own, 0.008, { credit: () => zul });
-      const { e, gs } = etfSide(rest, { credit: () => refund });
-      const pa = payout(a.V, 0.008, gr => gr * (1 - tOld)), pe = e.V > 0 ? payout(e.V, 0.002, gr => gr - etfTax(gr, gs)) : { gross: 0, net: 0 };
+      const { e } = etfSide(rest, { credit: () => refund });
+      const pa = payout(a.V, 0.008, gr => gr * (1 - tOld)), pe = e.V > 0 ? payoutTaxed(e.V, e.basis, 0.002) : { gross: 0, net: 0 };
       const p = { gross: pa.gross + pe.gross, net: pa.net + pe.net };
       res.push({ id: 'av', K: a.V + e.V, inv: (own12 + zul + rest * 12 + refund) * s.years, refundY: refund, zul,
         costs: free(own, { credit: () => zul }) - a.V + free(rest, { credit: () => refund }) - e.V, pay: p, irr: irr(flows(B, p.net)), split: { own, rest } }); }
@@ -226,7 +228,7 @@
       else for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (c0.net - withG(mid).c.net < B * 12) lo = mid; else hi = mid; }
       const G = lo, w = withG(G), netCost = (c0.net - w.c.net) / 12, sub = w.sub / 12, rest = Math.max(0, B - netCost);
       const a = accumulate(M, G + sub, 0.015);
-      const { e, gs } = etfSide(rest);
+      const { e } = etfSide(rest);
       const pvRate = TP.pv + (s.childless ? TP.pvChildless : 0), kvFrei = KV_FREI * infR; // Freibetrag steigt mit den Löhnen (genähert)
       // Weniger Rentenpunkte nur, soweit das rentenversicherte Entgelt tatsächlich sinkt
       const rvDrop = Math.min(annual, TP.bbgRV) - Math.min(w.c.svBase, TP.bbgRV);
@@ -236,7 +238,7 @@
         const kv = Math.max(0, gr - kvFrei) * (TP.kv + TP.zusatz), pv = gr > kvFrei ? gr * pvRate : 0;
         return gr - kv - pv - Math.max(0, gr - kv - pv) * tOld - lostNet; // KV/PV mindern die Steuer (Sonderausgaben)
       });
-      const pe = e.V > 0 ? payout(e.V, 0.002, gr => gr - etfTax(gr, gs)) : { gross: 0, net: 0 };
+      const pe = e.V > 0 ? payoutTaxed(e.V, e.basis, 0.002) : { gross: 0, net: 0 };
       const p = { gross: pb.gross + pe.gross, net: pb.net + pe.net };
       res.push({ id: 'bav', K: a.V + e.V, inv: (G + sub + rest) * M, G, sub, rest, lostRente, costs: free(G + sub) - a.V + free(rest) - e.V, pay: p, irr: irr(flows(B, p.net)), capped: G >= maxG - 0.5 }); }
     return res;

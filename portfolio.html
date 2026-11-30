@@ -375,7 +375,7 @@
   }
   const front = frontier([...buckets.values()]);
   // Einstellungen aus dem Link (Vorrang vor gespeicherten)
-  const SHARE = [['target', 'n'], ['sel', 'n'], ['per', 'n'], ['start', 'n'], ['rate', 'n'], ['dyn', 'n'], ['years', 'n'],
+  const SHARE = [['target', 'n'], ['sel', 'n'], ['per', 'n'], ['start', 'n'], ['rate', 'n'], ['dyn', 'n'], ['inf', 'n'], ['years', 'n'],
     ['mode', 's', ['mc', 'hist', 'crash']], ['crashMode', 's', ['manual', 'random']], ['crashList', 'c'], ['seed', 'n'], ['histStart', 'n'], ['mcSeed', 'n'], ['rebal', 'b'], ['real', 'b']].concat(A.map((a, i) => ['m' + i, 'n']));
   const fromUrl = U.share.read(SHARE);
   if ('target' in fromUrl) state.target = fromUrl.target;
@@ -579,7 +579,7 @@
     if (Array.isArray(saved.crashList)) sp.crashList = SIM.normalize(saved.crashList.map(e => ({ id: String(e.id), year: Number(e.year) })));
   }
   (function applySpUrl() {
-    const LIM = { start: [0, 200000], rate: [25, 3000], dyn: [0, 10], years: [1, 50], seed: [0, 2147483647], histStart: [1970, 2025], mcSeed: [0, 2147483647] };
+    const LIM = { start: [0, 200000], rate: [25, 3000], dyn: [0, 10], inf: [0, 8], years: [1, 50], seed: [0, 2147483647], histStart: [1970, 2025], mcSeed: [0, 2147483647] };
     Object.keys(fromUrl).forEach(k => {
       if (['target', 'sel', 'per', 'btc'].includes(k)) return;
       if (/^m\d+$/.test(k)) { const i = Number(k.slice(1)); if (i < N) sp.mix[i] = Math.min(100, Math.max(0, Math.round(fromUrl[k]))); return; }
@@ -743,7 +743,7 @@
   }
   // Einzahlungen aufsummiert; factor(m) rechnet die Zahlung im Monat m in die angezeigte Einheit um
   function paidSeries(M, factor) {
-    const out = [sp.start]; let v = sp.start;
+    const out = [sp.start * (factor ? factor(0) : 1)]; let v = out[0];
     for (let m = 0; m < M; m++) { v += sp.rate * Math.pow(1 + sp.dyn / 100, Math.floor(m / 12)) * (factor ? factor(m + 1) : 1); out.push(v); }
     return out;
   }
@@ -835,7 +835,8 @@
   }
   function renderMC() {
     const M = sp.years * 12, mult = mcMarket(M), list = spList(), paid = paidSeries(M)[M], dM = deflA(M);
-    list.forEach(p => { p.r = mcPortfolio(p.w, mult, M); p.loss = Array.from(p.r.ends).filter(v => v < paid).length / RUNS; });
+    const paidU = paidSeries(M, deflA)[M], dEnd = deflA(M); // Vergleich in der angezeigten Einheit (Kaufkraft bzw. nominal)
+    list.forEach(p => { p.r = mcPortfolio(p.w, mult, M); p.loss = Array.from(p.r.ends).filter(v => v * dEnd < paidU).length / RUNS; });
     const selIdx = list.findIndex(p => p.i === state.sel), sel = list[selIdx >= 0 ? selIdx : list.length - 1];
     const B = p => p.r.band.map((b, y) => b.map(v => v * deflA(y * 12))); // in der gewählten Einheit
     const selB = B(sel);

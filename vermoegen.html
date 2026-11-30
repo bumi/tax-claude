@@ -314,6 +314,8 @@
     const v = SIM.load(); if (!v) return;
     const LIM = { start: [0, 200000], rate: [25, 3000], dyn: [0, 10], years: [1, 50], inf: [0, 8], seed: [0, 2147483647], startAge: [16, 110], endAge: [16, 110], salary: [1000, 12000], grvSince: [16, 45] };
     if (typeof v.grv === 'boolean') state.grv = v.grv;
+    if (v.rateManual === true) state.rateManual = true; // selbst gewählte Sparrate bleibt erhalten
+    if (v.wManual === true && typeof v.w === 'number') { state.wManual = true; state.w = Math.min(10000, Math.max(100, v.w)); }
     Object.keys(LIM).forEach(k => { if (typeof v[k] === 'number' && isFinite(v[k])) state[k] = Math.min(LIM[k][1], Math.max(LIM[k][0], v[k])); });
     if (v.crashMode === 'manual' || v.crashMode === 'random') state.crashMode = v.crashMode;
     if (Array.isArray(v.crashList)) state.crashList = SIM.normalize(v.crashList.map(e => ({ id: String(e.id), year: Number(e.year) })));
@@ -335,6 +337,8 @@
       state[k] = v;
     });
   })();
+  if ('rate' in fromUrl) state.rateManual = true;
+  if ('w' in fromUrl) state.wManual = true;
   const horizon = () => state.endAge - state.startAge;
   const randomEvents = SIM.randomEvents;
   function activeEvents(s) {
@@ -356,7 +360,7 @@
   let cache = { key: null, val: null };
   const SIT_KEYS = ['salary', 'grv', 'grvSince', 'kids', 'target'];
   function compute(over) {
-    const { hover, real, ...s } = over ? Object.assign({}, state, over, { mc: false }) : state;
+    const { hover, real, rateManual, wManual, ...s } = over ? Object.assign({}, state, { mc: false }, over) : state;
     SIT_KEYS.forEach(k => delete s[k]); // Ausgangslage ändert die Simulation nicht
     const key = JSON.stringify(s);
     if (!over && cache.key === key) return cache.val;
@@ -472,7 +476,7 @@
       // Monatliche Log-Renditen: Median-Wachstum = Durchschnittsrendite (geometrisch), Schwankung im Mittel wie angegeben.
       // t-Verteilung (5 Freiheitsgrade) für Extrem-Monate, GARCH(1,1) für anhaltend unruhige Phasen.
       // In Crash-Zeiträumen folgen alle Verläufe dem historischen Crash, sonst schwanken sie zufällig.
-      const RUNS = 1000, NU = 5, GA = 0.08, GB = 0.90, tScale = Math.sqrt((NU - 2) / NU);
+      const RUNS = s.mcRuns || 1000, NU = 5, GA = 0.08, GB = 0.90, tScale = Math.sqrt((NU - 2) / NU);
       const rnd = U.rng(s.mcSeed), sig = s.vol / 100 / Math.sqrt(12), mu = Math.log(1 + rNet) / 12;
       const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
       let h = 1, prev = 0;
@@ -496,13 +500,13 @@
       // Wie oft reicht das Geld bis zum gewählten Alter, und was bleibt dann übrig (heutige Kaufkraft)?
       const endY = Math.round(lifeM / 12), need = needM / 12;
       const ok = [], fail = [];
-      runs.forEach((a, r) => { if (lifeByRun[r] >= need) ok.push((a[endY] !== undefined ? a[endY] : 0) / F(lifeM)); });
-      life.forEach(l => { if (l < need) fail.push(l); });
+      runs.forEach((a, r) => { if (lifeByRun[r] > need) ok.push((a[endY] !== undefined ? a[endY] : 0) / F(lifeM)); });
+      life.forEach(l => { if (l <= need) fail.push(l); });
       ok.sort((a, b) => a - b);
       const med = arr => arr.length ? arr[Math.floor(arr.length / 2)] : null;
       // Für die Erfolgsleiste: Anteil der Verläufe, die im Jahr y (ab Rentenbeginn) noch Geld haben
       const saveY = saveM / 12, alive = [];
-      for (let y = 0; y <= Y; y++) alive.push(y < saveY ? 1 : lifeByRun.filter(l => l >= y - saveY).length / RUNS);
+      for (let y = 0; y <= Y; y++) alive.push(y < saveY ? 1 : lifeByRun.filter(l => l > y - saveY).length / RUNS);
       mc = { p10, p50, p90, alive, life10: life[q(.1)], life50: life[q(.5)],
         okShare: ok.length / RUNS, restMed: med(ok), restLow: ok.length ? ok[Math.floor(ok.length * 0.1)] : null, failMed: med(fail) };
     }
@@ -519,20 +523,33 @@
   function pension(s) {
     const TP = ENG.P, retireAge = s.startAge + s.years, retireYear = NOW + s.years;
     const net0 = ENG.calc(s.salary * 12, s.kids, false).net / 12;
-    if (!s.grv) return { net0, gross: 0, net: 0, ep: 0, years: 0, retireAge, retireYear };
+    if (!s.grv) return { net0, gross: 0, net: 0, netAvg: 0, ep: 0, years: 0, retireAge, retireYear, penAge: retireAge, cut: 0 };
     const years = Math.max(0, retireAge - s.grvSince);
     const ep = years * Math.min(s.salary * 12, TP.bbgRV) / TP.durchschnitt;
-    const gross = ep * TP.rentenwert;
+    // Rentenbeginn: regulär mit 67. Mit 35 Versicherungsjahren frühestens mit 63, dann 0,3 % Abschlag je Monat vor 67 (§§ 36, 77 SGB VI).
+    // Vereinfacht: Versicherungsjahre = Beitragsjahre bis zum Ende der Ansparphase.
+    const penAge = retireAge >= 67 ? retireAge : years >= 35 ? Math.max(63, retireAge) : 67;
+    const cut = Math.max(0, 67 - penAge) * 12 * 0.003;
+    const gross = ep * TP.rentenwert * (1 - cut);
     const kvpv = gross * (TP.kv / 2 + TP.zusatz / 2 + TP.pv + (s.kids ? 0 : TP.pvChildless));
     const share = Math.min(1, 0.825 + 0.005 * (retireYear - 2023));
     const zvE = Math.max(0, gross * 12 * share - kvpv * 12 - 102 - 36);
     const it = ENG.incomeTax(zvE), tax = (it + ENG.soli(it)) / 12;
-    return { net0, gross, net: gross - kvpv - tax, ep, years, retireAge, retireYear, share };
+    const net = gross - kvpv - tax;
+    // Bis die Rente beginnt, muss die Entnahme alles tragen. Weil die Entnahme gleichbleibend gerechnet wird,
+    // verteilen wir die Rente rechnerisch auf die ganze Entnahmezeit bis zum gewählten Lebensende.
+    const outYears = Math.max(1, s.endAge - retireAge), penYears = Math.max(0, s.endAge - penAge);
+    const netAvg = net * Math.min(1, penYears / outYears);
+    return { net0, gross, net, netAvg, ep, years, retireAge, retireYear, share, penAge, cut };
   }
-  // Sparrate, mit der die Entnahme die Lücke bis zum gewählten Lebensende schließt (Binärsuche über die Simulation)
-  let recCache = { key: null, val: null };
-  function recommend(gap) {
-    const key = JSON.stringify([gap, state.start, state.dyn, state.years, state.ret, state.ter, state.inf, state.tax, state.taxMode, state.preset, state.basePreset, state.hist, state.histYear, state.crashMode, state.crashList, state.seed, state.startAge, state.endAge]);
+  // Sparrate, mit der die Entnahme die Lücke bis zum gewählten Lebensende schließt.
+  // Schritt 1 (sofort): Durchschnittsverlauf, Binärsuche. Damit reicht das Geld nur in etwa jedem zweiten Fall.
+  // Schritt 2 (im Hintergrund): kleinere Simulation (300 Verläufe, fester Zufallsstartwert, inkl. Crash-Folge), bis das Geld
+  // in 9 von 10 Verläufen bis zum gewählten Alter reicht. Im Modus „Echte Geschichte“ bleibt es beim Durchschnittsverlauf.
+  const REC_RUNS = 300, REC_OK = 0.92; // etwas Sicherheitsabstand: mit 300 Verläufen schwankt die Quote um rund ±2 Punkte
+  let recCache = { key: null, val: null }, p90Cache = new Map(), p90Job = 0, inRender = false;
+  const recKey = gap => JSON.stringify([gap, state.start, state.dyn, state.years, state.ret, state.vol, state.ter, state.inf, state.tax, state.taxMode, state.preset, state.basePreset, state.hist, state.histYear, state.crashMode, state.crashList, state.seed, state.mcSeed, state.wInf, state.startAge, state.endAge]);
+  function recommendDet(gap, key) {
     if (recCache.key === key) return recCache.val;
     let val;
     if (gap <= 0) val = 0;
@@ -543,6 +560,44 @@
     }
     recCache = { key, val };
     return val;
+  }
+  function recommend(gap) {
+    const key = recKey(gap), det = recommendDet(gap, key);
+    const mcPossible = !(state.hist && histSeries(state));
+    if (det === null || det === 0 || !mcPossible) return { det, val: det, p90: false, pending: false };
+    if (p90Cache.has(key)) { const v = p90Cache.get(key); return { det, val: v === null ? null : Math.max(det, v), p90: true, pending: false }; }
+    startP90(key, gap, det);
+    if (p90Cache.has(key)) { const v = p90Cache.get(key); return { det, val: v === null ? null : Math.max(det, v), p90: true, pending: false }; } // schon fertig
+    return { det, val: det, p90: false, pending: true };
+  }
+  function startP90(key, gap, det) {
+    if (startP90.key === key) return; // läuft schon
+    startP90.key = key;
+    const job = ++p90Job, ok = r => compute({ rate: r, w: gap, mc: true, mcRuns: REC_RUNS }).mc.okShare >= REC_OK;
+    let lo = det, hi = Math.max(50, det * 1.3), phase = 'up', k = 0;
+    const finish = v => { p90Cache.set(key, v); startP90.key = null; if (!inRender) render(); };
+    const step = () => {
+      if (job !== p90Job) return; // abgelöst durch neue Eingaben
+      if (phase === 'up') {
+        if (ok(hi)) phase = 'bisect';
+        else if (hi >= 3000) return finish(null);
+        else { lo = hi; hi = Math.min(3000, hi * 1.4); }
+      } else {
+        const mid = (lo + hi) / 2;
+        if (ok(mid)) hi = mid; else lo = mid;
+        if (++k >= 8 || hi - lo < 5) return finish(Math.ceil(hi / 5) * 5);
+      }
+      setTimeout(step, 0);
+    };
+    setTimeout(step, 60);
+  }
+  // Empfehlung eintragen, solange du Sparrate bzw. Entnahme nicht selbst verstellt hast
+  function syncRecommendation() {
+    const pen = pension(state), gap = Math.max(0, Math.round(pen.net0 * state.target / 100 - pen.netAvg)), r = recommend(gap);
+    const floor10 = Math.ceil(pen.net0 * 0.10 / 5) * 5, rec = r.val === null ? null : Math.max(r.val, floor10);
+    if (!state.wManual) state.w = Math.min(10000, Math.max(100, Math.round(Math.max(gap, 100) / 50) * 50));
+    if (!state.rateManual) state.rate = rec === null ? 3000 : Math.min(3000, Math.max(25, Math.ceil(rec / 25) * 25));
+    return { pen, gap, r, rec, floor10 };
   }
 
   // ── Eingabefelder ──────────────────────────────────────────────────────────
@@ -564,7 +619,7 @@
     FIELDS[box].forEach(f => {
       const el = $('i_' + f.k);
       el.value = state[f.k];
-      el.addEventListener('input', () => { state[f.k] = Number(el.value); if (f.custom) state.preset = 'custom'; clampAges(); render(); });
+      el.addEventListener('input', () => { state[f.k] = Number(el.value); if (f.custom) state.preset = 'custom'; if (f.k === 'rate') state.rateManual = true; clampAges(); render(); });
     });
   }
   const syncFields = () => { for (const box in FIELDS) FIELDS[box].forEach(f => { $('v_' + f.k).textContent = f.fmt(state[f.k]); $('i_' + f.k).value = state[f.k]; }); };
@@ -642,18 +697,16 @@
       if (sl && Number(sl.max) !== horizon()) { sl.max = horizon(); if (ev.year > horizon()) { ev.year = horizon(); sl.value = ev.year; } }
     });
   }
-  $('w').addEventListener('input', e => { state.w = Number(e.target.value); render(); });
+  $('w').addEventListener('input', e => { state.w = Number(e.target.value); state.wManual = true; render(); });
   U.toggle($('tTax'), () => state.tax, v => { state.tax = v; render(); });
   U.toggle($('tHist'), () => state.hist, v => { state.hist = v; render(); });
   U.toggle($('tGrv'), () => state.grv, v => { state.grv = v; applyRecommendation(); render(); });
   ['salary', 'grvSince'].forEach(k => $('i_' + k).addEventListener('input', e => { state[k] = Number(e.target.value); applyRecommendation(); render(); }));
   // Empfohlene Sparrate und Entnahme automatisch eintragen (bei Änderung der Ausgangslage und beim ersten Besuch)
-  function applyRecommendation() {
-    const pen = pension(state), gap = Math.max(0, Math.round(pen.net0 * state.target / 100 - pen.net)), need = recommend(gap);
-    const rec = need === null ? 3000 : Math.max(need, Math.ceil(pen.net0 * 0.10 / 5) * 5);
-    state.rate = Math.min(3000, Math.max(25, Math.ceil(rec / 25) * 25));
-    state.w = Math.min(10000, Math.max(100, Math.round(Math.max(gap, 100) / 50) * 50));
-  }
+  // Neue Ausgangslage: Empfehlung wieder automatisch eintragen
+  function applyRecommendation() { state.rateManual = false; state.wManual = false; }
+  $('sitRateSub').addEventListener('click', e => { if (e.target.closest('[data-adopt]')) { applyRecommendation(); render(); } });
+
   $('histYear').addEventListener('input', e => { state.histYear = Number(e.target.value); render(); });
   $('histPicks').addEventListener('click', e => { const b = e.target.closest('[data-y]'); if (b) { state.histYear = Number(b.dataset.y); render(); } });
   U.toggle($('tMc'), () => state.mc, v => { state.mc = v; render(); });
@@ -664,10 +717,12 @@
   $('srcList').innerHTML = Object.entries(SOURCES).map(([k, v]) => `<li id="${k}">${v}</li>`).join('');
 
   // ── Rendern ────────────────────────────────────────────────────────────────
-  function render() {
+  function render() { inRender = true; try { renderAll(); } finally { inRender = false; } }
+  function renderAll() {
+    const rc = syncRecommendation();
     const s = state, c = compute(), { det, endM, saveM, inf, mc } = c;
     U.share.sync(SHARE, s);
-    SIM.save({ start: s.start, rate: s.rate, dyn: s.dyn, years: s.years, inf: s.inf, crashMode: s.crashMode, crashList: s.crashList, seed: s.seed, startAge: s.startAge, endAge: s.endAge, salary: s.salary, grv: s.grv, grvSince: s.grvSince, kids: s.kids, target: s.target });
+    SIM.save({ start: s.start, rate: s.rate, dyn: s.dyn, years: s.years, inf: s.inf, crashMode: s.crashMode, crashList: s.crashList, seed: s.seed, startAge: s.startAge, endAge: s.endAge, salary: s.salary, grv: s.grv, grvSince: s.grvSince, kids: s.kids, target: s.target, rateManual: !!s.rateManual, wManual: !!s.wManual, w: s.w });
     const defl = m => s.real ? c.F(m) : 1;
     syncFields();
     [...$('presets').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === s.preset)));
@@ -686,25 +741,33 @@
     $('v_grvSince').textContent = s.grvSince + ' Jahre'; $('i_grvSince').value = s.grvSince;
     $('grvSinceField').hidden = !s.grv;
     $('sitNet').textContent = eur(pen.net0);
-    $('sitPenLbl').textContent = `Gesetzliche Rente ab ${pen.retireAge}, netto`;
+    $('sitPenLbl').textContent = `Gesetzliche Rente ab ${pen.penAge}, netto`;
     $('sitPen').textContent = s.grv ? eur(pen.net) : '–';
-    $('sitPenSub').textContent = s.grv ? `In heutiger Kaufkraft. Nominal im Jahr ${pen.retireYear}: ${eur(pen.net * F0)} netto, ${eur(pen.gross * F0)} brutto. Grundlage: ${pen.ep.toLocaleString('de-DE', { maximumFractionDigits: 1 })} Rentenpunkte aus ${pen.years} Beitragsjahren.`
+    $('sitPenSub').textContent = s.grv ? `In heutiger Kaufkraft. Nominal im Jahr ${pen.retireYear + pen.penAge - pen.retireAge}: ${eur(pen.net * c.F(saveM + (pen.penAge - pen.retireAge) * 12))} netto, ${eur(pen.gross * c.F(saveM + (pen.penAge - pen.retireAge) * 12))} brutto. Grundlage: ${pen.ep.toLocaleString('de-DE', { maximumFractionDigits: 1 })} Rentenpunkte aus ${pen.years} Beitragsjahren.` +
+        (pen.cut > 0 ? ` Mit ${U.pct(pen.cut)} Abschlag, weil sie vor 67 beginnt.` : '') +
+        (pen.penAge > pen.retireAge ? ` Die gesetzliche Rente beginnt erst mit ${pen.penAge}${pen.years >= 35 ? '' : ' (früher erst nach 35 Versicherungsjahren)'}. Bis dahin muss dein Depot alles tragen; die Lücke unten ist darauf umgerechnet.` : '')
       : 'Ohne gesetzliche Rente musst du dein Einkommen im Alter vollständig selbst aufbauen (oder hast eine Pension bzw. ein Versorgungswerk).';
-    const gap = Math.max(0, Math.round(pen.net0 * s.target / 100 - pen.net));
+    const { gap, r, rec, floor10 } = rc, need = r.val;
     $('sitGap').textContent = eur(gap) + ' pro Monat';
-    const need = recommend(gap), floor10 = Math.ceil(pen.net0 * 0.10 / 5) * 5;
-    const rec = need === null ? null : Math.max(need, floor10);
-    $('sitRate').textContent = rec === null ? 'über 3.000 €' : eur(rec) + ' pro Monat';
-    $('sitRateSub').textContent = rec === null ? 'Selbst mit 3.000 € im Monat reicht es nicht bis zum gewählten Alter. Spare länger, plane eine kürzere Entnahme oder ein niedrigeres Ziel.'
-      : `${Math.round(rec / pen.net0 * 100)} % deines Nettos, in Schritt 2 eingetragen (dort kannst du sie ändern). ` + (need === 0 ? 'Deine gesetzliche Rente deckt dein Wunsch-Einkommen rechnerisch bereits. ' : `Rechnerisch reichen ${eur(need)}, um ab ${pen.retireAge} bis ${s.endAge} jeden Monat ${eur(gap)} (heutige Kaufkraft) zu entnehmen. `) +
-        (rec > need ? 'Wir empfehlen trotzdem mindestens 10 % vom Netto als Puffer: Das Rentenniveau ist nur bis 2031 gesichert, Lücken im Lebenslauf kosten Rentenpunkte, und Märkte liefern nicht immer den Durchschnitt.' : 'Das liegt über der Faustregel von 10–15 % vom Netto.');
+    const recShown = rec === null ? null : Math.min(3000, Math.max(25, Math.ceil(rec / 25) * 25));
+    $('sitRate').textContent = recShown === null ? 'über 3.000 €' : eur(recShown) + ' pro Monat' + (r.pending ? ' …' : '');
+    const where = s.rateManual && recShown !== s.rate
+      ? `Eingetragen ist deine eigene Sparrate von ${eur(s.rate)}. <button type="button" class="share-link" data-adopt="1">Empfehlung übernehmen</button> `
+      : 'In Schritt 2 eingetragen (dort kannst du sie ändern). ';
+    const why = need === 0 ? 'Deine gesetzliche Rente deckt dein Wunsch-Einkommen rechnerisch bereits. '
+      : r.pending ? `Mit dem Durchschnittsverlauf würden ${eur(r.det)} reichen, um ab ${pen.retireAge} bis ${s.endAge} jeden Monat ${eur(gap)} (heutige Kaufkraft) zu entnehmen. Wir prüfen gerade, wie viel es braucht, damit es auch mit Schwankungen in 9 von 10 Fällen reicht … `
+      : r.p90 ? `Damit reicht es in 9 von 10 simulierten Verläufen (mit Schwankungen${c.windows.length ? ' und deiner Crash-Folge' : ''}), ab ${pen.retireAge} bis ${s.endAge} jeden Monat ${eur(gap)} (heutige Kaufkraft) zu entnehmen. Mit dem Durchschnittsverlauf würden ${eur(r.det)} reichen, dann aber nur in etwa jedem zweiten Fall. `
+      : `Rechnerisch reichen ${eur(need)}, um ab ${pen.retireAge} bis ${s.endAge} jeden Monat ${eur(gap)} (heutige Kaufkraft) zu entnehmen${c.histOn ? ' (Durchschnittsverlauf, weil „Echte Geschichte“ aktiv ist)' : ''}. `;
+    $('sitRateSub').innerHTML = recShown === null ? 'Selbst mit 3.000 € im Monat reicht es nicht sicher bis zum gewählten Alter. Spare länger, plane eine kürzere Entnahme oder ein niedrigeres Ziel.'
+      : `${Math.round(recShown / pen.net0 * 100)} % deines Nettos. ` + where + why +
+        (need !== null && floor10 > need ? 'Wir empfehlen mindestens 10 % vom Netto als Puffer: Das Rentenniveau ist nur bis 2031 gesichert, und Lücken im Lebenslauf kosten Rentenpunkte.' : '');
     // Gesamteinkommen im Alter
     const wUse = Math.min(s.w, c.toEnd);
-    $('totPen').textContent = s.grv ? eur(pen.net) : '–';
+    $('totPen').textContent = s.grv ? eur(pen.net) + (pen.penAge > pen.retireAge ? ` ab ${pen.penAge}` : '') : '–';
     $('totW').textContent = eur(s.w);
     $('totSum').textContent = eur((s.grv ? pen.net : 0) + s.w);
     $('totSub').textContent = `In heutiger Kaufkraft. Nominal im Jahr ${pen.retireYear}: ${eur(((s.grv ? pen.net : 0) + s.w) * F0)}.` +
-      (s.w > c.toEnd ? ` Achtung: Die Entnahme von ${eur(s.w)} reicht nicht bis ${s.endAge}, dauerhaft möglich sind ${eur(Math.floor(wUse / 10) * 10)}.` : '');
+      (s.w > c.toEnd ? ` Achtung: Die Entnahme von ${eur(s.w)} reicht nicht bis ${s.endAge}, bis ${s.endAge} möglich sind ${eur(Math.floor(wUse / 10) * 10)}.` : '');
 
     // Echte Geschichte
     const hk = histSeries(s);
@@ -761,7 +824,7 @@
     if (det.dep) {
       const mo = det.dep - saveM, lastY = Math.floor((mo - 1) / 12); // Jahr der letzten Entnahme
       $('lasts').textContent = dauer(mo);
-      $('lastsSub').textContent = `bis ${retire + lastY}, also bis zum Alter von ${s.startAge + s.years + lastY} · Startvermögen ${eur(det.vals[saveM])}`;
+      $('lastsSub').textContent = `bis ${retire + lastY}, also bis zum Alter von ${s.startAge + s.years + lastY} · Startvermögen ${eur(det.vals[saveM] / defl(saveM))}${s.real ? ' (heutige Kaufkraft)' : ''}`;
     } else {
       $('lasts').textContent = `Über ${s.endAge} hinaus`;
       $('lastsSub').textContent = 'Die Rendite trägt deine Entnahme bis zum gewählten Lebensende.';
@@ -957,7 +1020,6 @@
 
   clampAges();
   // Empfehlung eintragen: beim ersten Besuch, oder wenn ein Gehalt (z. B. aus dem Steuerrechner) ohne eigene Sparrate kommt
-  if (('salary' in fromUrl && !('rate' in fromUrl)) || (!SIM.load() && !Object.keys(fromUrl).length)) applyRecommendation();
   U.share.button($('shareBtn'), $('shareUrl'), () => U.share.url(SHARE, state));
   renderCrashList();
   render();
