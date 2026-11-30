@@ -61,6 +61,9 @@
 .sim { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 32px; align-items: start; }
 .sim-ctrl { display: flex; flex-direction: column; gap: 18px; }
 .crashes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mixrow { display: grid; grid-template-columns: 96px minmax(0, 1fr) 46px; gap: 10px; align-items: center; font-size: 14px; }
+.mixrow input[type=range] { accent-color: var(--ink); }
+.mixrow .p { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .crash { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 9px; cursor: pointer; text-align: left; font-size: 12px; line-height: 1.3; }
 .crash:hover { border-color: var(--red); }
 .ev { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border: 1px solid var(--line); border-left: 3px solid var(--red); border-radius: 8px; background: #fff; }
@@ -90,13 +93,13 @@
   <a href="vermoegen.html">Vermögensrechner</a>
   <a href="portfolio.html" class="active">Portfolio-Mix</a>
   <a href="kosten.html">Vorsorge-Vergleich</a>
+  <span class="share"><button type="button" class="share-link" id="shareBtn">Link teilen</button><input id="shareUrl" type="text" readonly hidden aria-label="Link zum Teilen"></span>
 </nav>
 
 <main class="page">
   <header class="stack-s" style="max-width:820px">
     <div class="eyebrow">Portfolio-Mix</div>
     <h1>Wie sieht das ideale Depot aus?</h1>
-<div class="share"><button class="pill" type="button" id="shareBtn">🔗 Link mit diesen Einstellungen kopieren</button><input id="shareUrl" type="text" readonly hidden aria-label="Link zum Teilen"></div>
     <p class="lead">Das eine ideale Depot gibt es nicht. Es gibt nur den besten Mix für die Schwankung, die du aushältst. Hier siehst du, wie sich fünf Bausteine einzeln verhalten und was passiert, wenn du sie mischst.</p>
   </header>
 
@@ -155,6 +158,13 @@
     <div class="sim">
       <div class="sim-ctrl">
         <p class="note" style="margin:0" id="spSource"></p>
+        <div class="stack-s" style="gap:10px;background:#FBEFF3;border-radius:12px;padding:16px">
+          <span class="lbl" style="font-size:14px;font-weight:600">Deine Aufteilung</span>
+          <div id="mixBox" class="stack-s" style="gap:8px"></div>
+          <div class="segbar" id="mixBar" style="height:12px"></div>
+          <div class="small" id="mixStats"></div>
+          <div class="row" style="gap:6px" id="mixPresets"></div>
+        </div>
         <div id="spFields" class="stack" style="gap:16px"></div>
         <div class="divider"></div>
         <button class="toggle" id="tRebal" type="button"><span class="track"></span><span><span class="t1">Jährlich zurück auf die Aufteilung (Rebalancing)</span><span class="t2" id="rebalHint"></span></span></button>
@@ -314,10 +324,10 @@
   let front = fronts.without;
   // Einstellungen aus dem Link (Vorrang vor gespeicherten)
   const SHARE = [['target', 'n'], ['sel', 'n'], ['per', 'n'], ['btc', 'b'], ['start', 'n'], ['rate', 'n'], ['dyn', 'n'], ['years', 'n'],
-    ['mode', 's', ['mc', 'hist', 'crash']], ['crashMode', 's', ['manual', 'random']], ['crashList', 'c'], ['seed', 'n'], ['histStart', 'n'], ['mcSeed', 'n'], ['rebal', 'b']];
+    ['mode', 's', ['mc', 'hist', 'crash']], ['crashMode', 's', ['manual', 'random']], ['crashList', 'c'], ['seed', 'n'], ['histStart', 'n'], ['mcSeed', 'n'], ['rebal', 'b'], ['m0', 'n'], ['m1', 'n'], ['m2', 'n'], ['m3', 'n'], ['m4', 'n']];
   const fromUrl = U.share.read(SHARE);
   if ('target' in fromUrl) state.target = fromUrl.target;
-  if ('sel' in fromUrl) state.sel = Math.min(P.length - 1, Math.max(0, Math.round(fromUrl.sel)));
+  if ('sel' in fromUrl) state.sel = Math.min(P.length - 1, Math.max(-1, Math.round(fromUrl.sel)));
   if ('per' in fromUrl) state.per = Math.min(T.length - 1, Math.max(0, Math.round(fromUrl.per)));
   if ('btc' in fromUrl) { state0.btc = fromUrl.btc; front = state0.btc ? fronts.with : fronts.without; }
   const minVol = Math.min(fronts.with[0].vol, fronts.without[0].vol), maxVol = Math.max(fronts.with[fronts.with.length - 1].vol, fronts.without[fronts.without.length - 1].vol);
@@ -426,11 +436,14 @@
   }
 
   function render() {
+    renderMix();
     const id = ideal(), tx = X(state.target / 100);
     const portPts = P.map((p, i) => { const st = stats(p.w); return { i, name: p.name, on: i === state.sel, x: X(st.vol), y: Y(st.r) }; });
+    const cwF = customW();
+    if (cwF) { const st = stats(cwF); portPts.push({ i: -1, name: 'Deine Aufteilung', on: state.sel === -1, x: X(st.vol), y: Y(Math.max(0, st.r)), custom: true }); }
     const ix = X(id.vol), iy = Y(id.r);
     const labels = labelsSVG(portPts, { x: ix, y: iy });
-    const ports = portPts.map(p => `<g class="port-dot" data-sel="${p.i}" tabindex="0" role="button" aria-label="${esc(p.name)} auswählen"><circle cx="${p.x}" cy="${p.y}" r="${p.on ? 8 : 6}" fill="${p.on ? '#18202B' : '#fff'}" stroke="#18202B" stroke-width="2"/><text x="${p.pos.tx}" y="${p.pos.ty}" font-size="13" fill="#18202B" font-weight="${p.on ? 600 : 400}" text-anchor="${p.pos.an}">${esc(p.name)}</text></g>`).join('');
+    const ports = portPts.map(p => `<g class="port-dot" data-sel="${p.i}" tabindex="0" role="button" aria-label="${esc(p.name)} auswählen"><circle cx="${p.x}" cy="${p.y}" r="${p.on ? 8 : 6}" fill="${p.custom ? '#D6336C' : p.on ? '#18202B' : '#fff'}" stroke="${p.custom ? '#8E1F45' : '#18202B'}" stroke-width="2"/><text x="${p.pos.tx}" y="${p.pos.ty}" font-size="13" fill="#18202B" font-weight="${p.on ? 600 : 400}" text-anchor="${p.pos.an}">${esc(p.name)}</text></g>`).join('');
     $('chart').innerHTML = axes + `<path d="${cloud}" stroke="#CFCBC1" stroke-width="5" stroke-linecap="round" fill="none"/>
       <line x1="${tx}" x2="${tx}" y1="20" y2="480" stroke="#18202B" stroke-dasharray="4 4"/><rect x="${tx}" y="20" width="${Math.max(0, 990 - tx)}" height="460" fill="rgba(24,32,43,.04)"/>
       <path d="${frontierPathOf(front)}" stroke="#1F5C4A" stroke-width="3" fill="none" stroke-linejoin="round"/>` +
@@ -449,7 +462,9 @@
     $('ptable').innerHTML = `<thead><tr><th>Depot</th><th style="width:30%">Aufteilung</th><th class="r">Ø Rendite</th><th class="r">Schwankung</th><th class="r">Schlechtes Jahr</th><th class="r">10.000 € → 30 J.</th></tr></thead><tbody>` +
       P.map((p, i) => { const st = stats(p.w); return `<tr class="click${i === state.sel ? ' sel' : ''}" data-sel="${i}" tabindex="0" aria-selected="${i === state.sel}">
         <td><div style="font-weight:600">${esc(p.name)}</div><div class="small">${esc(p.desc)}</div></td><td><div class="segbar">${segs(p.w)}</div></td>
-        <td class="r">${pct(st.r)}</td><td class="r">±${pct(st.vol)}</td><td class="r red">${pct(st.bad, 0)}</td><td class="r" style="font-weight:600">${eur100(st.end)}</td></tr>`; }).join('') + '</tbody>';
+        <td class="r">${pct(st.r)}</td><td class="r">±${pct(st.vol)}</td><td class="r red">${pct(st.bad, 0)}</td><td class="r" style="font-weight:600">${eur100(st.end)}</td></tr>`; }).join('') +
+      (cwF ? (() => { const st = stats(cwF); return `<tr class="click${state.sel === -1 ? ' sel' : ''}" data-sel="-1" tabindex="0"><td><div style="font-weight:600;color:#D6336C">Deine Aufteilung</div><div class="small">im Sparplan unten einstellbar</div></td><td><div class="segbar">${segs(cwF)}</div></td>
+        <td class="r">${pct(st.r)}</td><td class="r">±${pct(st.vol)}</td><td class="r red">${pct(st.bad, 0)}</td><td class="r" style="font-weight:600">${eur100(st.end)}</td></tr>`; })() : '') + '</tbody>';
     renderPeriods();
     renderSim();
   }
@@ -500,7 +515,7 @@
   // ── Sparplan-Simulation ────────────────────────────────────────────────────
   const KEYS = ['gold', 'bond', 'immo', 'btc']; // Reihenfolge wie A[1..4]
   const saved = SIM.load();
-  const sp = { start: 5000, rate: 300, dyn: 2, years: 37, inf: 2, crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mode: 'mc', mcSeed: 20261130, histStart: 2000, rebal: true };
+  const sp = { start: 5000, rate: 300, dyn: 2, years: 37, inf: 2, crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mode: 'mc', mcSeed: 20261130, histStart: 2000, rebal: true, mix: [50, 15, 25, 10, 0] };
   if (saved) {
     ['start', 'rate', 'dyn', 'years', 'inf', 'seed', 'startAge', 'endAge'].forEach(k => { if (typeof saved[k] === 'number' && isFinite(saved[k])) sp[k] = saved[k]; });
     if (saved.crashMode === 'manual' || saved.crashMode === 'random') sp.crashMode = saved.crashMode;
@@ -510,13 +525,14 @@
     const LIM = { start: [0, 200000], rate: [25, 3000], dyn: [0, 10], years: [1, 50], seed: [0, 2147483647], histStart: [1970, 2025], mcSeed: [0, 2147483647] };
     Object.keys(fromUrl).forEach(k => {
       if (['target', 'sel', 'per', 'btc'].includes(k)) return;
+      if (/^m[0-4]$/.test(k)) { sp.mix[Number(k[1])] = Math.min(100, Math.max(0, Math.round(fromUrl[k]))); return; }
       let v = fromUrl[k];
       if (LIM[k]) v = Math.min(LIM[k][1], Math.max(LIM[k][0], v));
       if (k === 'crashList') v = SIM.normalize(v);
       sp[k] = v;
     });
   })();
-  const shareState = () => Object.assign({ target: state.target, sel: state.sel, per: state.per, btc: state0.btc }, sp);
+  const shareState = () => Object.assign({ target: state.target, sel: state.sel, per: state.per, btc: state0.btc }, sp, { m0: sp.mix[0], m1: sp.mix[1], m2: sp.mix[2], m3: sp.mix[3], m4: sp.mix[4] });
   U.share.button($('shareBtn'), $('shareUrl'), () => U.share.url(SHARE, shareState()));
   const spEvents = () => sp.crashMode === 'random' ? SIM.randomEvents(sp.seed, sp.years) : SIM.normalize(sp.crashList).filter(e => e.year <= sp.years);
   const persist = () => { const prev = SIM.load() || {}; SIM.save(Object.assign(prev, { start: sp.start, rate: sp.rate, dyn: sp.dyn, years: sp.years, inf: sp.inf, crashMode: sp.crashMode, crashList: sp.crashList, seed: sp.seed })); };
@@ -608,7 +624,7 @@
       : `<p class="small" style="margin:0">${manual ? 'Kein Crash gewählt: Alle Bausteine wachsen gleichmäßig.' : 'Diesmal kein Crash in der Ansparzeit. Würfle neu.'}</p>`;
   }
 
-  const SP_COLORS = ['#1F5C4A', '#4F8A6F', '#5B7393', '#A0573F', '#8C6BB1', '#B8892B', '#D9822B', '#18202B'];
+  const SP_COLORS = ['#1F5C4A', '#4F8A6F', '#5B7393', '#A0573F', '#8C6BB1', '#B8892B', '#D9822B', '#18202B', '#D6336C'];
   const MODE_NOTE = {
     mc: 'Die realistischste Vorschau: Statt einer einzigen Linie siehst du, wie breit die Ergebnisse streuen. Die Linie in der Mitte ist der typische Verlauf (Median): Die Hälfte der Verläufe liegt darüber, die Hälfte darunter.',
     hist: 'So wäre es wirklich gelaufen: Wir rechnen mit den tatsächlichen Jahresrenditen und der echten Inflation ab einem Startjahr deiner Wahl. Alle Beträge in heutiger Kaufkraft.',
@@ -633,9 +649,29 @@
     if (sp.mode === 'hist') return renderHist();
     renderCrashSim();
   }
+  // Eigene Aufteilung: Prozentwerte, auf 100 % normiert
+  function customW() { const sum = sp.mix.reduce((a, b) => a + b, 0); return sum > 0 ? sp.mix.map(x => x / sum) : null; }
+  $('mixBox').innerHTML = A.map((a, i) => `<label class="mixrow"><span class="row" style="gap:6px"><span class="sw" style="background:${a.color}"></span>${esc(a.short)}</span><input type="range" min="0" max="100" step="5" data-mix="${i}" id="mixi${i}" aria-label="Anteil ${esc(a.short)}"><span class="p" id="mixv${i}"></span></label>`).join('');
+  $('mixBox').addEventListener('input', e => { const el = e.target.closest('[data-mix]'); if (!el) return; sp.mix[Number(el.dataset.mix)] = Number(el.value); state.sel = -1; render(); });
+  const MIX_PRESETS = [['70/30', [70, 0, 30, 0, 0]], ['Mit Gold', [50, 15, 25, 10, 0]], ['Nur Aktien', [100, 0, 0, 0, 0]], ['Mit 5 % Bitcoin', [60, 10, 25, 0, 5]]];
+  $('mixPresets').innerHTML = MIX_PRESETS.map(([n], k) => `<button type="button" class="pill" data-mp="${k}" style="padding:4px 10px;font-size:12px">${n}</button>`).join('');
+  $('mixPresets').addEventListener('click', e => { const b = e.target.closest('[data-mp]'); if (!b) return; sp.mix = MIX_PRESETS[Number(b.dataset.mp)][1].slice(); state.sel = -1; render(); });
+  function renderMix() {
+    const cw = customW(), sum = sp.mix.reduce((a, b) => a + b, 0);
+    A.forEach((a, i) => { $('mixi' + i).value = sp.mix[i]; });
+    A.forEach((a, i) => { $('mixv' + i).textContent = cw ? Math.round(cw[i] * 100) + ' %' : '–'; });
+    $('mixBar').innerHTML = cw ? segs(cw) : '';
+    if (!cw) { $('mixStats').textContent = 'Stell mindestens einen Baustein über 0.'; return; }
+    const st = stats(cw);
+    $('mixStats').innerHTML = `Ø Rendite <strong>${pct(st.r)}</strong> · Schwankung <strong>±${pct(st.vol)}</strong> · schlechtes Jahr <strong class="red">${pct(st.bad, 0)}</strong>` + (sum !== 100 ? ` <span>(Summe ${sum} %, auf 100 % umgerechnet)</span>` : '');
+  }
+
   function spList() {
     const id = ideal();
-    return P.map((p, i) => ({ name: p.name, w: p.w, i })).concat([{ name: 'Dein idealer Mix (±' + state.target.toLocaleString('de-DE') + ' %)', w: id.w, i: 'ideal' }]);
+    const list = P.map((p, i) => ({ name: p.name, w: p.w, i })).concat([{ name: 'Dein idealer Mix (±' + state.target.toLocaleString('de-DE') + ' %)', w: id.w, i: 'ideal' }]);
+    const cw = customW();
+    if (cw) list.push({ name: 'Deine Aufteilung', w: cw, i: -1 });
+    return list;
   }
   function paidSeries(M) {
     const out = [sp.start]; let v = sp.start;
@@ -840,7 +876,7 @@
   function renderCrashSim() {
     const M = sp.years * 12, { paths, ws, modeled } = assetPaths(M);
     const id = ideal();
-    const list = P.map((p, i) => ({ name: p.name, w: p.w, i })).concat([{ name: 'Dein idealer Mix (±' + state.target.toLocaleString('de-DE') + ' %)', w: id.w, i: 'ideal' }]);
+    const list = spList();
     list.forEach(p => { p.r = simulate(p.w, paths, M); });
     const best = Math.max(...list.map(p => p.r.end));
     // Diagramm

@@ -98,8 +98,10 @@ input[type=number] { font: inherit; font-size: 15px; padding: 8px 10px; border: 
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
 
 /* Teilen */
-.share { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.share input { max-width: 520px; font-size: 13px; padding: 6px 8px; }
+.share { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.share-link { border: 0; background: none; padding: 4px 0; font-size: 13px; color: var(--dim); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.share-link:hover { color: var(--ink); }
+.share input { width: 260px; font-size: 12px; padding: 4px 6px; }
 
 /* Sources */
 .sources ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; color: var(--dim); }

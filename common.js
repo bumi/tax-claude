@@ -12,7 +12,7 @@
     eur2: v => eur2F.format(v),
     num: v => nf0.format(Math.round(v)),
     // Prozent aus Anteil (0.123 → "12,3 %")
-    pct: (v, d = 1) => (v * 100).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' %',
+    pct: (v, d = 1) => (v * 100).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−') + ' %',
     // Prozent aus Prozentzahl (12.3 → "12,3 %")
     pp: (v, d = 1) => v.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: d }).replace('-', '−') + ' %',
     short: v => {
@@ -72,7 +72,7 @@
         const label = btn.textContent;
         btn.addEventListener('click', () => {
           const url = getUrl();
-          const done = ok => { btn.textContent = ok ? 'Link kopiert ✓' : 'Link unten markieren und kopieren'; setTimeout(() => { btn.textContent = label; }, 2500); };
+          const done = ok => { btn.textContent = ok ? 'Link kopiert ✓' : 'Link markieren und kopieren:'; setTimeout(() => { btn.textContent = label; }, 2500); };
           if (field) { field.value = url; }
           if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(url).then(() => done(true), () => { if (field) { field.hidden = false; field.select(); } done(false); });
