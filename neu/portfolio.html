@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio-Mix — Wie sieht das ideale Depot aus?</title>
+<meta name="description" content="Aktien, Gold, Anleihen, Immobilien und Bitcoin: Wie sich die Bausteine verhalten und welcher Mix zu deiner Schwankungstoleranz passt. Mit historischen Daten und Quellen.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Portfolio-Mix — Wie sieht das ideale Depot aus?">
+<meta property="og:description" content="Fünf Bausteine, tausende Mischungen: der beste Mix für die Schwankung, die du aushältst.">
+<meta property="og:locale" content="de_DE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.assets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.asset { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.asset-name { font-family: var(--serif); font-size: 22px; font-weight: 500; }
+.asset p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--dim); text-wrap: pretty; min-height: 63px; }
+.kv { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-top: 1px solid var(--line2); padding-top: 14px; }
+.kv > div { display: flex; flex-direction: column; gap: 4px; }
+.kv .k { font-size: 12px; color: var(--dim); }
+.kv .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: var(--line2); border-radius: 3px; overflow: hidden; }
+.bar > div { height: 100%; border-radius: 3px; }
+.frontier { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 36px; }
+.frontier svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
+.panel { display: flex; flex-direction: column; gap: 22px; background: var(--bg); border-radius: 12px; padding: 24px; align-self: start; }
+.mixbar { display: flex; height: 28px; border-radius: 6px; overflow: hidden; gap: 2px; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+.legend > div { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.legend .n { flex: 1; }
+.legend .p { font-weight: 600; font-variant-numeric: tabular-nums; }
+.port-dot { cursor: pointer; }
+.port-dot:focus { outline: none; }
+.port-dot:focus-visible circle { stroke-width: 4; }
+.period-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 40px; align-items: start; }
+.per-label { font-family: var(--serif); font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.pbars { display: grid; grid-template-columns: 150px minmax(160px, 1fr) 90px 110px 130px; gap: 14px 16px; align-items: center; font-size: 14px; font-variant-numeric: tabular-nums; min-width: 660px; }
+.pbars .lab { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.track { position: relative; height: 28px; background: var(--bg); border-radius: 4px; }
+.track .zero { position: absolute; top: -4px; bottom: -4px; border-left: 1px solid #8C93A0; }
+.track .fill { position: absolute; top: 4px; bottom: 4px; border-radius: 3px; transition: left .3s, width .3s; }
+.track .cap { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 600; color: #fff; }
+.axis { position: relative; height: 16px; font-size: 12px; color: var(--dim); }
+.axis span { position: absolute; white-space: nowrap; transform: translateX(-50%); }
+.matrix { display: grid; grid-template-columns: 170px repeat(5, minmax(84px, 1fr)); gap: 4px; font-size: 14px; font-variant-numeric: tabular-nums; min-width: 660px; }
+.mhead { border: 0; border-radius: 6px; padding: 8px 0; font-size: 13px; font-weight: 500; cursor: pointer; background: transparent; }
+.mhead[aria-pressed=true] { background: var(--line2); font-weight: 700; }
+.mcell { height: 48px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; outline-offset: -2px; }
+.mcell b { font-weight: 600; }
+.mcell span { font-size: 11px; }
+.why { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 40px; align-items: center; }
+.corr { display: grid; grid-template-columns: 150px repeat(5, minmax(72px, 1fr)); gap: 4px; font-size: 13px; min-width: 560px; }
+.corr .h { padding: 6px 0; text-align: center; font-weight: 500; }
+.corr .n { display: flex; align-items: center; font-weight: 500; }
+.ccell { height: 56px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.ccell b { font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ccell span { font-size: 11px; }
+@media (max-width: 1240px) {
+  .assets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .frontier { grid-template-columns: 1fr; }
+  .period-grid, .why { grid-template-columns: 1fr; gap: 24px; }
+}
+@media (max-width: 760px) {
+  .assets { grid-template-columns: 1fr; }
+  .asset p { min-height: 0; }
+  .panel { padding: 18px; }
+}
+</style>
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="index.html">Dein Geld</a>
+  <a href="steuern.html">Steuerrechner</a>
+  <a href="vermoegen.html">Vermögensrechner</a>
+  <a href="portfolio.html" class="active">Portfolio-Mix</a>
+</nav>
+
+<main class="page">
+  <header class="stack-s" style="max-width:820px">
+    <div class="eyebrow">Portfolio-Mix</div>
+    <h1>Wie sieht das ideale Depot aus?</h1>
+    <p class="lead">Das eine ideale Depot gibt es nicht. Es gibt nur den besten Mix für die Schwankung, die du aushältst. Hier siehst du, wie sich fünf Bausteine einzeln verhalten und was passiert, wenn du sie mischst.</p>
+  </header>
+
+  <div class="assets" id="assets"></div>
+
+  <section class="card frontier">
+    <div class="stack" style="min-width:0">
+      <div class="stack-s">
+        <h2>Rendite gegen Risiko</h2>
+        <p class="sub" style="max-width:680px">Jeder graue Punkt ist eine mögliche Mischung der fünf Bausteine in 5-%-Schritten. Die grüne Linie verbindet die besten: Für jede Schwankung bringen sie die höchste Rendite. Rechts unterhalb der Linie verschenkst du Rendite. Klick auf einen Kreis, um ein typisches Depot unten in der Tabelle zu markieren.</p>
+      </div>
+      <svg id="chart" viewBox="0 0 1000 540" role="img" aria-label="Streudiagramm: Rendite gegen Schwankung aller Mischungen, mit Effizienzlinie"></svg>
+    </div>
+    <div class="panel">
+      <label class="stack-s" style="gap:10px" for="target">
+        <span style="font-family:var(--serif);font-size:22px;font-weight:500">Wie viel Schwankung hältst du aus?</span>
+        <span class="between"><span class="sub">Schwankung pro Jahr</span><span class="num" style="font-size:17px;font-weight:600" id="targetLbl"></span></span>
+        <input type="range" id="target" min="4" max="16" step="0.5" value="10">
+        <span class="sub" style="font-size:13px">Heißt: In einem schlechten Jahr (1 von 20) liegt dein Depot etwa bei <strong class="red" id="idealBad"></strong>. Würdest du dann ruhig bleiben?</span>
+      </label>
+      <div class="divider"></div>
+      <div class="stack-s" style="gap:12px">
+        <span class="sub">Bester Mix für diese Schwankung</span>
+        <div class="mixbar" id="idealSegs"></div>
+        <div class="legend" id="idealLegend"></div>
+      </div>
+      <div class="kv" style="border-top:1px solid var(--line);padding-top:16px;gap:16px">
+        <div><span class="k" style="font-size:13px">Ø Rendite p. a.</span><span class="v green" id="idealRet"></span></div>
+        <div><span class="k" style="font-size:13px">10.000 € nach 30 J.</span><span class="v" id="idealEnd"></span></div>
+      </div>
+      <p class="sub" style="font-size:13px" id="idealNote"></p>
+      <button class="toggle" id="tBtc" type="button"><span class="track"></span><span><span class="t1">Bitcoin im besten Mix zulassen</span><span class="t2">Standardmäßig aus: Das Ergebnis hängt stark von Annahmen ab.</span></span></button>
+    </div>
+  </section>
+
+  <section class="card stack">
+    <div class="stack-s">
+      <h2>Typische Depots im Vergleich</h2>
+      <p class="sub">Klick auf ein Depot, um es oben in der Karte zu finden.</p>
+    </div>
+    <div class="scroll"><table class="tbl" id="ptable" style="min-width:880px"></table></div>
+  </section>
+
+  <section class="card stack" style="gap:24px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap">
+      <div class="stack-s" style="max-width:640px">
+        <h2>Was die Bausteine wirklich gebracht haben</h2>
+        <p class="sub">Durchschnittliche Rendite pro Jahr in Euro, je nach Zeitraum. Wer wann eingestiegen ist, hat sehr unterschiedliche Erfahrungen gemacht.</p>
+      </div>
+      <div class="pills" id="pills"></div>
+    </div>
+    <div class="period-grid">
+      <div class="soft stack-s" style="gap:10px">
+        <div class="per-label" id="perLabel"></div>
+        <div class="small" style="font-size:13px" id="perMeta"></div>
+        <p style="margin:6px 0 0;font-size:15px;line-height:1.55;text-wrap:pretty" id="perText"></p>
+      </div>
+      <div class="scroll"><div class="pbars" id="pbars"></div></div>
+    </div>
+    <div class="stack-s" style="gap:10px;border-top:1px solid var(--line);padding-top:20px">
+      <div class="sub">Alle Zeiträume im Überblick: Je dunkler, desto höher die Rendite</div>
+      <div class="scroll"><div class="matrix" id="matrix"></div></div>
+      <p class="small" style="margin:0" id="perNote"></p>
+    </div>
+  </section>
+
+  <section class="card why">
+    <div class="stack-s" style="gap:10px">
+      <h2>Warum Mischen hilft</h2>
+      <p class="sub">Entscheidend ist nicht nur, wie stark ein Baustein schwankt, sondern ob er <em>gleichzeitig</em> mit den anderen fällt. Gold und Staatsanleihen bewegen sich weitgehend unabhängig von Aktien. Sie federn Crashs ab.</p>
+      <p class="sub">Immobilien-Aktien dagegen laufen eng mit dem Weltmarkt mit und bringen im Mix kaum zusätzliche Stabilität. Bitcoin schwankt so stark, dass schon kleine Anteile das Risiko des ganzen Depots deutlich erhöhen.</p>
+      <p class="small" style="margin:0">Korrelation: 1 = bewegen sich immer gleich, 0 = unabhängig, negativ = gegenläufig. Langfristige Näherungswerte auf Basis von Jahresrenditen in Euro.<sup class="ref"><a href="#q6">[6]</a></sup></p>
+    </div>
+    <div class="scroll"><div class="corr" id="corr"></div></div>
+  </section>
+
+  <section class="card sources" id="quellen">
+    <h2 style="margin-bottom:14px">So rechnen wir &amp; Quellen</h2>
+    <p class="sub" style="margin-bottom:14px">Die Durchschnittsrendite ist die tatsächlich erzielte jährliche Rendite (geometrisch). Für das Mischen rechnen wir sie in den arithmetischen Mittelwert um (+ Schwankung²/2), mischen und ziehen die Schwankung des Mixes wieder ab. So wird sichtbar, dass Streuung Rendite kosten oder bringen kann. „Schlechtes Jahr“ = Jahresergebnis, das statistisch in etwa einem von 20 Jahren unterschritten wird (Normalverteilung). Alle Werte vor Kosten und Steuern.</p>
+    <p class="sub" style="margin-bottom:14px">Die Annahmen für Aktien und Gold stammen aus demselben langen Zeitraum (seit 1970/71, in D-Mark bzw. Euro). Für Staatsanleihen nehmen wir die heutige Größenordnung von rund 3 %, weil die hohen Zinsen der 1980er und 1990er nicht wiederkehren müssen. Für Immobilien-Aktien und Bitcoin gibt es keine so lange Euro-Historie; ihre Werte sind vorsichtige Annahmen.</p>
+    <ol id="srcList"></ol>
+  </section>
+</main>
+<footer class="foot">Vereinfachte Modellrechnung auf Basis langfristiger Durchschnittswerte in Euro. Keine Anlageberatung. Die Zukunft kann deutlich von der Vergangenheit abweichen. Stand: November 2026.</footer>
+
+<script src="common.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, esc, eur, pct } = U;
+
+  // ── Annahmen (in Euro) ─────────────────────────────────────────────────────
+  // ret: langfristige jährliche Rendite (geometrisch) in %, vol: Schwankung (Standardabweichung) in %
+  const A = [
+    { id: 'acwi', name: 'Aktien weltweit', short: 'Aktien', ret: 8, vol: 15, color: '#1F5C4A', text: 'Weltweit gestreute Aktien. Der MSCI World brachte seit 1970 in D-Mark bzw. Euro im Schnitt rund 8,5 % pro Jahr inkl. Dividenden, mit Einbrüchen um 50 %.' },
+    { id: 'gold', name: 'Gold', short: 'Gold', ret: 7.5, vol: 16, color: '#B8892B', text: 'Seit 1971 im Schnitt rund 7,5 % pro Jahr in Euro bzw. D-Mark. Keine Zinsen, steigt aber oft, wenn Aktien und Währungen unter Druck geraten.' },
+    { id: 'bond', name: 'Staatsanleihen', short: 'Anleihen', ret: 3, vol: 5, color: '#5B7393', text: 'Euro-Staatsanleihen guter Bonität. Wenig Schwankung, wenig Rendite. Der Stoßdämpfer im Depot, 2022 aber mit −18,5 %.' },
+    { id: 'immo', name: 'Immobilien-Aktien', short: 'Immobilien', ret: 5.5, vol: 19, color: '#A0573F', text: 'Börsennotierte Immobilien (REITs) weltweit. Laufende Mieten, bewegen sich aber eng mit Aktien. 2016–2025 nur 2,5 % pro Jahr.' },
+    { id: 'btc', name: 'Bitcoin', short: 'Bitcoin', ret: 1.7, vol: 50, color: '#D9822B', text: 'Basis: letzte 5 Jahre. Von 50.300 € (Ende Nov. 2021) auf 54.600 € (Ende Nov. 2026), zwischendurch −74 %. 2016–2025 dagegen im Schnitt +69 % pro Jahr.' },
+  ];
+  // Korrelationen in derselben Reihenfolge
+  const C = [
+    [1, .2, .2, .8, .35],
+    [.2, 1, .25, .15, 0],
+    [.2, .25, 1, .35, 0],
+    [.8, .15, .35, 1, .3],
+    [.35, 0, 0, .3, 1],
+  ];
+  const P = [
+    { name: 'Nur Aktien', desc: '100 % Weltmarkt', w: [1, 0, 0, 0, 0] },
+    { name: 'Wachstum', desc: 'Aktien mit Beimischung', w: [.7, .1, .1, .1, 0] },
+    { name: 'Klassisch 60/40', desc: 'Der Standard vieler Mischfonds', w: [.6, 0, .4, 0, 0] },
+    { name: 'Gleichgewichtet', desc: 'Je ein Viertel, ohne Bitcoin', w: [.25, .25, .25, .25, 0] },
+    { name: 'Allwetter (vereinfacht)', desc: 'Für jede Wirtschaftslage', w: [.3, .15, .55, 0, 0] },
+    { name: 'Defensiv', desc: 'Sicherheit zuerst', w: [.2, .1, .7, 0, 0] },
+    { name: '60/40 + 5 % Bitcoin', desc: 'Kleine Krypto-Beimischung', w: [.6, 0, .35, 0, .05] },
+  ];
+  // Historische Renditen p. a. in Euro, jeweils Jahresende zu Jahresende (null = nicht verfügbar)
+  const T = [
+    { label: '2000–2015', years: 16, inf: 1.5, r: [2.5, 8.0, 4.7, null, null], text: 'Zwei Crashs (Dotcom, Finanzkrise): Aktien kamen 16 Jahre kaum vom Fleck. Gold und Bundesanleihen lagen klar vorne.' },
+    { label: '2010–2025', years: 16, inf: 2.1, r: [11.4, 10.4, 1.6, null, 'gt'], text: 'Langer Aufschwung bei Nullzinsen: Aktien stark, Anleihen mit kaum Ertrag. Bitcoin startete 2010 bei Bruchteilen eines Euro.' },
+    { label: '2016–2025', years: 10, inf: 2.6, r: [10.9, 14.3, 0.1, 2.5, 68.8], text: 'Die Zinswende 2022 traf Anleihen (−18,5 % in einem Jahr) und Immobilien hart. Gold und Aktien legten deutlich zu.' },
+    { label: '2020–2025', years: 6, inf: 3.4, r: [11.2, 18.4, -1.6, -0.1, 50.5], text: 'Corona, Inflation, Zinswende: Anleihen und Immobilien real klar im Minus. Gold mit einem Rekordjahr 2025 (+46 % in Euro).' },
+    { label: '2000–2025', years: 26, inf: 1.9, r: [5.6, 10.4, null, null, null], text: 'Über 26 Jahre gleichen sich die Phasen aus. Kein Baustein lag in jedem Zeitraum vorne.' },
+  ];
+  const PER_NOTE = 'Jahresende zu Jahresende in Euro, inkl. Dividenden und Zinsen, gerundet. Aktien = MSCI ACWI (netto), Gold = Goldpreis in Euro, Anleihen = Euro-Staatsanleihen (FTSE EMU GBI); 2000–2015 deutsche Bundesanleihen (iBoxx € Deutschland, ab Ende 1998), 2010–2025 zusammengesetzt. Immobilien = FTSE EPRA Nareit Developed, erst ab 2016 belegt. „–“ = keine verlässlichen Daten.';
+  const SOURCES = [
+    'Aktien: <a href="https://www.msci.com/indexes/index/892400" target="_blank" rel="noopener">MSCI ACWI</a> (Zeiträume), <a href="https://en.wikipedia.org/wiki/MSCI_World" target="_blank" rel="noopener">MSCI World Jahresrenditen seit 1970</a> (langfristige Annahme); Backtests in Euro: <a href="https://curvo.eu/backtest/en" target="_blank" rel="noopener">Curvo</a>',
+    'Gold in Euro: <a href="https://www.gold.org/goldhub/data/gold-prices" target="_blank" rel="noopener">World Gold Council</a>, <a href="https://ingoldwetrust.report/chart-performance-table-gold-silver/" target="_blank" rel="noopener">In Gold We Trust, Goldrenditen in Euro</a>',
+    'Euro-Staatsanleihen: Jahresrenditen des Vergleichsindex FTSE EMU GBI ab 2016 laut Factsheet des BlackRock Euro Government Bond Index Fund (<a href="https://www.blackrock.com/de" target="_blank" rel="noopener">blackrock.com</a>); Bundesanleihen-Index (iBoxx € Deutschland): <a href="https://www.bundesbank.de/de/statistiken/geld-und-kapitalmaerkte/zinssaetze-und-renditen" target="_blank" rel="noopener">Deutsche Bundesbank</a>',
+    'Immobilien-Aktien: <a href="https://www.lseg.com/en/ftse-russell/indices/epra-nareit" target="_blank" rel="noopener">FTSE EPRA Nareit</a>; Jahresrenditen ab 2016 laut BlackRock Developed Real Estate Index Fund',
+    'Bitcoin: <a href="https://coinmarketcap.com/currencies/bitcoin/historical-data/" target="_blank" rel="noopener">CoinMarketCap</a>',
+    'Korrelationen und Schwankungen: <a href="https://www.portfoliovisualizer.com/asset-correlations" target="_blank" rel="noopener">Portfolio Visualizer</a>, <a href="https://curvo.eu/backtest/en" target="_blank" rel="noopener">Curvo</a>',
+    'Inflation: <a href="https://www.destatis.de/DE/Themen/Wirtschaft/Konjunkturindikatoren/Basisdaten/vpi141a.html" target="_blank" rel="noopener">Destatis, Verbraucherpreisindex</a>',
+  ];
+
+  const state = { target: 10, sel: 2, per: 0 };
+
+  // ── Mathe ──────────────────────────────────────────────────────────────────
+  function stats(w) {
+    let ar = 0, v = 0;
+    for (let i = 0; i < A.length; i++) {
+      const g = A[i].ret / 100, s = A[i].vol / 100;
+      ar += w[i] * (g + s * s / 2); // arithmetischer Mittelwert
+      for (let j = 0; j < A.length; j++) v += w[i] * w[j] * A[i].vol * A[j].vol / 1e4 * C[i][j];
+    }
+    const vol = Math.sqrt(v), r = ar - v / 2; // geometrische Rendite des Mixes
+    return { r, vol, bad: ar - 1.645 * vol, end: 10000 * Math.pow(1 + r, 30) };
+  }
+  const state0 = { btc: false };
+  const pts = [];
+  for (let a = 0; a <= 20; a++) for (let b = 0; b <= 20 - a; b++) for (let c = 0; c <= 20 - a - b; c++) for (let e = 0; e <= 20 - a - b - c; e++) {
+    const w = [a / 20, b / 20, c / 20, (20 - a - b - c - e) / 20, e / 20], st = stats(w);
+    if (st.vol <= 0.2) pts.push(Object.assign({ w }, st));
+  }
+  // Effizienzlinie: mit und ohne Bitcoin
+  function frontier(list) {
+    const f = []; let best = -1;
+    for (const p of [...list].sort((p, q) => p.vol - q.vol)) if (p.r > best + 1e-9) { f.push(p); best = p.r; }
+    return f;
+  }
+  const fronts = { with: frontier(pts), without: frontier(pts.filter(p => p.w[4] === 0)) };
+  let front = fronts.without;
+  const minVol = Math.min(fronts.with[0].vol, fronts.without[0].vol), maxVol = Math.max(fronts.with[fronts.with.length - 1].vol, fronts.without[fronts.without.length - 1].vol);
+  $('target').min = Math.ceil(minVol * 200) / 2;
+  $('target').max = Math.ceil(maxVol * 200) / 2;
+
+  // ── Format ─────────────────────────────────────────────────────────────────
+  const eur100 = v => eur(Math.round(v / 100) * 100);
+  const fmtR = v => v === null ? '–' : v === 'gt' ? '> 100 %' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %';
+  const segs = w => w.map((x, i) => x > 0 ? `<div style="width:${x * 100}%;background:${A[i].color}" title="${esc(A[i].short)} ${Math.round(x * 100)} %"></div>` : '').join('');
+
+  // ── Statisch ───────────────────────────────────────────────────────────────
+  $('assets').innerHTML = A.map(a => `
+    <div class="asset">
+      <div class="row" style="gap:10px"><span class="sw" style="width:12px;height:12px;border-radius:3px;background:${a.color}"></span><span class="asset-name">${esc(a.name)}</span></div>
+      <p>${esc(a.text)}</p>
+      <div class="kv"><div><span class="k">Ø Rendite p. a.</span><span class="v">${a.ret.toLocaleString('de-DE')} %</span></div><div><span class="k">Schwankung</span><span class="v">±${a.vol} %</span></div></div>
+      <div class="stack-s" style="gap:6px"><div class="bar"><div style="width:${Math.min(100, a.vol / 20 * 100)}%;background:${a.color}"></div></div>
+      <span class="small">Schlechtes Jahr (1 von 20): ${pct(Math.max(-0.99, stats(A.map((_, j) => j === A.indexOf(a) ? 1 : 0)).bad), 0)}</span></div>
+    </div>`).join('');
+  const corrWord = v => v >= 1 ? '' : v >= .6 ? 'eng gekoppelt' : v >= .3 ? 'etwas' : v > -.1 ? 'unabhängig' : 'gegenläufig';
+  $('corr').innerHTML = '<div></div>' + A.map(a => `<div class="h">${esc(a.short)}</div>`).join('') +
+    A.map((a, i) => `<div class="n">${esc(a.name)}</div>` + A.map((b, j) => {
+      const v = C[i][j], bg = i === j ? '#EEEBE4' : v >= 0 ? `rgba(31,92,74,${0.08 + v * 0.9})` : `rgba(180,67,47,${0.12 - v})`;
+      return `<div class="ccell" style="background:${bg};color:${v >= .5 && i !== j ? '#fff' : '#18202B'}"><b>${v.toLocaleString('de-DE')}</b><span>${corrWord(v)}</span></div>`;
+    }).join('')).join('');
+  $('perNote').textContent = PER_NOTE;
+  $('srcList').innerHTML = SOURCES.map((s, i) => `<li id="q${i + 1}">${s}</li>`).join('');
+
+  // ── Chart ──────────────────────────────────────────────────────────────────
+  const X = v => 64 + Math.min(v, 0.2) / 0.2 * 926, Y = r => 480 - r / 0.09 * 460;
+  const cloud = pts.map(p => 'M' + X(p.vol).toFixed(1) + ',' + Y(p.r).toFixed(1) + 'h0').join('');
+  const frontierPathOf = f => f.map((p, i) => (i ? 'L' : 'M') + X(p.vol).toFixed(1) + ',' + Y(p.r).toFixed(1)).join('');
+  let axes = '';
+  for (let r = 0; r <= 9; r++) axes += `<line x1="64" x2="990" y1="${Y(r / 100)}" y2="${Y(r / 100)}" stroke="#EEEBE4"/><text x="54" y="${Y(r / 100) + 4}" text-anchor="end" font-size="13" fill="#5D6470">${r} %</text>`;
+  for (let v = 0; v <= 20; v += 5) axes += `<line x1="${X(v / 100)}" x2="${X(v / 100)}" y1="20" y2="480" stroke="#F3F1EC"/><text x="${X(v / 100)}" y="502" text-anchor="middle" font-size="13" fill="#5D6470">±${v} %</text>`;
+  axes += `<text x="527" y="532" text-anchor="middle" font-size="13" fill="#18202B" font-weight="500">Schwankung pro Jahr (Risiko) →</text><text x="16" y="250" text-anchor="middle" font-size="13" fill="#18202B" font-weight="500" transform="rotate(-90 16 250)">Ø Rendite pro Jahr →</text>`;
+  const assetDots = A.map(a => {
+    const off = a.vol > 20, x = off ? 976 : X(a.vol / 100), y = Y(Math.min(a.ret, 9) / 100);
+    const label = off ? `${a.name} → ±${a.vol} %, Ø ${a.ret} % (außerhalb)` : a.name;
+    return `<rect x="${x - 7}" y="${y - 7}" width="14" height="14" rx="3" fill="${a.color}"/><text x="${off ? x - 12 : x + 12}" y="${y - 10}" font-size="13" font-weight="600" fill="${a.color}" text-anchor="${off ? 'end' : 'start'}">${esc(label)}</text>`;
+  }).join('');
+  const nameOff = [[10, 18, 'start'], [-14, -10, 'end'], [14, 5, 'start'], [14, 18, 'start'], [14, -8, 'start'], [-14, 5, 'end'], [14, 18, 'start']];
+
+  const ideal = () => front.filter(p => p.vol <= state.target / 100 + 1e-9).pop() || front[0];
+  function idealNote(p) {
+    const order = p.w.map((x, i) => [x, i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]);
+    const main = order.slice(0, 2).map(([x, i]) => `${A[i].short} (${Math.round(x * 100)} %)`).join(' und ');
+    let s = `Bei dieser Schwankung besteht der beste Mix vor allem aus ${main}.`;
+    if (p.w[1] > 0) s += ' Gold gleicht Aktien-Einbrüche aus, weil es weitgehend unabhängig schwankt.';
+    if (p.w[3] <= 0.05) s += ' Immobilien-Aktien tauchen kaum auf: Sie laufen eng mit Aktien.';
+    if (p.w[4] > 0) s += ` Bitcoin taucht trotz kaum Rendite auf (${Math.round(p.w[4] * 100)} %): Wer jedes Jahr auf die Zielanteile zurückgeht, verkauft nach starken Anstiegen und kauft nach Einbrüchen. Bei so großen Schwankungen bringt das rechnerisch Rendite, solange Bitcoin nicht dauerhaft fällt. Das ist eine Annahme, keine Gewissheit.`;
+    return s;
+  }
+
+  function render() {
+    const id = ideal(), tx = X(state.target / 100);
+    const ports = P.map((p, i) => {
+      const st = stats(p.w), on = i === state.sel, x = X(st.vol), y = Y(st.r), o = nameOff[i];
+      return `<g class="port-dot" data-sel="${i}" tabindex="0" role="button" aria-label="${esc(p.name)} auswählen"><circle cx="${x}" cy="${y}" r="${on ? 8 : 6}" fill="${on ? '#18202B' : '#fff'}" stroke="#18202B" stroke-width="2"/><text x="${x + o[0]}" y="${y + o[1]}" font-size="13" fill="#18202B" font-weight="${on ? 600 : 400}" text-anchor="${o[2]}">${esc(p.name)}</text></g>`;
+    }).join('');
+    const ix = X(id.vol), iy = Y(id.r);
+    $('chart').innerHTML = axes + `<path d="${cloud}" stroke="#CFCBC1" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <line x1="${tx}" x2="${tx}" y1="20" y2="480" stroke="#18202B" stroke-dasharray="4 4"/><rect x="${tx}" y="20" width="${Math.max(0, 990 - tx)}" height="460" fill="rgba(24,32,43,.04)"/>
+      <path d="${frontierPathOf(front)}" stroke="#1F5C4A" stroke-width="3" fill="none" stroke-linejoin="round"/>` + assetDots + ports +
+      `<circle cx="${ix}" cy="${iy}" r="11" fill="none" stroke="#1F5C4A" stroke-width="3"/><circle cx="${ix}" cy="${iy}" r="5" fill="#1F5C4A"/><text x="${ix - 16}" y="${iy - 14}" font-size="13" font-weight="600" fill="#1F5C4A" text-anchor="end">Dein ideales Depot</text>`;
+
+    $('targetLbl').textContent = '±' + state.target.toLocaleString('de-DE') + ' %';
+    $('idealBad').textContent = pct(id.bad, 0);
+    $('idealSegs').innerHTML = segs(id.w);
+    $('idealLegend').innerHTML = id.w.map((x, i) => `<div><span class="sw" style="background:${A[i].color}"></span><span class="n">${esc(A[i].short)}</span><span class="p">${Math.round(x * 100)} %</span></div>`).join('');
+    $('idealRet').textContent = pct(id.r);
+    $('idealEnd').textContent = eur100(id.end);
+    $('idealNote').textContent = idealNote(id);
+
+    $('ptable').innerHTML = `<thead><tr><th>Depot</th><th style="width:30%">Aufteilung</th><th class="r">Ø Rendite</th><th class="r">Schwankung</th><th class="r">Schlechtes Jahr</th><th class="r">10.000 € → 30 J.</th></tr></thead><tbody>` +
+      P.map((p, i) => { const st = stats(p.w); return `<tr class="click${i === state.sel ? ' sel' : ''}" data-sel="${i}" tabindex="0" aria-selected="${i === state.sel}">
+        <td><div style="font-weight:600">${esc(p.name)}</div><div class="small">${esc(p.desc)}</div></td><td><div class="segbar">${segs(p.w)}</div></td>
+        <td class="r">${pct(st.r)}</td><td class="r">±${pct(st.vol)}</td><td class="r red">${pct(st.bad, 0)}</td><td class="r" style="font-weight:600">${eur100(st.end)}</td></tr>`; }).join('') + '</tbody>';
+    renderPeriods();
+  }
+
+  function renderPeriods() {
+    const per = T[state.per];
+    $('pills').innerHTML = T.map((t, j) => `<button type="button" class="pill dark" data-per="${j}" aria-pressed="${j === state.per}">${t.label}</button>`).join('');
+    $('perLabel').textContent = per.label;
+    $('perMeta').textContent = `${per.years} Jahre · Inflation in Deutschland: Ø ${per.inf.toLocaleString('de-DE')} % pro Jahr`;
+    $('perText').textContent = per.text;
+    const lo0 = -5, hi0 = 20, bx = v => (Math.max(lo0, Math.min(hi0, v)) - lo0) / (hi0 - lo0) * 100, zero = bx(0);
+    let html = `<div></div><div class="axis">${[-5, 0, 10, 20].map(v => `<span style="left:${bx(v)}%">${v > 0 ? '+' : ''}${v} %</span>`).join('')}</div>
+      <div class="small" style="text-align:right">pro Jahr</div><div class="small" style="text-align:right">nach Inflation</div><div class="small" style="text-align:right">aus 10.000 €</div>`;
+    html += A.map((a, i) => {
+      const v = per.r[i], lab = `<div class="lab"><span class="sw" style="background:${a.color}"></span>${esc(a.name)}</div>`;
+      if (v === null) return lab + `<div class="track"><div class="zero" style="left:${zero}%"></div></div><div style="text-align:right;font-weight:600">–</div><div></div><div style="text-align:right" class="small">keine Daten</div>`;
+      const n = v === 'gt' ? 100 : v, l = bx(Math.min(0, n)), h = bx(Math.max(0, n)), real = Math.round(((1 + n / 100) / (1 + per.inf / 100) - 1) * 1000) / 10;
+      return lab + `<div class="track"><div class="zero" style="left:${zero}%"></div><div class="fill" style="left:${l}%;width:${Math.max(0.4, h - l)}%;background:${a.color}"></div>${n > hi0 ? '<span class="cap">weit darüber →</span>' : ''}</div>
+        <div style="text-align:right;font-weight:600">${fmtR(v)}</div><div style="text-align:right;color:var(--dim)">${v === 'gt' ? 'real > 100 %' : 'real ' + fmtR(real)}</div><div style="text-align:right;font-weight:500">${v === 'gt' ? 'ein Vielfaches' : eur100(10000 * Math.pow(1 + v / 100, per.years))}</div>`;
+    }).join('');
+    $('pbars').innerHTML = html;
+    $('matrix').innerHTML = '<div></div>' + T.map((t, j) => `<button type="button" class="mhead" data-per="${j}" aria-pressed="${j === state.per}">${t.label}</button>`).join('') +
+      A.map((a, i) => `<div class="lab" style="display:flex;align-items:center;gap:8px;font-weight:500"><span class="sw" style="background:${a.color}"></span>${esc(a.name)}</div>` +
+        T.map((t, j) => {
+          const v = t.r[i], num = x => x === 'gt' ? 1000 : x, n = v === null ? 0 : Math.min(num(v), 30);
+          const rank = v === null ? -1 : t.r.filter(x => x !== null && num(x) > num(v)).length;
+          const bg = v === null ? '#F6F5F1' : n < 0 ? `rgba(180,67,47,${Math.min(.5, .12 + -n / 10)})` : `rgba(31,92,74,${Math.min(.85, .06 + n / 16)})`;
+          return `<div class="mcell" style="background:${bg};color:${v !== null && n >= 8 ? '#fff' : '#18202B'};outline:2px solid ${j === state.per ? '#18202B' : 'transparent'}"><b>${fmtR(v)}</b><span>${rank === 0 ? 'Platz 1' : ''}</span></div>`;
+        }).join('')).join('');
+  }
+
+  // ── Interaktion ────────────────────────────────────────────────────────────
+  U.toggle($('tBtc'), () => state0.btc, v => { state0.btc = v; front = v ? fronts.with : fronts.without; render(); });
+  $('target').addEventListener('input', e => { state.target = Number(e.target.value); render(); });
+  function onSel(e) {
+    const el = e.target.closest('[data-sel]'); if (!el) return;
+    if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); }
+    state.sel = Number(el.dataset.sel);
+    const where = el.closest('#chart') ? 'chart' : 'ptable';
+    render();
+    if (e.type === 'keydown') { const f = $(where).querySelector(`[data-sel="${state.sel}"]`); if (f) f.focus(); }
+  }
+  ['click', 'keydown'].forEach(t => { $('chart').addEventListener(t, onSel); $('ptable').addEventListener(t, onSel); });
+  const onPer = e => { const el = e.target.closest('[data-per]'); if (el) { state.per = Number(el.dataset.per); renderPeriods(); } };
+  $('pills').addEventListener('click', onPer);
+  $('matrix').addEventListener('click', onPer);
+
+  render();
+})();
+</script>
+</body>
+</html>

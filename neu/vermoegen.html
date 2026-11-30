@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vermögensrechner — Was aus deinem Sparplan werden kann</title>
+<meta name="description" content="Sparplan, Rendite, Inflation, Kosten, Steuern, historische Crashs und Entnahme: Wie weit dein Geld im Alter reicht. Mit Quellen.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vermögensrechner — Was aus deinem Sparplan werden kann">
+<meta property="og:description" content="Sparplan, Crashs, Entnahme und Steuern realistisch durchrechnen.">
+<meta property="og:locale" content="de_DE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.layout { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 28px; align-items: start; grid-template-areas: "inputs head" "inputs chart" "inputs withdraw" "inputs table"; }
+.a-head { grid-area: head; } .a-inputs { grid-area: inputs; display: flex; flex-direction: column; gap: 20px; }
+.a-chart { grid-area: chart; } .a-withdraw { grid-area: withdraw; } .a-table { grid-area: table; }
+.crashes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.crash { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 12px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 2px; }
+.crash .c1 { font-size: 14px; font-weight: 500; }
+.crash .c2 { font-size: 12px; color: var(--dim); }
+.crash[aria-pressed=true] { background: var(--red-soft); border-color: var(--red); }
+.crash[aria-pressed=true] .c2 { color: #8E3322; }
+.crash.none[aria-pressed=true] { background: var(--green-soft); border-color: var(--green); }
+.crash.none[aria-pressed=true] .c2 { color: var(--dim); }
+.plot { position: relative; padding: 0 0 28px 72px; }
+.plot-inner { position: relative; height: 380px; }
+.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.abs { position: absolute; }
+.ytick { left: -72px; width: 62px; text-align: right; transform: translateY(-50%); font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.xtick { bottom: -24px; transform: translateX(-50%); font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.tip { top: 56px; background: var(--ink); color: #fff; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 200px; pointer-events: none; font-size: 13px; box-shadow: 0 8px 24px rgba(24,32,43,.18); }
+.tip .k { color: #B9C0CA; }
+.legend { display: flex; gap: 18px; font-size: 13px; color: var(--dim); flex-wrap: wrap; }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.withdraw { display: flex; flex-wrap: wrap; gap: 32px; }
+.result { flex: 1 1 360px; display: flex; flex-direction: column; gap: 20px; background: var(--amber-bg); border-radius: 12px; padding: 24px; }
+.yr { max-height: 440px; overflow: auto; border-top: 1px solid var(--line); }
+.yr table { min-width: 560px; }
+.yr th { position: sticky; top: 0; background: #fff; }
+.phase { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; }
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "chart" "inputs" "withdraw" "table"; }
+  .a-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+}
+@media (max-width: 600px) {
+  .plot { padding-left: 52px; }
+  .ytick { left: -52px; width: 46px; font-size: 11px; }
+  .plot-inner { height: 300px; }
+}
+</style>
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="index.html">Dein Geld</a>
+  <a href="steuern.html">Steuerrechner</a>
+  <a href="vermoegen.html" class="active">Vermögensrechner</a>
+  <a href="portfolio.html">Portfolio-Mix</a>
+</nav>
+
+<main class="page layout">
+  <header class="a-head stack" style="gap:24px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap">
+      <div class="stack-s">
+        <div class="eyebrow">Vermögensrechner</div>
+        <h1>Was aus deinem Sparplan werden kann</h1>
+      </div>
+      <div class="seg" role="group" aria-label="Darstellung">
+        <button type="button" id="bNom" aria-pressed="true">Nominal</button>
+        <button type="button" id="bReal" aria-pressed="false">Heutige Kaufkraft</button>
+      </div>
+    </div>
+    <div class="kpis">
+      <div><span class="kpi-label" id="kYears"></span><span class="kpi-big" id="kWealth"></span><span class="small" id="kAlt"></span></div>
+      <div><span class="kpi-label">Selbst eingezahlt</span><span class="kpi" id="kInv"></span></div>
+      <div><span class="kpi-label">Davon Wertzuwachs</span><span class="kpi" id="kGain"></span></div>
+    </div>
+  </header>
+
+  <aside class="a-inputs">
+    <section class="card stack" style="gap:20px;padding:24px">
+      <div class="stack-s">
+        <div class="step">Schritt 1</div>
+        <h2>Dein Sparplan</h2>
+        <p class="sub">Regelmäßig sparen ist wichtiger als der perfekte Zeitpunkt. Mit der jährlichen Erhöhung wächst deine Sparrate mit deinem Gehalt mit.</p>
+      </div>
+      <div id="sparFields" class="stack" style="gap:20px"></div>
+    </section>
+
+    <section class="card stack" style="gap:20px;padding:24px">
+      <div class="stack-s">
+        <div class="step">Schritt 2</div>
+        <h2>Worin du anlegst</h2>
+        <p class="sub">Die Rendite ist der durchschnittliche Wertzuwachs pro Jahr. Inflation frisst Kaufkraft: Bei 2 % ist dein Geld in 35 Jahren nur noch halb so viel wert. Laufende Kosten (TER) werden jedes Jahr abgezogen.</p>
+      </div>
+      <div class="pills" id="presets"></div>
+      <p class="note" id="presetNote"></p>
+      <div id="anlageFields" class="stack" style="gap:20px"></div>
+      <button class="toggle" id="tTax" type="button"><span class="track"></span><span><span class="t1">Steuern berücksichtigen</span><span class="t2" id="taxHint"></span></span></button>
+    </section>
+
+    <section class="card stack" style="gap:20px;padding:24px">
+      <div class="stack-s">
+        <div class="step">Schritt 3</div>
+        <h2>Wenn der Markt fällt</h2>
+        <p class="sub">Märkte steigen nicht gleichmäßig. Spiel durch, was ein historischer Crash mit deinem Plan macht. Am härtesten trifft er dich kurz vor oder zu Beginn der Entnahme.</p>
+      </div>
+      <div class="crashes" id="crashes"></div>
+      <div class="field" id="crashYearField" hidden>
+        <div class="between"><span class="lbl">Crash beginnt in</span><span class="val" id="crashYearLbl"></span></div>
+        <input type="range" id="crashYear" min="1" step="1" style="accent-color:var(--red)">
+      </div>
+      <p class="small" style="margin:0">Verlauf wie beim US-Aktienindex (Nikkei bei Japan): Fall vom Hoch zum Tief, dann Erholung bis zum alten Hoch, gemessen am Kurs ohne Dividenden.<sup class="ref"><a href="#q4">[4]</a></sup> Danach geht es mit deiner Durchschnittsrendite weiter.</p>
+      <div class="divider"></div>
+      <button class="toggle" id="tMc" type="button"><span class="track"></span><span><span class="t1">Bandbreite simulieren</span><span class="t2" id="mcHint"></span></span></button>
+    </section>
+  </aside>
+
+  <section class="a-chart card stack" style="gap:20px;padding:24px 28px 28px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+      <h2>Dein Vermögen über die Zeit</h2>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="plot">
+      <div class="plot-inner" id="plot"></div>
+    </div>
+  </section>
+
+  <section class="a-withdraw card withdraw" style="padding:24px 28px">
+    <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:20px">
+      <div class="stack-s">
+        <div class="step" style="color:var(--amber)">Schritt 4</div>
+        <h2>Entnahme planen</h2>
+        <p class="sub" id="wIntro"></p>
+      </div>
+      <div class="field">
+        <div class="between"><span class="lbl">Monatliche Entnahme</span><span class="val" id="wLbl"></span></div>
+        <input type="range" id="w" min="100" max="10000" step="50" style="accent-color:var(--amber)">
+        <span class="small" id="wNom"></span>
+      </div>
+      <button class="toggle" id="tWInf" type="button"><span class="track"></span><span><span class="t1">Entnahme wächst mit der Inflation</span><span class="t2" id="wInfHint"></span></span></button>
+    </div>
+    <div class="result">
+      <div class="stack-s">
+        <div class="kpi-label">Dein Geld reicht</div>
+        <div style="font-family:var(--serif);font-size:clamp(30px,3.5vw,40px);line-height:1.1;text-wrap:pretty" id="lasts"></div>
+        <div class="sub" id="lastsSub"></div>
+      </div>
+      <p style="margin:0;font-size:14px;line-height:1.5;text-wrap:pretty" id="mcText" hidden></p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--amber-line);padding-top:16px">
+        <div class="stack-s" style="gap:4px"><span class="small" style="font-size:13px">Ausgezahlt insgesamt</span><span class="num" style="font-size:17px;font-weight:600" id="outNet"></span></div>
+        <div class="stack-s" style="gap:4px"><span class="small" style="font-size:13px">Davon Steuern bezahlt</span><span class="num" style="font-size:17px;font-weight:600" id="taxSum"></span></div>
+        <div class="stack-s" style="gap:4px;grid-column:1 / -1"><span class="small" style="font-size:13px">Damit es mindestens 60 Jahre reicht, höchstens</span><span class="num green" style="font-size:17px;font-weight:600" id="sustain"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="a-table card stack" style="padding:24px 28px">
+    <div class="between">
+      <h2>Jahr für Jahr</h2>
+      <span class="small" style="font-size:13px" id="tableNote"></span>
+    </div>
+    <div class="yr"><table class="tbl" id="yrTable"></table></div>
+    <div class="sources" id="quellen" style="border-top:1px solid var(--line);padding-top:16px">
+      <h3 style="margin-bottom:10px">Annahmen &amp; Quellen</h3>
+      <ol id="srcList"></ol>
+    </div>
+  </section>
+</main>
+<footer class="foot">Vereinfachte Modellrechnung, keine Anlageberatung. Renditen sind historische Durchschnittswerte und keine Garantie für die Zukunft. Stand: November 2026.</footer>
+
+<script src="common.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, esc, eur, short, pp } = U;
+  const NOW = 2026, TAX = 0.26375, ALLOWANCE = 1000;
+
+  // ── Anlagen ────────────────────────────────────────────────────────────────
+  // ret: Ø Rendite p. a. (geometrisch, nominal, in Euro), vol: Schwankung p. a.
+  // tax: 'etf' = Abgeltungsteuer beim Verkauf, 30 % Teilfreistellung
+  //      'annual' = Zinsen jedes Jahr versteuert
+  //      'free' = nach einem Jahr Haltedauer steuerfrei (private Veräußerung, § 23 EStG)
+  const PRESETS = [
+    { id: 'festgeld', name: 'Festgeld', ret: 1.5, vol: 0.5, ter: 0, tax: 'annual', note: 'Festgeld bis 1 Jahr: im Schnitt 1,4 % Zinsen seit 2003, von 2010 bis 2025 sogar unter 1 %. Aktuell rund 2,4 %. Kaum Schwankung, aber meist unter der Inflation. Zinsen werden jedes Jahr versteuert.', src: 'q1' },
+    { id: 'gold', name: 'Gold', ret: 7.5, vol: 16, ter: 0.15, tax: 'free', note: 'Gold in Euro (vorher D-Mark): im Schnitt rund 7,5 % pro Jahr seit 1971, von 2000 bis 2025 sogar 10,4 %. Keine Zinsen, dafür lange Durststrecken wie 1980–2001. Physisches Gold und Gold-ETCs mit Lieferanspruch sind nach einem Jahr steuerfrei.', src: 'q2' },
+    { id: 'msci', name: 'MSCI World', ret: 8, vol: 15, ter: 0.2, tax: 'etf', note: 'MSCI World: im Schnitt rund 8,5 % pro Jahr seit 1970, gerechnet in D-Mark bzw. Euro inklusive Dividenden. Wir rechnen etwas vorsichtiger mit 8 %. Rund 1.300 Unternehmen aus 23 Industrieländern, etwa 70 % davon aus den USA.', src: 'q3' },
+    { id: 'sp500', name: 'S&P 500', ret: 10.5, vol: 17, ter: 0.1, tax: 'etf', note: 'S&P 500: im Schnitt 10,6 % pro Jahr seit 1957, in US-Dollar inklusive Dividenden. 500 große US-Unternehmen, ein Land, eine Währung. Für Euro-Anleger kommt das Wechselkursrisiko dazu.', src: 'q3' },
+    { id: 'btc', name: 'Bitcoin', ret: 10, vol: 55, ter: 0, tax: 'free', note: 'Bitcoin: Die Vergangenheit taugt kaum als Maßstab. 2016–2025 brachte im Schnitt +69 % pro Jahr in Euro, die letzten fünf Jahre (Nov. 2021 bis Nov. 2026) nur +1,7 % pro Jahr, mit einem Einbruch um 74 %. Die 10 % hier sind eine Annahme, keine Prognose. Nach einem Jahr Haltedauer steuerfrei.', src: 'q5' },
+  ];
+  // Historische Crashs: Tiefe (Kurs), Monate Fall, Monate Erholung bis zum alten Hoch
+  const CRASHES = [
+    { id: 'none', name: 'Kein Crash', sub: 'Gleichmäßiges Wachstum' },
+    { id: 'wwk', name: 'Weltwirtschaftskrise 1929', sub: '−86 % · 22 J. bis zum alten Hoch', depth: .86, fall: 33, rec: 270 },
+    { id: 'r1937', name: 'Rezession 1937', sub: '−60 % · ca. 4 J. Erholung', depth: .60, fall: 62, rec: 47 },
+    { id: 'oil', name: 'Ölkrise 1973', sub: '−48 % · ca. 6 J. Erholung', depth: .48, fall: 21, rec: 69 },
+    { id: 'bm1987', name: 'Schwarzer Montag 1987', sub: '−34 % · ca. 1,5 J. Erholung', depth: .34, fall: 3, rec: 20 },
+    { id: 'japan', name: 'Japan-Blase 1989', sub: '−82 % · 34 J. bis zum alten Hoch', depth: .82, fall: 230, rec: 179 },
+    { id: 'dotcom', name: 'Dotcom 2000', sub: '−49 % · ca. 4,5 J. Erholung', depth: .49, fall: 30, rec: 56 },
+    { id: 'gfc', name: 'Finanzkrise 2007', sub: '−57 % · ca. 4 J. Erholung', depth: .57, fall: 17, rec: 49 },
+    { id: 'covid', name: 'Corona 2020', sub: '−34 % · 5 Mon. Erholung', depth: .34, fall: 1, rec: 5 },
+    { id: 'z2022', name: 'Zinswende 2022', sub: '−25 % · 15 Mon. Erholung', depth: .25, fall: 9, rec: 15 },
+  ];
+  const SOURCES = {
+    q1: 'Festgeld: <a href="https://www.bundesbank.de/de/statistiken/geld-und-kapitalmaerkte/zinssaetze-und-renditen" target="_blank" rel="noopener">Deutsche Bundesbank, MFI-Zinsstatistik</a> (Einlagen privater Haushalte mit vereinbarter Laufzeit bis 1 Jahr, Neugeschäft)',
+    q2: 'Gold in Euro: <a href="https://www.gold.org/goldhub/data/gold-prices" target="_blank" rel="noopener">World Gold Council, Goldpreise</a>; Steuerfreiheit nach einem Jahr: <a href="https://www.gesetze-im-internet.de/estg/__23.html" target="_blank" rel="noopener">§ 23 EStG</a>',
+    q3: 'Aktienindizes: <a href="https://www.msci.com/indexes/index/990100" target="_blank" rel="noopener">MSCI World Index</a>, <a href="https://en.wikipedia.org/wiki/MSCI_World" target="_blank" rel="noopener">MSCI World Jahresrenditen seit 1970</a>, <a href="https://curvo.eu/backtest/en" target="_blank" rel="noopener">Curvo Backtests in Euro</a>, <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html" target="_blank" rel="noopener">Damodaran, S&amp;P 500 seit 1928</a>',
+    q4: 'Crash-Verläufe: <a href="https://archive.yardeni.com/pub/sp500corrbeartables.pdf" target="_blank" rel="noopener">Yardeni, S&amp;P 500 Bear Markets</a>, <a href="https://en.wikipedia.org/wiki/List_of_stock_market_crashes_and_bear_markets" target="_blank" rel="noopener">Übersicht Crashs und Bärenmärkte</a>, <a href="https://www.fisherinvestments.com/en-us/marketminder/from-lows-to-new-highs-historical-stock-market-recovery-times" target="_blank" rel="noopener">Fisher Investments, Erholungszeiten</a>. Mit Dividenden ging die Erholung oft schneller, nach 1929 etwa bis 1936.',
+    q5: 'Bitcoin: <a href="https://coinmarketcap.com/currencies/bitcoin/historical-data/" target="_blank" rel="noopener">CoinMarketCap, Kurshistorie</a>; Steuer: <a href="https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte.html" target="_blank" rel="noopener">BMF-Schreiben zu Kryptowerten</a>',
+    q6: 'Steuern: Abgeltungsteuer 25 % + Soli = 26,375 % (<a href="https://www.gesetze-im-internet.de/estg/__32d.html" target="_blank" rel="noopener">§ 32d EStG</a>), Sparerpauschbetrag 1.000 € (<a href="https://www.gesetze-im-internet.de/estg/__20.html" target="_blank" rel="noopener">§ 20 Abs. 9 EStG</a>), Teilfreistellung 30 % für Aktienfonds (<a href="https://www.gesetze-im-internet.de/invstg_2018/__20.html" target="_blank" rel="noopener">§ 20 InvStG</a>). Nicht berücksichtigt: Vorabpauschale und Kirchensteuer.',
+    q7: 'Inflation: <a href="https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/_inhalt.html" target="_blank" rel="noopener">Destatis, Verbraucherpreisindex</a> (Ø 1999–2025 rund 1,9 % pro Jahr); Inflationsziel der <a href="https://www.ecb.europa.eu/mopo/strategy/html/index.de.html" target="_blank" rel="noopener">EZB: 2 %</a>',
+  };
+
+  const state = { start: 10000, rate: 300, dyn: 2, years: 25, preset: 'msci', ret: 8, vol: 15, ter: 0.2, taxMode: 'etf', inf: 2, tax: true,
+    crash: 'none', crashYear: 20, mc: false, real: false, w: 1500, wInf: true, hover: null };
+
+  // ── Simulation ─────────────────────────────────────────────────────────────
+  let cache = { key: null, val: null };
+  function compute() {
+    const { hover, real, ...s } = state;
+    const key = JSON.stringify(s);
+    if (cache.key === key) return cache.val;
+    const rNet = (s.ret - s.ter) / 100, inf = s.inf / 100, rm = Math.pow(1 + rNet, 1 / 12) - 1;
+    const saveM = s.years * 12, N = saveM + 720;
+    const cr = CRASHES.find(c => c.id === s.crash), cs = (s.crashYear - 1) * 12;
+    const tf = s.taxMode === 'etf' ? 0.3 : 0;
+    const taxDeferred = s.tax && s.taxMode === 'etf', taxAnnual = s.tax && s.taxMode === 'annual';
+
+    // Monatsfaktor: im Crash-Fenster historischer Verlauf, sonst Durchschnittsrendite
+    const detMult = m => {
+      if (cr.depth) {
+        const k = m - cs;
+        if (k >= 0 && k < cr.fall) return Math.pow(1 - cr.depth, 1 / cr.fall);
+        if (k >= cr.fall && k < cr.fall + cr.rec) return Math.pow(1 / (1 - cr.depth), 1 / cr.rec);
+      }
+      return 1 + rm;
+    };
+
+    function run(mult, W, full) {
+      let V = s.start, basis = s.start, inv = s.start, dep = null, outNet = 0, taxSum = 0;
+      let yStart = V, yIn = 0, yOut = 0, yGross = 0, allow = ALLOWANCE;
+      const vals = [V], invs = [inv], yearly = [V], rows = [];
+      const wFixed = W * Math.pow(1 + inf, s.years);
+      for (let m = 0; m < N; m++) {
+        if (m % 12 === 0) allow = ALLOWANCE;
+        V *= mult(m);
+        if (m < saveM) {
+          const c = s.rate * Math.pow(1 + s.dyn / 100, Math.floor(m / 12));
+          V += c; basis += c; inv += c; yIn += c;
+        } else if (V > 0) {
+          const need = s.wInf ? W * Math.pow(1 + inf, (m + 1) / 12) : wFixed;
+          let gross = need, tax = 0;
+          if (taxDeferred) {
+            const q = Math.max(0, (V - basis) / V) * (1 - tf); // steuerpflichtiger Anteil je Euro Entnahme
+            if (need * q > allow) gross = (need - allow * TAX) / (1 - q * TAX);
+            tax = Math.max(0, gross * q - allow) * TAX;
+            allow = Math.max(0, allow - gross * q);
+          }
+          if (V <= gross) {
+            const net = V * (gross > 0 ? need / gross : 1);
+            yOut += net; outNet += net; taxSum += V - net; yGross += V; basis = 0; V = 0; dep = m + 1;
+          } else {
+            basis -= gross * basis / V; V -= gross; yOut += need; yGross += gross; outNet += need; taxSum += tax;
+          }
+        }
+        if ((m + 1) % 12 === 0) {
+          // Festgeld: Zinsen des Jahres werden versteuert
+          if (taxAnnual && V > 0) {
+            const gain = V - yStart - yIn + yGross;
+            const t = Math.max(0, gain - ALLOWANCE) * TAX;
+            V -= t; taxSum += t;
+          }
+          yearly.push(V);
+          if (full) rows.push({ y: (m + 1) / 12, inn: yIn, out: yOut, gain: V - yStart - yIn + yGross, V, spar: m < saveM });
+          yStart = V; yIn = 0; yOut = 0; yGross = 0;
+        }
+        if (full) { vals.push(V); invs.push(inv); }
+        if (dep && !full) break;
+        if (dep && full && m > dep + 36) break;
+      }
+      return { vals, invs, yearly, rows, dep, outNet, taxSum };
+    }
+
+    const det = run(detMult, s.w, true);
+    const endM = det.dep ? Math.min(N, Math.ceil(det.dep / 12) * 12 + 24) : Math.min(N, saveM + 480);
+    // Höchste dauerhaft tragbare Entnahme (Binärsuche)
+    let lo = 0, hi = s.w * 4 + 5000;
+    for (let k = 0; k < 22; k++) { const mid = (lo + hi) / 2; if (run(detMult, mid, false).dep === null) lo = mid; else hi = mid; }
+
+    let mc = null;
+    if (s.mc) {
+      const rnd = U.rng(12345), sig = s.vol / 100 / Math.sqrt(12), mu = Math.log(1 + rNet) / 12;
+      // Log-normal: Der Median-Verlauf entspricht der Durchschnittsrendite (geometrisch)
+      const mult = () => Math.exp(mu + sig * Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd()));
+      const Y = endM / 12, runs = [], life = [];
+      for (let r = 0; r < 250; r++) { const o = run(mult, s.w, false); runs.push(o.yearly); life.push(o.dep ? (o.dep - saveM) / 12 : 99); }
+      const p10 = [], p50 = [], p90 = [];
+      for (let y = 0; y <= Y; y++) {
+        const col = runs.map(a => (a[y] !== undefined ? a[y] : 0)).sort((a, b) => a - b);
+        p10.push(col[25]); p50.push(col[125]); p90.push(col[224]);
+      }
+      life.sort((a, b) => a - b);
+      mc = { p10, p50, p90, life10: life[25], life50: life[125] };
+    }
+    const val = { det, endM, saveM, inf, sustainable: lo, mc, cr, cs };
+    cache = { key, val };
+    return val;
+  }
+
+  // ── Eingabefelder ──────────────────────────────────────────────────────────
+  const FIELDS = {
+    sparFields: [
+      { k: 'start', label: 'Startkapital', min: 0, max: 200000, step: 1000, fmt: v => eur(v) },
+      { k: 'rate', label: 'Monatliche Sparrate', min: 25, max: 3000, step: 25, fmt: v => eur(v) },
+      { k: 'dyn', label: 'Jährliche Erhöhung', min: 0, max: 10, step: 0.5, fmt: v => pp(v) },
+      { k: 'years', label: 'Ansparzeit', min: 1, max: 50, step: 1, fmt: v => v + ' Jahre' },
+    ],
+    anlageFields: [
+      { k: 'ret', label: 'Erwartete Rendite pro Jahr', min: 0, max: 20, step: 0.5, fmt: v => pp(v), custom: true },
+      { k: 'inf', label: 'Inflation pro Jahr', min: 0, max: 8, step: 0.1, fmt: v => pp(v) },
+      { k: 'ter', label: 'Laufende Kosten (TER)', min: 0, max: 2, step: 0.05, fmt: v => pp(v, 2) },
+    ],
+  };
+  for (const box in FIELDS) {
+    $(box).innerHTML = FIELDS[box].map(f => `<label class="field"><div class="between"><span class="lbl">${f.label}</span><span class="val" id="v_${f.k}"></span></div><input type="range" id="i_${f.k}" min="${f.min}" max="${f.max}" step="${f.step}"></label>`).join('');
+    FIELDS[box].forEach(f => {
+      const el = $('i_' + f.k);
+      el.value = state[f.k];
+      el.addEventListener('input', () => { state[f.k] = Number(el.value); if (f.custom) state.preset = 'custom'; render(); });
+    });
+  }
+  const syncFields = () => { for (const box in FIELDS) FIELDS[box].forEach(f => { $('v_' + f.k).textContent = f.fmt(state[f.k]); $('i_' + f.k).value = state[f.k]; }); };
+
+  $('presets').innerHTML = PRESETS.map(p => `<button type="button" class="pill" data-p="${p.id}">${esc(p.name)}</button>`).join('');
+  $('presets').addEventListener('click', e => {
+    const b = e.target.closest('[data-p]'); if (!b) return;
+    const p = PRESETS.find(x => x.id === b.dataset.p);
+    Object.assign(state, { preset: p.id, ret: p.ret, vol: p.vol, ter: p.ter, taxMode: p.tax });
+    render();
+  });
+  $('crashes').innerHTML = CRASHES.map(c => `<button type="button" class="crash${c.id === 'none' ? ' none' : ''}" data-c="${c.id}"><span class="c1">${esc(c.name)}</span><span class="c2">${esc(c.sub)}</span></button>`).join('');
+  $('crashes').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { state.crash = b.dataset.c; render(); } });
+  $('crashYear').addEventListener('input', e => { state.crashYear = Number(e.target.value); render(); });
+  $('w').addEventListener('input', e => { state.w = Number(e.target.value); render(); });
+  U.toggle($('tTax'), () => state.tax, v => { state.tax = v; render(); });
+  U.toggle($('tMc'), () => state.mc, v => { state.mc = v; render(); });
+  U.toggle($('tWInf'), () => state.wInf, v => { state.wInf = v; render(); });
+  $('bNom').addEventListener('click', () => { state.real = false; render(); });
+  $('bReal').addEventListener('click', () => { state.real = true; render(); });
+  $('srcList').innerHTML = Object.entries(SOURCES).map(([k, v]) => `<li id="${k}">${v}</li>`).join('');
+
+  // ── Rendern ────────────────────────────────────────────────────────────────
+  function render() {
+    const s = state, c = compute(), { det, endM, saveM, inf, mc, cr, cs } = c;
+    const defl = m => s.real ? Math.pow(1 + inf, m / 12) : 1;
+    syncFields();
+    [...$('presets').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === s.preset)));
+    [...$('crashes').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === s.crash)));
+    $('bNom').setAttribute('aria-pressed', String(!s.real)); $('bReal').setAttribute('aria-pressed', String(s.real));
+    const pr = PRESETS.find(p => p.id === s.preset);
+    $('presetNote').innerHTML = pr ? `${esc(pr.note)} <sup class="ref"><a href="#${pr.src}">Quelle</a></sup>` : `Eigene Rendite. Für Steuer und Simulation gelten die Eigenschaften der zuletzt gewählten Anlage (Schwankung ±${pp(s.vol)}).`;
+    $('taxHint').textContent = s.taxMode === 'etf' ? 'Aktien-ETF: 26,375 % auf 70 % des Gewinnanteils jeder Entnahme, 1.000 € pro Jahr frei'
+      : s.taxMode === 'annual' ? 'Zinsen: jedes Jahr 26,375 % über 1.000 € Freibetrag' : 'Nach einem Jahr Haltedauer steuerfrei';
+    $('mcHint').textContent = `250 zufällige Verläufe mit typischer Schwankung (±${pp(s.vol)} pro Jahr)`;
+
+    // Crash-Jahr
+    $('crashYearField').hidden = !cr.depth;
+    $('crashYear').max = s.years + 20;
+    if (s.crashYear > s.years + 20) s.crashYear = s.years + 20;
+    $('crashYear').value = s.crashYear;
+    $('crashYearLbl').textContent = `Jahr ${s.crashYear} (${NOW + s.crashYear - 1})` + (s.crashYear > s.years ? ' · Entnahme' : '');
+
+    // KPIs
+    const V = m => det.vals[Math.min(m, det.vals.length - 1)] / defl(m), I = m => det.invs[Math.min(m, det.invs.length - 1)] / defl(m);
+    const retire = NOW + s.years, wS = V(saveM), iS = I(saveM);
+    $('kYears').textContent = `Vermögen nach ${s.years} Jahren (${retire})`;
+    $('kWealth').textContent = eur(wS); $('kInv').textContent = eur(iS); $('kGain').textContent = eur(wS - iS);
+    $('kAlt').textContent = s.real ? `In heutiger Kaufkraft · nominal ${eur(det.vals[saveM])}` : `Das entspricht heute ${eur(det.vals[saveM] / Math.pow(1 + inf, s.years))} Kaufkraft`;
+
+    renderChart(c, V, I, defl);
+
+    // Entnahme
+    $('wIntro').textContent = `Wie viel möchtest du ab ${retire} pro Monat entnehmen, in heutiger Kaufkraft? Der Rest bleibt investiert und wächst weiter.`;
+    $('w').value = s.w; $('wLbl').textContent = eur(s.w);
+    $('wNom').textContent = `entspricht ${eur(s.w * Math.pow(1 + inf, s.years))} im Jahr ${retire}`;
+    $('wInfHint').textContent = s.wInf ? 'Deine Kaufkraft bleibt jedes Jahr gleich.' : 'Fester Euro-Betrag, jedes Jahr etwas weniger wert.';
+    if (det.dep) {
+      const mo = det.dep - saveM, y = Math.floor(mo / 12), r = mo % 12;
+      $('lasts').textContent = y + (y === 1 ? ' Jahr' : ' Jahre') + (r ? ` und ${r} ${r === 1 ? 'Monat' : 'Monate'}` : '');
+      $('lastsSub').textContent = `bis ${retire + Math.ceil(mo / 12)} · Startvermögen ${eur(det.vals[saveM])}`;
+    } else {
+      $('lasts').textContent = 'Mehr als 60 Jahre';
+      $('lastsSub').textContent = 'Die Rendite trägt deine Entnahme, das Vermögen bleibt erhalten.';
+    }
+    $('mcText').hidden = !mc;
+    if (mc) $('mcText').textContent = mc.life10 >= 60 ? 'In 9 von 10 Simulationen reicht dein Geld länger als 60 Jahre.'
+      : `In 9 von 10 Simulationen reicht dein Geld mindestens ${Math.floor(mc.life10)} Jahre. Im ungünstigsten Zehntel ist es früher aufgebraucht.`;
+    $('outNet').textContent = eur(det.outNet); $('taxSum').textContent = eur(det.taxSum);
+    $('sustain').textContent = `${eur(Math.floor(c.sustainable / 10) * 10)} pro Monat (heutige Kaufkraft)`;
+
+    // Tabelle
+    const totalY = endM / 12;
+    $('tableNote').textContent = s.real ? 'Werte in heutiger Kaufkraft' : 'Nominale Werte';
+    $('yrTable').innerHTML = `<thead><tr><th>Jahr</th><th>Phase</th><th class="r">Einzahlung</th><th class="r">Entnahme</th><th class="r">Wertänderung</th><th class="r">Vermögen</th></tr></thead><tbody>` +
+      det.rows.filter(r => r.y <= totalY).map(r => {
+        const d = s.real ? Math.pow(1 + inf, r.y) : 1;
+        return `<tr><td>${NOW + r.y - 1}</td><td><span class="phase" style="background:${r.spar ? '#DCEBE4' : '#F3E8CF'};color:${r.spar ? '#1F5C4A' : '#7A520F'}">${r.spar ? 'Ansparen' : 'Entnahme'}</span></td>
+          <td class="r">${r.inn ? eur(r.inn / d) : '–'}</td><td class="r">${r.out ? eur(r.out / d) : '–'}</td>
+          <td class="r" style="color:${r.gain >= 0 ? '#1F5C4A' : '#B4432F'}">${(r.gain >= 0 ? '+' : '−') + eur(Math.abs(r.gain) / d)}</td><td class="r" style="font-weight:600">${eur(r.V / d)}</td></tr>`;
+      }).join('') + '</tbody>';
+  }
+
+  function renderChart(c, V, I, defl) {
+    const s = state, { det, endM, saveM, mc, cr, cs } = c;
+    let max = 0;
+    for (let m = 0; m <= endM; m++) max = Math.max(max, V(m), I(m));
+    if (mc) mc.p90.forEach((v, y) => { if (y * 12 <= endM) max = Math.max(max, v / defl(y * 12)); });
+    const step = U.niceStep(max), yMax = step * Math.ceil(max / step) || 1;
+    const X = m => (m / endM * 1000).toFixed(1), Yp = v => (360 - v / yMax * 360).toFixed(1);
+    let line = '', inv = '';
+    for (let m = 0; m <= endM; m++) { line += (m ? 'L' : 'M') + X(m) + ',' + Yp(V(m)); inv += (m ? 'L' : 'M') + X(m) + ',' + Yp(I(m)); }
+    let band = '', median = '';
+    if (mc) {
+      const Yn = Math.floor(endM / 12); let up = '', dn = '';
+      for (let y = 0; y <= Yn; y++) { up += (y ? 'L' : 'M') + X(y * 12) + ',' + Yp(mc.p90[y] / defl(y * 12)); median += (y ? 'L' : 'M') + X(y * 12) + ',' + Yp(mc.p50[y] / defl(y * 12)); }
+      for (let y = Yn; y >= 0; y--) dn += 'L' + X(y * 12) + ',' + Yp(mc.p10[y] / defl(y * 12));
+      band = up + dn + 'Z';
+    }
+    const totalY = endM / 12, xs = totalY <= 40 ? 5 : 10;
+    let html = `<div class="abs" style="top:0;bottom:0;right:0;left:${saveM / endM * 100}%;background:var(--amber-bg);border-left:1px solid var(--amber-line)"></div>
+      <div class="abs step" style="top:10px;left:10px">Ansparphase</div>
+      <div class="abs step" style="top:10px;left:calc(${saveM / endM * 100}% + 10px);color:var(--amber);white-space:nowrap">Entnahmephase</div>`;
+    for (let v = 0; v <= yMax + 1e-6; v += step) html += `<div class="abs" style="left:0;right:0;top:${100 - v / yMax * 100}%;border-top:1px solid var(--line2)"></div><div class="abs ytick" style="top:${100 - v / yMax * 100}%">${short(v)}</div>`;
+    for (let y = 0; y <= totalY; y += xs) html += `<div class="abs xtick" style="left:${y / totalY * 100}%">${NOW + y}</div>`;
+    if (cr.depth && cs < endM) {
+      html += `<div class="abs" style="top:0;bottom:0;left:${cs / endM * 100}%;width:${Math.min(cr.fall + cr.rec, endM - cs) / endM * 100}%;background:rgba(180,67,47,.08);border-left:1px dashed var(--red)"></div>
+        <div class="abs" style="top:32px;left:${cs / endM * 100}%;padding-left:8px;font-size:12px;font-weight:500;color:var(--red);white-space:nowrap">${esc(cr.name)} (−${Math.round(cr.depth * 100)} %)</div>`;
+    }
+    html += `<svg viewBox="0 0 1000 360" preserveAspectRatio="none" aria-hidden="true">
+      <path d="${band}" fill="rgba(31,92,74,.14)"/>
+      <path d="${median}" fill="none" stroke="#1F5C4A" stroke-width="1.5" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>
+      <path d="${line}L1000,360L0,360Z" fill="rgba(31,92,74,.10)"/>
+      <path d="${inv}" fill="none" stroke="#8C93A0" stroke-width="1.5" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>
+      <path d="${line}" fill="none" stroke="#1F5C4A" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+    const h = s.hover;
+    if (h !== null && h <= endM) {
+      const left = h / endM * 100, top = 100 - V(h) / yMax * 100, yr = Math.round(h / 12);
+      const shift = h / endM > .62 ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)';
+      html += `<div class="abs" style="top:0;bottom:0;left:${left}%;border-left:1px solid var(--ink);pointer-events:none"></div>
+        <div class="abs" style="left:${left}%;top:${top}%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px #fff;pointer-events:none"></div>
+        <div class="abs tip" style="left:${left}%;transform:${shift}">
+          <div style="font-weight:600">${h <= saveM ? 'Ansparen' : 'Entnahme'} · ${NOW + Math.floor(h / 12)}</div>
+          <div class="between"><span class="k">Vermögen</span><span class="num">${eur(V(h))}</span></div>
+          <div class="between"><span class="k">Eingezahlt</span><span class="num">${eur(I(h))}</span></div>
+          ${mc && mc.p10[yr] !== undefined ? `<div class="between"><span class="k">80 %-Spanne</span><span class="num">${short(mc.p10[yr] / defl(yr * 12))} – ${short(mc.p90[yr] / defl(yr * 12))}</span></div>` : ''}
+        </div>`;
+    }
+    html += `<div class="abs" id="hoverLayer" style="inset:0;cursor:crosshair"></div>`;
+    const plot = $('plot');
+    plot.innerHTML = html;
+    plot.setAttribute('role', 'img');
+    plot.setAttribute('aria-label', `Vermögensverlauf: nach ${s.years} Jahren ${eur(V(saveM))}`);
+    $('legend').innerHTML = `<span><span style="width:14px;height:3px;background:var(--green);border-radius:2px"></span>Vermögen</span>
+      <span><span style="width:14px;border-top:2px dashed var(--muted)"></span>Eingezahlt</span>` +
+      (mc ? '<span><span style="width:14px;height:10px;background:rgba(31,92,74,.16);border-radius:2px"></span>80 % der Simulationen</span>' : '') +
+      (cr.depth ? '<span><span style="width:14px;height:10px;background:rgba(180,67,47,.14);border-radius:2px"></span>Crash &amp; Erholung</span>' : '');
+  }
+
+  // Hover über dem Chart (Maus und Touch)
+  const onMove = e => {
+    const layer = $('hoverLayer'); if (!layer) return;
+    const r = layer.getBoundingClientRect(), x = (e.touches ? e.touches[0].clientX : e.clientX);
+    const fr = Math.max(0, Math.min(1, (x - r.left) / r.width));
+    const h = Math.round(fr * compute().endM);
+    if (h !== state.hover) { state.hover = h; render(); }
+  };
+  $('plot').addEventListener('mousemove', onMove);
+  $('plot').addEventListener('touchmove', onMove, { passive: true });
+  $('plot').addEventListener('mouseleave', () => { state.hover = null; render(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

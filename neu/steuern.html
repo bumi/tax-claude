@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steuerrechner 2026 — Wohin fließt dein Gehalt?</title>
+<meta name="description" content="Brutto, Netto, Arbeitgeberkosten: Wohin dein Gehalt 2026 fließt, was der nächste Euro bringt und wofür der Staat das Geld ausgibt. Mit Quellen.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Wohin fließt dein Gehalt? Steuerrechner 2026">
+<meta property="og:description" content="Brutto, Netto, Arbeitgeberkosten, Bundeshaushalt 2026 — verständlich erklärt und mit Quellen.">
+<meta property="og:locale" content="de_DE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 28px; align-items: start; }
+.salary { display: flex; align-items: baseline; gap: 8px; }
+.salary input { font-family: var(--serif); font-size: 40px; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; padding: 0 0 4px; width: 100%; background: transparent; }
+.salary input:focus { outline: none; border-bottom-color: var(--green); }
+.flow { display: flex; height: 44px; border-radius: 8px; overflow: hidden; gap: 2px; }
+.flow > div { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; min-width: 0; }
+.legend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 20px; font-size: 14px; }
+.legend-grid > div { display: flex; align-items: center; gap: 8px; }
+.legend-grid .n { flex: 1; }
+.legend-grid .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+.budget-row { display: grid; grid-template-columns: minmax(150px, 230px) minmax(0, 1fr) 84px 78px; gap: 12px; align-items: center; font-size: 14px; font-variant-numeric: tabular-nums; padding: 6px 0; border-bottom: 1px solid var(--line3); }
+.budget-row .bar { height: 12px; background: var(--line2); border-radius: 3px; overflow: hidden; }
+.budget-row .bar > div { height: 100%; background: var(--green); border-radius: 3px; }
+.budget-row .r { text-align: right; }
+.chart svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
+@media (max-width: 1100px) { .hero, .two { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .budget-row { grid-template-columns: minmax(0, 1fr) 70px 64px; } .budget-row .bar { display: none; } }
+</style>
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="index.html">Dein Geld</a>
+  <a href="steuern.html" class="active">Steuerrechner</a>
+  <a href="vermoegen.html">Vermögensrechner</a>
+  <a href="portfolio.html">Portfolio-Mix</a>
+</nav>
+
+<main class="page">
+  <header class="stack-s">
+    <div class="eyebrow">Steuerrechner 2026</div>
+    <h1>Wohin fließt dein Gehalt?</h1>
+    <p class="lead">Gib dein Bruttogehalt ein. Du siehst, was dein Arbeitgeber wirklich für dich ausgibt, was davon bei dir ankommt und wofür der Staat das Geld verwendet. Alle Werte gelten für 2026 und sind mit Quellen belegt.</p>
+  </header>
+
+  <section class="hero">
+    <div class="card stack" style="gap:20px">
+      <div class="stack-s">
+        <div class="step">Dein Gehalt</div>
+        <label class="kpi-label" for="salary">Monatliches Bruttogehalt</label>
+        <div class="salary"><input id="salary" type="number" min="650" max="50000" step="50" value="4000" inputmode="numeric"><span style="font-size:18px;color:var(--dim)">€</span></div>
+        <input id="salaryRange" type="range" min="650" max="15000" step="50" value="4000" aria-label="Bruttogehalt">
+        <div class="pills" id="hints"></div>
+      </div>
+      <div class="divider"></div>
+      <button class="toggle" id="tKids" type="button"><span class="track"></span><span><span class="t1">Ich habe Kinder</span><span class="t2">Kein Kinderlosenzuschlag in der Pflegeversicherung (0,6 %)</span></span></button>
+      <button class="toggle" id="tChurch" type="button"><span class="track"></span><span><span class="t1">Kirchensteuer</span><span class="t2">9 % der Lohnsteuer (in Bayern und Baden-Württemberg 8 %)</span></span></button>
+      <p class="note">Gerechnet wird wie auf der Lohnabrechnung: Steuerklasse I, gesetzlich versichert, durchschnittlicher Zusatzbeitrag der Krankenkasse (2,9 %). Abweichungen von wenigen Euro sind normal. Minijobs bis 603 € sind nicht abgebildet.</p>
+    </div>
+
+    <div class="stack" style="gap:20px;min-width:0">
+      <div class="kpis">
+        <div><span class="kpi-label">Bei dir kommt an (netto)</span><span class="kpi-big" id="kNet"></span><span class="small" id="kNetSub"></span></div>
+        <div><span class="kpi-label">Abzüge von deinem Brutto</span><span class="kpi" id="kDed"></span><span class="small" id="kDedSub"></span></div>
+        <div><span class="kpi-label">Dein Arbeitgeber zahlt</span><span class="kpi" id="kLabor"></span><span class="small" id="kLaborSub"></span></div>
+      </div>
+      <div class="card stack">
+        <div class="stack-s">
+          <h2>Jeder Euro, den dein Arbeitgeber für dich ausgibt</h2>
+          <p class="sub">Zu deinem Brutto zahlt der Arbeitgeber noch seinen Anteil an den Sozialversicherungen. Den siehst du auf keiner Gehaltsabrechnung. Erst von dieser Summe ausgehend wird sichtbar, wie viel bei dir ankommt.</p>
+        </div>
+        <div class="flow" id="flow" role="img"></div>
+        <div class="legend-grid" id="flowLegend"></div>
+        <div class="scroll"><table class="tbl" id="detail"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card two">
+    <div class="stack">
+      <div class="stack-s">
+        <h2>Was bringt dir der nächste Euro?</h2>
+        <p class="sub" id="margText"></p>
+      </div>
+      <div class="chart"><svg id="margChart" viewBox="0 0 640 330" role="img" aria-label="Grenzbelastung nach Bruttogehalt"></svg></div>
+      <div class="row small"><span class="row" style="gap:6px"><span class="sw" style="background:var(--red);height:3px;width:16px"></span>Steuer + Sozialabgaben</span><span class="row" style="gap:6px"><span class="sw" style="background:var(--ink);height:3px;width:16px"></span>nur Steuer (inkl. Soli)</span></div>
+    </div>
+    <div class="stack">
+      <div class="stack-s">
+        <h2>Warum die Kurve Knicke hat</h2>
+        <p class="sub">Bis zur <strong>Beitragsbemessungsgrenze</strong> zahlst du auf jeden Euro Sozialabgaben. Darüber nicht mehr: 2026 liegt die Grenze bei <span id="bbgKV"></span> im Monat für Kranken- und Pflegeversicherung und bei <span id="bbgRV"></span> für Rente und Arbeitslosenversicherung.<sup class="ref"><a href="#q3">[3]</a></sup></p>
+        <p class="sub">Gleichzeitig steigt der Steuersatz mit dem Einkommen: von 14 % auf den ersten steuerpflichtigen Euro bis 42 % ab einem zu versteuernden Einkommen von 69.879 € im Jahr.<sup class="ref"><a href="#q1">[1]</a></sup> Weil Sozialabgaben steuerlich absetzbar sind, ist die Steuerlast auf den nächsten Brutto-Euro etwas geringer als der Steuersatz.</p>
+        <p class="sub">Das Ergebnis: Mittlere Einkommen geben vom nächsten Euro oft fast die Hälfte ab. Wer deutlich über den Grenzen verdient, behält davon mehr.</p>
+      </div>
+      <div class="soft stack-s">
+        <div class="kpi-label">Eine Überstunde (Brutto <span id="otGross"></span>)</div>
+        <div class="kpi" id="otNet"></div>
+        <div class="small">netto, bei 173 Arbeitsstunden im Monat</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card two">
+    <div class="stack">
+      <div class="stack-s">
+        <div class="step">Sozialabgaben</div>
+        <h2>Deine Beiträge und was du dafür bekommst</h2>
+        <p class="sub">Die Sozialversicherung ist keine Steuer: Für deine Beiträge erwirbst du Ansprüche. Die Rente funktioniert aber als Umlage. Dein Beitrag zahlt die Renten von heute, du sammelst dafür Rentenpunkte.</p>
+      </div>
+      <div class="scroll"><table class="tbl" id="svTable"></table></div>
+    </div>
+    <div class="stack">
+      <div class="soft stack">
+        <div class="kpi-label">Ein Jahr arbeiten mit diesem Gehalt bringt dir später</div>
+        <div class="kpi-big" id="penMonth"></div>
+        <div class="small" id="penSub"></div>
+        <div class="divider"></div>
+        <div class="kpi-label">Nach 45 Jahren mit gleichem relativem Gehalt</div>
+        <div class="kpi" id="pen45"></div>
+        <p class="small" style="margin:0">Brutto-Monatsrente in heutiger Kaufkraft, vor Steuern und vor Kranken- und Pflegebeitrag (zusammen etwa 11 %). Berechnung: Brutto ÷ Durchschnittsentgelt 2026 (51.944 €) = Rentenpunkte pro Jahr, mal aktueller Rentenwert (42,52 € ab 1. Juli 2026).<sup class="ref"><a href="#q6">[6]</a></sup><sup class="ref"><a href="#q7">[7]</a></sup> Wie sich der Rentenwert künftig entwickelt, entscheidet die Politik. Das Rentenniveau ist bis 2031 bei 48 % festgeschrieben.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card stack">
+    <div class="stack-s">
+      <div class="step">Steuern</div>
+      <h2>Wofür der Bund deine Steuern ausgibt</h2>
+      <p class="sub" id="budgetIntro"></p>
+    </div>
+    <div id="budget"></div>
+    <p class="small" style="margin:0">Bundeshaushalt 2026 wie vom Bundestag am 28.11.2025 beschlossen: 524,5 Mrd. € Ausgaben, davon rund 98 Mrd. € neue Kredite.<sup class="ref"><a href="#q8">[8]</a></sup> Zusätzlich gibt der Bund 2026 Geld aus Sondervermögen aus: 25,5 Mrd. € für die Bundeswehr und rund 58 Mrd. € für Infrastruktur und Klimaneutralität.<sup class="ref"><a href="#q9">[9]</a></sup> Dein Anteil ist rechnerisch: Wir verteilen deinen Bundesanteil im Verhältnis der Ausgaben. Steuern sind nicht zweckgebunden.</p>
+  </section>
+
+  <section class="card two">
+    <div class="stack">
+      <div class="stack-s">
+        <div class="step">Beim Ausgeben</div>
+        <h2>Und dann kommt die Mehrwertsteuer</h2>
+        <p class="sub">Steckt in einem Preis 19 % Mehrwertsteuer, gehen von jedem Euro 15,97 Cent an den Staat. Lebensmittel und Bücher haben 7 %, die Kaltmiete ist steuerfrei.<sup class="ref"><a href="#q10">[10]</a></sup> Über alle Ausgaben eines typischen Haushalts liegt der Anteil grob bei 10 bis 12 Cent je Euro. Wir rechnen mit 11 Cent.</p>
+      </div>
+      <div class="field">
+        <div class="between"><span class="lbl">So viel deines Nettos gibst du aus</span><span class="val" id="spendLbl"></span></div>
+        <input type="range" id="spend" min="0" max="100" step="5" value="85">
+      </div>
+      <div class="soft stack-s">
+        <div class="between"><span class="sub">Darin enthaltene Mehrwertsteuer</span><span class="num" style="font-weight:600" id="vatM"></span></div>
+        <div class="between"><span class="sub">Was du dir tatsächlich kaufst oder sparst</span><span class="num green" style="font-weight:600" id="vatRest"></span></div>
+      </div>
+    </div>
+    <div class="soft stack" style="align-self:start">
+      <div class="kpi-label">Von 100 € Arbeitskosten bleiben dir nach allen Abgaben und Mehrwertsteuer</div>
+      <div class="kpi-big" id="keep"></div>
+      <div class="flow" id="keepBar" style="height:28px"></div>
+      <p class="small" style="margin:0">Energie-, Tabak-, Versicherung- und andere Verbrauchsteuern sind nicht eingerechnet. Sie hängen stark davon ab, wie du lebst.</p>
+    </div>
+  </section>
+
+  <section class="card two">
+    <div class="stack">
+      <div class="stack-s">
+        <div class="step">Inflation</div>
+        <h2>Was 100 € von 1999 heute noch kaufen</h2>
+        <p class="sub">Die Inflation ist keine Steuer, wirkt aber ähnlich: Geld auf dem Konto verliert jedes Jahr an Kaufkraft. Seit Einführung des Euro haben sich die Preise in Deutschland um rund 64 % erhöht.<sup class="ref"><a href="#q11">[11]</a></sup></p>
+      </div>
+      <div class="chart"><svg id="infChart" viewBox="0 0 640 300" role="img" aria-label="Kaufkraft von 100 Euro seit 1999"></svg></div>
+    </div>
+    <div class="stack" style="justify-content:center">
+      <div class="soft stack-s">
+        <div class="kpi-label">100 € aus dem Jahr 1999 entsprechen 2025</div>
+        <div class="kpi-big" style="color:var(--red)">61 €</div>
+        <div class="small">Kaufkraft, berechnet aus dem Verbraucherpreisindex (2020 = 100): 1999 rund 74,5, 2025 = 121,9.</div>
+      </div>
+      <p class="sub">Darum reicht Sparen auf dem Konto nicht für die Altersvorsorge. Wie du dein Geld wachsen lässt, zeigt der <a href="vermoegen.html">Vermögensrechner</a>.</p>
+    </div>
+  </section>
+
+  <section class="card sources" id="quellen">
+    <h2 style="margin-bottom:14px">Quellen</h2>
+    <ol>
+      <li id="q1">Einkommensteuertarif 2026, § 32a EStG — <a href="https://www.gesetze-im-internet.de/estg/__32a.html" target="_blank" rel="noopener">gesetze-im-internet.de</a>; Änderungen 2026: <a href="https://www.bundesfinanzministerium.de/Monatsberichte/Ausgabe/2026/02/Inhalte/Kapitel-2-Analysen/2-5-wichtigste-steuerliche-aenderungen-2026.html" target="_blank" rel="noopener">BMF-Monatsbericht Februar 2026</a></li>
+      <li id="q2">Lohnsteuer: Arbeitnehmer-Pauschbetrag (§ 9a EStG), Vorsorgepauschale (§ 39b EStG) — <a href="https://www.gesetze-im-internet.de/estg/__39b.html" target="_blank" rel="noopener">§ 39b EStG</a>; zum Gegenrechnen: <a href="https://www.bmf-steuerrechner.de" target="_blank" rel="noopener">BMF-Steuerrechner</a></li>
+      <li id="q3">Beitragsbemessungsgrenzen und Durchschnittsentgelt 2026 — <a href="https://www.gesetze-im-internet.de/svbezgrv_2026/BJNR1160A0025.html" target="_blank" rel="noopener">Sozialversicherungsrechengrößen-Verordnung 2026</a>; Beitragssätze 2026: <a href="https://www.tk.de/firmenkunden/service/fachthemen/fachthema-beitraege/sozialversicherungs-rechengroessen-2026-2203234" target="_blank" rel="noopener">Techniker Krankenkasse</a></li>
+      <li id="q4">Solidaritätszuschlag, Freigrenze 20.350 € und Milderungszone — <a href="https://www.gesetze-im-internet.de/solzg_1995/" target="_blank" rel="noopener">SolZG</a>; <a href="https://www.tk.de/firmenkunden/fachthemen/fachthema-beitraege/solidaritaetszuschlag-2075802" target="_blank" rel="noopener">TK: Solidaritätszuschlag</a></li>
+      <li id="q5">Übergangsbereich (Midijob) 603,01–2.000 € — <a href="https://www.gesetze-im-internet.de/sgb_4/__20.html" target="_blank" rel="noopener">§ 20 SGB IV</a></li>
+      <li id="q6">Durchschnittsentgelt 2026: 51.944 € — <a href="https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2025/250910-sv-rechengroessen-vo-2026.html" target="_blank" rel="noopener">Deutsche Rentenversicherung</a></li>
+      <li id="q7">Rentenwert 42,52 € ab 1.7.2026 (+4,24 %) — <a href="https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260305-rentenanpassung-2026.html" target="_blank" rel="noopener">Deutsche Rentenversicherung</a></li>
+      <li id="q8">Bundeshaushalt 2026 und Einzelpläne — <a href="https://www.bundestag.de/dokumente/textarchiv/2025/kw48-de-haushaltsgesetz-2026-dritte-lesung-1126152" target="_blank" rel="noopener">Bundestag, 3. Lesung</a>; Zuschüsse an die Rentenversicherung: <a href="https://www.bundestag.de/presse/hib/kurzmeldungen-1126944" target="_blank" rel="noopener">hib 625/2025</a>; Steuerverteilung: <a href="https://www.gesetze-im-internet.de/gg/art_106.html" target="_blank" rel="noopener">Art. 106 GG</a>, <a href="https://www.gesetze-im-internet.de/gemfinrefg/__1.html" target="_blank" rel="noopener">§ 1 Gemeindefinanzreformgesetz</a></li>
+      <li id="q9">Sondervermögen Infrastruktur und Klimaneutralität — <a href="https://www.bundesfinanzministerium.de/Web/DE/Themen/Oeffentliche_Finanzen/SVIK/sondervermoegen-infrastruktur-klimaneutralitaet.html" target="_blank" rel="noopener">Bundesfinanzministerium</a>; <a href="https://www.bundestag.de/presse/hib/kurzmeldungen-1126910" target="_blank" rel="noopener">hib 623/2025</a></li>
+      <li id="q10">Steuersätze und Steuerbefreiung der Wohnungsmiete — <a href="https://www.gesetze-im-internet.de/ustg_1980/__12.html" target="_blank" rel="noopener">§ 12 UStG</a>, <a href="https://www.gesetze-im-internet.de/ustg_1980/__4.html" target="_blank" rel="noopener">§ 4 Nr. 12 UStG</a>. Der Durchschnitt von 11 Cent ist eine eigene Schätzung.</li>
+      <li id="q11">Verbraucherpreisindex Deutschland (2020 = 100) — <a href="https://www.destatis.de/DE/Themen/Wirtschaft/Konjunkturindikatoren/Basisdaten/vpi141a.html" target="_blank" rel="noopener">Destatis</a>. Werte vor 2016 umgerechnet aus der Reihe mit Basis 2015 = 100.</li>
+    </ol>
+  </section>
+</main>
+<footer class="foot">Vereinfachte Modellrechnung, keine Steuerberatung. Stand: November 2026, Rechtsstand 2026.</footer>
+
+<script src="common.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, esc, eur, eur2, pct } = U;
+
+  // ── Parameter 2026 ─────────────────────────────────────────────────────────
+  const P = {
+    bbgKV: 69750, bbgRV: 101400,
+    kv: 0.146, kvReduced: 0.140, zusatz: 0.029,
+    pv: 0.036, pvChildless: 0.006, rv: 0.186, av: 0.026,
+    werbung: 1230, sonder: 36, soliFrei: 20350,
+    midiLow: 603, midiHigh: 2000,
+    durchschnitt: 51944, rentenwert: 42.52,
+  };
+  const state = { salary: 4000, kids: false, church: false, spend: 85 };
+
+  // Tarif 2026 (§ 32a EStG) auf das zu versteuernde Einkommen
+  function incomeTax(zvE) {
+    const x = Math.floor(Math.max(0, zvE));
+    let t;
+    if (x <= 12348) t = 0;
+    else if (x <= 17799) { const y = (x - 12348) / 1e4; t = (914.51 * y + 1400) * y; }
+    else if (x <= 69878) { const z = (x - 17799) / 1e4; t = (173.10 * z + 2397) * z + 1034.87; }
+    else if (x <= 277825) t = 0.42 * x - 11135.63;
+    else t = 0.45 * x - 19470.38;
+    return Math.floor(t);
+  }
+  const soli = it => it <= P.soliFrei ? 0 : Math.floor(Math.min(it * 0.055, 0.119 * (it - P.soliFrei)));
+
+  // Sozialabgaben pro Jahr. Im Übergangsbereich (Midijob) gelten reduzierte Bemessungsgrundlagen (§ 20 SGB IV).
+  function social(annual, kids) {
+    const m = annual / 12;
+    const rKV = (P.kv + P.zusatz) / 2, rPV = P.pv / 2, rRV = P.rv / 2, rAV = P.av / 2;
+    const extra = kids ? 0 : P.pvChildless;
+    let beAN = m, beAll = m;
+    if (m > P.midiLow && m <= P.midiHigh) {
+      const G = P.midiLow, O = P.midiHigh;
+      const totalRate = P.kv + P.zusatz + P.pv + P.rv + P.av;
+      const F = 0.28 / totalRate; // Faktor F nach § 163 Abs. 10 SGB VI
+      beAN = O / (O - G) * (m - G);
+      beAll = F * G + (O / (O - G) - G / (O - G) * F) * (m - G);
+    }
+    const capK = v => Math.min(v, P.bbgKV / 12), capR = v => Math.min(v, P.bbgRV / 12);
+    const an = { kv: capK(beAN) * rKV, pv: capK(beAN) * (rPV + extra), rv: capR(beAN) * rRV, av: capR(beAN) * rAV };
+    const all = { kv: capK(beAll) * rKV * 2, pv: capK(beAll) * rPV * 2, rv: capR(beAll) * rRV * 2, av: capR(beAll) * rAV * 2 };
+    const ag = { kv: all.kv - capK(beAN) * rKV, pv: all.pv - capK(beAN) * rPV, rv: all.rv - capR(beAN) * rRV, av: all.av - capR(beAN) * rAV };
+    const y = o => { const r = {}; for (const k in o) r[k] = o[k] * 12; return r; };
+    return { an: y(an), ag: y(ag), kvBaseAN: capK(beAN) * 12 };
+  }
+  const sum = o => o.kv + o.pv + o.rv + o.av;
+
+  function calc(annual, kids, church) {
+    const s = social(annual, kids);
+    // Vorsorgepauschale ab 2026: RV + KV (ermäßigter Satz) + PV + AV, AV nur im Rahmen von 1.900 €
+    const kvpv = s.kvBaseAN * (P.kvReduced / 2 + P.zusatz / 2) + s.an.pv;
+    const vorsorge = Math.ceil(s.an.rv + Math.max(kvpv, Math.min(kvpv + s.an.av, 1900)));
+    const zvE = Math.max(0, annual - P.werbung - P.sonder - vorsorge);
+    const it = incomeTax(zvE), so = soli(it), ki = church ? Math.floor(it * 0.09) : 0;
+    const an = sum(s.an), ag = sum(s.ag);
+    return { annual, zvE, it, so, ki, an, ag, sv: s, net: annual - it - so - ki - an, labor: annual + ag };
+  }
+
+  // ── Rendern ────────────────────────────────────────────────────────────────
+  const COL = { agsv: '#A0573F', ansv: '#C98B6B', tax: '#B4432F', soli: '#8E3322', church: '#6E3A2E', net: '#1F5C4A' };
+
+  function render() {
+    const a = state.salary * 12, c = calc(a, state.kids, state.church), m = v => v / 12;
+    $('kNet').textContent = eur(m(c.net));
+    $('kNetSub').textContent = `${pct(c.net / a)} deines Bruttos · ${eur(c.net)} im Jahr`;
+    const ded = c.it + c.so + c.ki + c.an;
+    $('kDed').textContent = eur(m(ded));
+    $('kDedSub').textContent = `Steuern ${eur(m(c.it + c.so + c.ki))} · Sozialabgaben ${eur(m(c.an))}`;
+    $('kLabor').textContent = eur(m(c.labor));
+    $('kLaborSub').textContent = `Brutto + ${eur(m(c.ag))} Arbeitgeberanteil`;
+
+    const parts = [
+      { k: 'agsv', n: 'Sozialabgaben Arbeitgeber', v: c.ag },
+      { k: 'ansv', n: 'Sozialabgaben von dir', v: c.an },
+      { k: 'tax', n: 'Lohnsteuer', v: c.it },
+      { k: 'soli', n: 'Solidaritätszuschlag', v: c.so },
+      { k: 'church', n: 'Kirchensteuer', v: c.ki },
+      { k: 'net', n: 'Dein Netto', v: c.net },
+    ].filter(p => p.v > 0);
+    $('flow').innerHTML = parts.map(p => { const w = p.v / c.labor * 100; return `<div style="width:${w}%;background:${COL[p.k]}" title="${esc(p.n)}">${w > 9 ? Math.round(w) + ' %' : ''}</div>`; }).join('');
+    $('flow').setAttribute('aria-label', parts.map(p => `${p.n} ${Math.round(p.v / c.labor * 100)} %`).join(', '));
+    $('flowLegend').innerHTML = parts.map(p => `<div><span class="sw" style="background:${COL[p.k]}"></span><span class="n">${p.n}</span><span class="v">${eur(m(p.v))}</span></div>`).join('');
+
+    const rKV = (P.kv + P.zusatz) / 2, rPVan = P.pv / 2 + (state.kids ? 0 : P.pvChildless);
+    const rows = [
+      ['Krankenversicherung', `je ${pct(rKV, 2)}`, c.sv.an.kv, c.sv.ag.kv],
+      ['Pflegeversicherung', `${pct(rPVan, 1)} / ${pct(P.pv / 2, 1)}`, c.sv.an.pv, c.sv.ag.pv],
+      ['Rentenversicherung', `je ${pct(P.rv / 2, 1)}`, c.sv.an.rv, c.sv.ag.rv],
+      ['Arbeitslosenversicherung', `je ${pct(P.av / 2, 1)}`, c.sv.an.av, c.sv.ag.av],
+    ];
+    $('detail').innerHTML = `<thead><tr><th>Pro Monat</th><th>Satz (du / Arbeitgeber)</th><th class="r">Du</th><th class="r">Arbeitgeber</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td>${r[0]}</td><td class="small" style="font-size:13px">${r[1]}</td><td class="r">${eur(m(r[2]))}</td><td class="r">${eur(m(r[3]))}</td></tr>`).join('') +
+      `<tr><td>Lohnsteuer</td><td class="small" style="font-size:13px">zu versteuern: ${eur(c.zvE)} / Jahr</td><td class="r">${eur(m(c.it))}</td><td class="r">–</td></tr>` +
+      (c.so ? `<tr><td>Solidaritätszuschlag</td><td class="small" style="font-size:13px">ab ${eur(P.soliFrei)} Lohnsteuer / Jahr</td><td class="r">${eur(m(c.so))}</td><td class="r">–</td></tr>` : '') +
+      (c.ki ? `<tr><td>Kirchensteuer</td><td class="small" style="font-size:13px">9 % der Lohnsteuer</td><td class="r">${eur(m(c.ki))}</td><td class="r">–</td></tr>` : '') +
+      `<tr><td style="font-weight:600">Summe Abgaben</td><td></td><td class="r" style="font-weight:600">${eur(m(ded))}</td><td class="r" style="font-weight:600">${eur(m(c.ag))}</td></tr></tbody>`;
+
+    renderMarginal(c);
+    renderSV(c);
+    renderBudget(c);
+    renderVat(c);
+  }
+
+  // Grenzbelastung numerisch: Unterschied zu +100 € Brutto im Monat
+  function marginal(annual) {
+    const a = calc(annual, state.kids, state.church), b = calc(annual + 1200, state.kids, state.church);
+    return { total: 1 - (b.net - a.net) / 1200, tax: ((b.it + b.so + b.ki) - (a.it + a.so + a.ki)) / 1200 };
+  }
+
+  function renderMarginal(c) {
+    const W = 640, H = 330, L = 44, R = 12, T = 12, B = 36, maxM = 15000;
+    const X = v => L + v / maxM * (W - L - R), Y = v => T + (1 - v / 0.7) * (H - T - B);
+    let pTot = '', pTax = '';
+    for (let mo = 650; mo <= maxM; mo += 50) {
+      const mg = marginal(mo * 12);
+      pTot += (mo === 650 ? 'M' : 'L') + X(mo).toFixed(1) + ',' + Y(mg.total).toFixed(1);
+      pTax += (mo === 650 ? 'M' : 'L') + X(mo).toFixed(1) + ',' + Y(mg.tax).toFixed(1);
+    }
+    let g = '';
+    for (let v = 0; v <= 0.7001; v += 0.1) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEEBE4"/><text x="${L - 8}" y="${Y(v) + 4}" font-size="12" fill="#5D6470" text-anchor="end">${Math.round(v * 100)} %</text>`;
+    for (let v = 0; v <= maxM; v += 2500) g += `<text x="${X(v)}" y="${H - 14}" font-size="12" fill="#5D6470" text-anchor="middle">${(v / 1000).toLocaleString('de-DE')}k</text>`;
+    g += `<text x="${(L + W - R) / 2}" y="${H - 1}" font-size="12" fill="#18202B" text-anchor="middle">Bruttogehalt pro Monat</text>`;
+    const caps = [[P.bbgKV / 12, 'Grenze KV/PV'], [P.bbgRV / 12, 'Grenze RV/AV']].map(([v, t]) => `<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H - B}" stroke="#CFCBC1" stroke-dasharray="3 4"/><text x="${X(v) + 4}" y="${T + 12}" font-size="11" fill="#8C93A0">${t}</text>`).join('');
+    const me = Math.min(state.salary, maxM), mm = marginal(me * 12);
+    const dot = state.salary >= 600 ? `<line x1="${X(me)}" x2="${X(me)}" y1="${T}" y2="${H - B}" stroke="#18202B" stroke-dasharray="2 3"/><circle cx="${X(me)}" cy="${Y(mm.total)}" r="6" fill="#B4432F" stroke="#fff" stroke-width="2"/><text x="${X(me) + (me > 11000 ? -10 : 10)}" y="${Y(mm.total) - 10}" font-size="13" font-weight="600" fill="#18202B" text-anchor="${me > 11000 ? 'end' : 'start'}">du: ${Math.round(mm.total * 100)} %</text>` : '';
+    $('margChart').innerHTML = g + caps + `<path d="${pTax}" fill="none" stroke="#18202B" stroke-width="1.8"/><path d="${pTot}" fill="none" stroke="#B4432F" stroke-width="2.6" stroke-linejoin="round"/>` + dot;
+    const mg = marginal(c.annual);
+    $('margText').innerHTML = `Verdienst du 100 € mehr im Monat, gehen davon <strong>${Math.round(mg.tax * 100)} €</strong> als Steuer weg. Zusammen mit den Sozialabgaben sind es <strong class="red">${Math.round(mg.total * 100)} €</strong>. Bei dir kommen also ${Math.round((1 - mg.total) * 100)} € an.`;
+    $('bbgKV').textContent = eur2(P.bbgKV / 12);
+    $('bbgRV').textContent = eur(P.bbgRV / 12);
+    const hourly = state.salary / 173;
+    $('otGross').textContent = eur2(hourly);
+    $('otNet').textContent = eur2(hourly * (1 - mg.total));
+  }
+
+  function renderSV(c) {
+    const m = v => v / 12, s = c.sv;
+    const rows = [
+      ['Rente', s.an.rv + s.ag.rv, 'Zahlt die Renten von heute. Du sammelst Rentenpunkte.'],
+      ['Krankheit', s.an.kv + s.ag.kv, 'Arzt, Krankenhaus, Medikamente, Krankengeld'],
+      ['Pflege', s.an.pv + s.ag.pv, 'Teilkasko: deckt nur einen Teil der Pflegekosten'],
+      ['Arbeitslosigkeit', s.an.av + s.ag.av, 'Arbeitslosengeld I, Vermittlung, Weiterbildung'],
+    ];
+    $('svTable').innerHTML = `<thead><tr><th>Wohin (du + Arbeitgeber)</th><th class="r">pro Monat</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td><div style="font-weight:500">${r[0]}</div><div class="small">${r[2]}</div></td><td class="r" style="font-weight:600">${eur(m(r[1]))}</td></tr>`).join('') + '</tbody>';
+    const ep = Math.min(c.annual, P.bbgRV) / P.durchschnitt;
+    $('penMonth').textContent = eur2(ep * P.rentenwert) + ' Rente pro Monat';
+    $('penSub').textContent = `${ep.toLocaleString('de-DE', { maximumFractionDigits: 2 })} Rentenpunkte für ein Jahr · dafür zahlst du mit Arbeitgeber ${eur(s.an.rv + s.ag.rv)} ein`;
+    $('pen45').textContent = eur(ep * 45 * P.rentenwert) + ' im Monat';
+  }
+
+  // Bundeshaushalt 2026, Soll nach Beschluss des Bundestags (Mrd. €)
+  const TOTAL = 524.54;
+  const EP = [
+    ['Arbeit und Soziales', 197.34, 'davon ~127 Mrd. € an die Rentenversicherung'],
+    ['Verteidigung', 82.69, 'plus 25,5 Mrd. € aus dem Sondervermögen'],
+    ['Allgemeine Finanzverwaltung', 47.35, 'u. a. Zuweisungen an Länder und EU'],
+    ['Bundesschuld (Zinsen)', 33.65, 'davon rund 30 Mrd. € Zinsen'],
+    ['Verkehr', 27.90, 'Schiene, Straße, Wasserstraßen'],
+    ['Forschung, Technologie, Raumfahrt', 21.82, ''],
+    ['Gesundheit', 21.77, 'Zuschuss an die Krankenkassen, Darlehen'],
+    ['Bildung, Familie, Senioren', 16.66, 'u. a. Elterngeld, BAföG'],
+    ['Inneres', 15.76, 'Bundespolizei, Katastrophenschutz, Migration'],
+    ['Entwicklung', 10.05, ''],
+    ['Wohnen und Bauen', 7.75, ''],
+    ['Landwirtschaft', 6.99, ''],
+    ['Auswärtiges Amt', 6.02, ''],
+    ['Wirtschaft und Energie', 5.90, ''],
+    ['Umwelt', 2.77, ''],
+    ['Digitales', 1.36, ''],
+  ];
+  const rest = TOTAL - EP.reduce((s, e) => s + e[1], 0);
+  EP.push(['Übrige (Kanzleramt, Parlament, Justiz u. a.)', rest, '']);
+
+  function renderBudget(c) {
+    const bund = c.it * 0.425 + c.so; // 42,5 % der Lohnsteuer + 100 % Soli gehen an den Bund
+    $('budgetIntro').innerHTML = `Deine Lohnsteuer teilen sich Bund (42,5 %), Länder (42,5 %) und Gemeinden (15 %). Den Soli bekommt allein der Bund.<sup class="ref"><a href="#q8">[8]</a></sup> Von dir gehen damit <strong>${eur(bund)} im Jahr</strong> an den Bund. So verteilt er sie:`;
+    const max = EP[0][1];
+    $('budget').innerHTML = EP.map(e => `<div class="budget-row"><div><div style="font-weight:500">${esc(e[0])}</div>${e[2] ? `<div class="small">${esc(e[2])}</div>` : ''}</div><div class="bar"><div style="width:${e[1] / max * 100}%"></div></div><div class="r">${e[1].toLocaleString('de-DE', { maximumFractionDigits: 1 })} Mrd.</div><div class="r" style="font-weight:600">${eur(bund * e[1] / TOTAL)}</div></div>`).join('') +
+      `<div class="budget-row" style="border-bottom:0"><div class="small">Mrd. € im Haushalt 2026 · dein Anteil pro Jahr</div><div></div><div class="r small">${TOTAL.toLocaleString('de-DE')} Mrd.</div><div class="r small">${eur(bund)}</div></div>`;
+  }
+
+  const VAT_EFF = 0.11;
+  function renderVat(c) {
+    const net = c.net / 12, spend = net * state.spend / 100, vat = spend * VAT_EFF;
+    $('spendLbl').textContent = `${state.spend} % · ${eur(spend)}`;
+    $('vatM').textContent = eur(vat) + ' / Monat';
+    $('vatRest').textContent = eur(net - vat) + ' / Monat';
+    const labor = c.labor / 12, keep = (net - vat) / labor;
+    $('keep').textContent = Math.round(keep * 100) + ' €';
+    $('keepBar').innerHTML = `<div style="width:${(1 - keep) * 100}%;background:#B4432F">Staat ${Math.round((1 - keep) * 100)} %</div><div style="width:${keep * 100}%;background:#1F5C4A">du ${Math.round(keep * 100)} %</div>`;
+  }
+
+  function renderInflation() {
+    // VPI 2020 = 100 (Destatis); Kaufkraft von 100 € aus 1999
+    const vpi = [[1999, 74.5], [2004, 80.2], [2008, 86.9], [2012, 91.8], [2016, 95.0], [2020, 100], [2022, 110.2], [2024, 119.3], [2025, 121.9]];
+    const W = 640, H = 300, L = 44, R = 16, T = 16, B = 34;
+    const X = y => L + (y - 1999) / 26 * (W - L - R), Y = v => T + (1 - (v - 50) / 55) * (H - T - B);
+    const pts = vpi.map(([y, v]) => [y, 100 * 74.5 / v]);
+    let g = '';
+    for (let v = 50; v <= 100; v += 10) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEEBE4"/><text x="${L - 8}" y="${Y(v) + 4}" font-size="12" fill="#5D6470" text-anchor="end">${v} €</text>`;
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
+    g += `<path d="${line}L${X(2025)},${Y(50)}L${X(1999)},${Y(50)}Z" fill="rgba(180,67,47,.08)"/><path d="${line}" fill="none" stroke="#B4432F" stroke-width="2.5"/>`;
+    g += pts.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="#B4432F"/><text x="${X(p[0])}" y="${H - 12}" font-size="12" fill="#5D6470" text-anchor="middle">${p[0]}</text><text x="${X(p[0])}" y="${Y(p[1]) - 9}" font-size="11" fill="#18202B" text-anchor="middle">${Math.round(p[1])}</text>`).join('');
+    $('infChart').innerHTML = g;
+  }
+
+  // ── Eingaben ───────────────────────────────────────────────────────────────
+  const inp = $('salary'), rng = $('salaryRange');
+  // Unter 603 € gilt die Minijob-Regelung, die hier nicht abgebildet ist
+  const setSalary = v => {
+    state.salary = Math.max(650, Math.min(50000, Number(v) || 0));
+    rng.value = Math.min(15000, state.salary);
+    if (Number(inp.value) !== state.salary) inp.value = state.salary;
+    [...$('hints').children].forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === state.salary)));
+    render();
+  };
+  inp.addEventListener('input', () => { if (Number(inp.value) >= 650) setSalary(inp.value); });
+  inp.addEventListener('change', () => setSalary(inp.value));
+  rng.addEventListener('input', () => setSalary(rng.value));
+  $('hints').innerHTML = [2000, 3000, 4000, 5000, 7000, 10000].map(v => `<button class="pill" type="button" data-v="${v}" aria-pressed="false">${U.num(v)} €</button>`).join('');
+  $('hints').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) setSalary(b.dataset.v); });
+  U.toggle($('tKids'), () => state.kids, v => { state.kids = v; render(); });
+  U.toggle($('tChurch'), () => state.church, v => { state.church = v; render(); });
+  $('spend').addEventListener('input', e => { state.spend = Number(e.target.value); render(); });
+
+  renderInflation();
+  setSalary(4000);
+})();
+</script>
+</body>
+</html>

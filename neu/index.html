@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dein Geld — Steuern verstehen, fürs Alter vorsorgen</title>
+<meta name="description" content="Drei Werkzeuge für deine Altersvorsorge: Steuerrechner 2026, Vermögensrechner mit Crashs und Entnahme, Portfolio-Mix. Verständlich erklärt und mit Quellen.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dein Geld — Steuern verstehen, fürs Alter vorsorgen">
+<meta property="og:description" content="Steuerrechner 2026, Vermögensrechner und Portfolio-Mix. Verständlich erklärt, mit Quellen.">
+<meta property="og:locale" content="de_DE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero { display: flex; flex-direction: column; gap: 14px; max-width: 860px; padding: 24px 0 8px; }
+.hero h1 { font-size: clamp(38px, 5.5vw, 60px); }
+.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.tool { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 28px; display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: var(--ink); transition: border-color .2s, transform .2s; }
+.tool:hover { border-color: var(--green); transform: translateY(-2px); color: var(--ink); }
+.tool .num-badge { width: 32px; height: 32px; border-radius: 8px; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; font-weight: 600; }
+.tool ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7; color: var(--dim); }
+.tool .go { margin-top: auto; font-weight: 500; color: var(--green); }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.facts > div { background: #fff; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; }
+.facts .big { font-family: var(--serif); font-size: 34px; line-height: 1; }
+@media (max-width: 1000px) { .tools { grid-template-columns: 1fr; } .facts { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .facts { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="index.html">Dein Geld</a>
+  <a href="steuern.html">Steuerrechner</a>
+  <a href="vermoegen.html">Vermögensrechner</a>
+  <a href="portfolio.html">Portfolio-Mix</a>
+</nav>
+<main class="page">
+  <section class="hero">
+    <div class="eyebrow">Altersvorsorge, verständlich</div>
+    <h1>Verstehen, wohin dein Geld fließt. Und es für später arbeiten lassen.</h1>
+    <p class="lead">Die gesetzliche Rente allein wird für die meisten nicht reichen, um den Lebensstandard zu halten. Diese drei Werkzeuge helfen dir, deine Abgaben zu verstehen, einen Sparplan durchzurechnen und eine Mischung zu finden, bei der du auch im Crash ruhig bleibst.</p>
+  </section>
+
+  <div class="tools">
+    <a class="tool" href="steuern.html">
+      <span class="num-badge">1</span>
+      <h2>Steuerrechner 2026</h2>
+      <p class="sub">Was dein Arbeitgeber wirklich zahlt, was bei dir ankommt und wofür der Staat das Geld ausgibt.</p>
+      <ul><li>Brutto, Netto und Arbeitgeberkosten</li><li>Was vom nächsten Euro übrig bleibt</li><li>Deine Rentenpunkte</li><li>Bundeshaushalt 2026, Mehrwertsteuer, Inflation</li></ul>
+      <span class="go">Zum Steuerrechner →</span>
+    </a>
+    <a class="tool" href="vermoegen.html">
+      <span class="num-badge">2</span>
+      <h2>Vermögensrechner</h2>
+      <p class="sub">Was aus deinem Sparplan werden kann und wie lange das Geld im Alter reicht.</p>
+      <ul><li>Sparrate, Rendite, Kosten, Inflation</li><li>Historische Crashs von 1929 bis 2022</li><li>Entnahmeplan mit Steuern</li><li>Bandbreite aus 250 Simulationen</li></ul>
+      <span class="go">Zum Vermögensrechner →</span>
+    </a>
+    <a class="tool" href="portfolio.html">
+      <span class="num-badge">3</span>
+      <h2>Portfolio-Mix</h2>
+      <p class="sub">Aktien, Gold, Anleihen, Immobilien und Bitcoin: Welcher Mix passt zu deiner Nervenstärke?</p>
+      <ul><li>Rendite gegen Risiko aller Mischungen</li><li>Typische Depots im Vergleich</li><li>Was die Bausteine wirklich gebracht haben</li><li>Warum Mischen hilft</li></ul>
+      <span class="go">Zum Portfolio-Mix →</span>
+    </a>
+  </div>
+
+  <div class="facts">
+    <div><span class="kpi-label">Rentenniveau, festgeschrieben bis 2031</span><span class="big">48 %</span><span class="small">des Durchschnittslohns nach 45 Beitragsjahren, vor Steuern</span></div>
+    <div><span class="kpi-label">Kaufkraft von 100 € aus 1999</span><span class="big red">61 €</span><span class="small">Stand 2025, Verbraucherpreisindex Destatis</span></div>
+    <div><span class="kpi-label">Zahlungen des Bundes an die Rentenkasse 2026</span><span class="big">127 Mrd. €</span><span class="small">fast ein Viertel des Bundeshaushalts</span></div>
+    <div><span class="kpi-label">Neu ab 1. Januar 2027</span><span class="big green">Altersvorsorgedepot</span><span class="small">staatlich gefördertes ETF-Sparen, löst Riester ab</span></div>
+  </div>
+
+  <section class="card stack">
+    <h2>So sind die Rechner gebaut</h2>
+    <p class="sub">Alle Zahlen sind belegt, die Quellen stehen auf jeder Seite unten. Steuer- und Beitragswerte gelten für 2026. Historische Renditen sind Durchschnittswerte und keine Garantie. Die Rechner sind vereinfachte Modelle und ersetzen keine Steuer- oder Anlageberatung.</p>
+    <p class="small" style="margin:0">Quellen dieser Seite: <a href="https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260305-rentenanpassung-2026.html" target="_blank" rel="noopener">Deutsche Rentenversicherung, Rentenanpassung 2026</a> · <a href="https://www.destatis.de/DE/Themen/Wirtschaft/Konjunkturindikatoren/Basisdaten/vpi141a.html" target="_blank" rel="noopener">Destatis, Verbraucherpreisindex</a> · <a href="https://www.bundestag.de/presse/hib/kurzmeldungen-1126944" target="_blank" rel="noopener">Bundestag, Etat Arbeit und Soziales 2026</a> · <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/reform-der-privaten-altersvorsorge.html" target="_blank" rel="noopener">Bundesfinanzministerium, Fragen und Antworten zum Altersvorsorgedepot</a></p>
+  </section>
+</main>
+<footer class="foot">Vereinfachte Modellrechnungen, keine Steuer- oder Anlageberatung. Stand: November 2026.</footer>
+</body>
+</html>
