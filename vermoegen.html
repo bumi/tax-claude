@@ -481,8 +481,17 @@
         const col = runs.map(a => (a[y] !== undefined ? a[y] : 0)).sort((a, b) => a - b);
         p10.push(col[q(.05)]); p50.push(col[q(.5)]); p90.push(col[q(.95)]); // 5. und 95. Perzentil: 90 % der Verläufe liegen dazwischen
       }
+      const lifeByRun = life.slice();
       life.sort((a, b) => a - b);
-      mc = { p10, p50, p90, life10: life[q(.1)], life50: life[q(.5)] };
+      // Wie oft reicht das Geld bis zum gewählten Alter, und was bleibt dann übrig (heutige Kaufkraft)?
+      const endY = Math.round(lifeM / 12), need = needM / 12;
+      const ok = [], fail = [];
+      runs.forEach((a, r) => { if (lifeByRun[r] >= need) ok.push((a[endY] !== undefined ? a[endY] : 0) / F(lifeM)); });
+      life.forEach(l => { if (l < need) fail.push(l); });
+      ok.sort((a, b) => a - b);
+      const med = arr => arr.length ? arr[Math.floor(arr.length / 2)] : null;
+      mc = { p10, p50, p90, life10: life[q(.1)], life50: life[q(.5)],
+        okShare: ok.length / RUNS, restMed: med(ok), restLow: ok.length ? ok[Math.floor(ok.length * 0.1)] : null, failMed: med(fail) };
     }
     const val = { det, endM, saveM, inf, F, histOn: !!(s.hist && hser), toEnd: lo, needM, lifeM, mc, windows, effRet, rNet };
     if (!over) cache = { key, val };
@@ -748,10 +757,11 @@
     $('mcReroll').hidden = !mc;
     if (mc) {
       const yrs = v => v >= c.needM / 12 ? `bis über ${s.endAge} hinaus` : jahre(Math.floor(v));
-      const full = c.needM / 12;
-      $('mcText').textContent = (mc.life10 >= full ? `Mit Schwankungen: In 9 von 10 Simulationen reicht dein Geld bis über ${s.endAge} hinaus.`
-        : `Mit Schwankungen: In der Hälfte der Simulationen reicht dein Geld ${yrs(mc.life50)}. In 9 von 10 Simulationen reicht es mindestens ${yrs(mc.life10)}.`) +
-        (mc.life10 < c.needM / 12 ? ' Pech mit der Reihenfolge (schlechte Jahre kurz nach Rentenbeginn) kann viel ausmachen.' : '');
+      const okN = Math.round(mc.okShare * 100), failN = 100 - okN, retireAge = s.startAge + s.years;
+      $('mcText').innerHTML = `<strong>Mit Schwankungen:</strong> In <strong class="green">${okN} von 100</strong> Simulationen reicht dein Geld bis ${s.endAge}` +
+        (mc.restMed !== null && okN > 0 ? `. In diesen Fällen ist mit ${s.endAge} typischerweise noch <strong>${eur(mc.restMed)}</strong> übrig (heutige Kaufkraft${mc.restLow !== null && okN >= 10 ? `; im schwächsten Zehntel davon nur noch ${eur(mc.restLow)}` : ''})` : '') + '.' +
+        (failN > 0 ? ` In <strong class="red">${failN} von 100</strong> ist es vorher aufgebraucht${mc.failMed !== null ? `, typischerweise mit ${retireAge + Math.floor(mc.failMed)}` : ''}.` : '') +
+        (failN >= 5 ? ' Pech mit der Reihenfolge (schlechte Jahre kurz nach Rentenbeginn) kann viel ausmachen.' : '');
     }
     $('outLbl').textContent = `Ausgezahlt bis ${s.endAge} (nominal, netto)`;
     $('outNet').textContent = eur(det.outNet); $('taxSum').textContent = eur(det.taxSum);
