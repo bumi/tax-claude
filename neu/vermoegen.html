@@ -223,6 +223,7 @@
 <footer class="foot">Vereinfachte Modellrechnung, keine Anlageberatung. Renditen sind historische Durchschnittswerte und keine Garantie für die Zukunft. Stand: November 2026.</footer>
 
 <script src="common.js"></script>
+<script src="sim.js"></script>
 <script>
 (function () {
   'use strict';
@@ -241,19 +242,8 @@
     { id: 'sp500', name: 'S&P 500', ret: 10.5, vol: 17, ter: 0.1, tax: 'etf', note: 'S&P 500: im Schnitt 10,6 % pro Jahr seit 1957, in US-Dollar inklusive Dividenden. 500 große US-Unternehmen, ein Land, eine Währung. Für Euro-Anleger kommt das Wechselkursrisiko dazu.', src: 'q3' },
     { id: 'btc', name: 'Bitcoin', ret: 10, vol: 55, ter: 0, tax: 'free', note: 'Bitcoin: Die Vergangenheit taugt kaum als Maßstab. 2016–2025 brachte im Schnitt +69 % pro Jahr in Euro, die letzten fünf Jahre (Nov. 2021 bis Nov. 2026) nur +1,7 % pro Jahr, mit einem Einbruch um 74 %. Die 10 % hier sind eine Annahme, keine Prognose. Nach einem Jahr Haltedauer steuerfrei.', src: 'q5' },
   ];
-  // Historische Crashs: Tiefe (Kurs), Monate Fall, Monate Erholung bis zum alten Hoch
-  const CRASHES = [
-    // weight: relative Häufigkeit für den Zufallsmodus (leichte Crashs häufiger, extreme selten)
-    { id: 'covid', name: 'Corona 2020', short: 'Corona', sub: '−34 % · 5 Mon. Erholung', depth: .34, fall: 1, rec: 5, weight: 3 },
-    { id: 'z2022', name: 'Zinswende 2022', short: 'Zinswende', sub: '−25 % · 15 Mon. Erholung', depth: .25, fall: 9, rec: 15, weight: 3 },
-    { id: 'bm1987', name: 'Schwarzer Montag 1987', short: '1987', sub: '−34 % · ca. 1,5 J. Erholung', depth: .34, fall: 3, rec: 20, weight: 2 },
-    { id: 'dotcom', name: 'Dotcom 2000', short: 'Dotcom', sub: '−49 % · ca. 4,5 J. Erholung', depth: .49, fall: 30, rec: 56, weight: 2 },
-    { id: 'gfc', name: 'Finanzkrise 2007', short: 'Finanzkrise', sub: '−57 % · ca. 4 J. Erholung', depth: .57, fall: 17, rec: 49, weight: 2 },
-    { id: 'oil', name: 'Ölkrise 1973', short: 'Ölkrise', sub: '−48 % · ca. 6 J. Erholung', depth: .48, fall: 21, rec: 69, weight: 2 },
-    { id: 'r1937', name: 'Rezession 1937', short: '1937', sub: '−60 % · ca. 4 J. Erholung', depth: .60, fall: 62, rec: 47, weight: 1 },
-    { id: 'wwk', name: 'Weltwirtschaftskrise 1929', short: '1929', sub: '−86 % · 22 J. bis zum alten Hoch', depth: .86, fall: 33, rec: 270, weight: 0.5 },
-    { id: 'japan', name: 'Japan-Blase 1989', short: 'Japan', sub: '−82 % · 34 J. bis zum alten Hoch', depth: .82, fall: 230, rec: 179, weight: 0.5 },
-  ];
+  // Historische Crashs: gemeinsamer Katalog aus sim.js
+  const CRASHES = SIM.CRASHES;
   const SOURCES = {
     q1: 'Festgeld: <a href="https://www.bundesbank.de/de/statistiken/geld-und-kapitalmaerkte/zinssaetze-und-renditen" target="_blank" rel="noopener">Deutsche Bundesbank, MFI-Zinsstatistik</a> (Einlagen privater Haushalte mit vereinbarter Laufzeit bis 1 Jahr, Neugeschäft)',
     q2: 'Gold in Euro: <a href="https://www.gold.org/goldhub/data/gold-prices" target="_blank" rel="noopener">World Gold Council, Goldpreise</a>; Steuerfreiheit nach einem Jahr: <a href="https://www.gesetze-im-internet.de/estg/__23.html" target="_blank" rel="noopener">§ 23 EStG</a>',
@@ -267,27 +257,19 @@
   const state = { start: 10000, rate: 300, dyn: 2, years: 25, preset: 'msci', ret: 8, vol: 15, ter: 0.2, taxMode: 'etf', inf: 2, tax: true,
     crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mc: false, real: false, w: 1500, wInf: true, startAge: 30, endAge: 100, hover: null };
 
-  const CRASH_BY = Object.fromEntries(CRASHES.map(c => [c.id, c]));
+  const CRASH_BY = SIM.CRASH_BY;
+  // Zuletzt verwendete Einstellungen (auch aus dem Portfolio-Mix) übernehmen
+  (function restore() {
+    const v = SIM.load(); if (!v) return;
+    ['start', 'rate', 'dyn', 'years', 'inf', 'seed', 'startAge', 'endAge'].forEach(k => { if (typeof v[k] === 'number' && isFinite(v[k])) state[k] = v[k]; });
+    if (v.crashMode === 'manual' || v.crashMode === 'random') state.crashMode = v.crashMode;
+    if (Array.isArray(v.crashList)) state.crashList = SIM.normalize(v.crashList.map(e => ({ id: String(e.id), year: Number(e.year) })));
+  })();
   const horizon = () => state.endAge - state.startAge;
-  // Zufällige Crash-Folge: in jedem Jahr ohne laufenden Crash startet mit 1:8 ein neuer, Typ gewichtet nach Häufigkeit
-  function randomEvents(seed, H) {
-    const rnd = U.rng(seed), total = CRASHES.reduce((a, c) => a + c.weight, 0), out = [];
-    let y = 1 + Math.floor(rnd() * 3);
-    while (y <= H) {
-      if (rnd() < 1 / 8) {
-        let x = rnd() * total, cr = CRASHES[0];
-        for (const c of CRASHES) { x -= c.weight; if (x <= 0) { cr = c; break; } }
-        out.push({ id: cr.id, year: y });
-        y += Math.ceil((cr.fall + Math.min(cr.rec, 60)) / 12) + 1; // erst nach Fall und (weitgehender) Erholung
-      } else y++;
-    }
-    return out;
-  }
+  const randomEvents = SIM.randomEvents;
   function activeEvents(s) {
     const list = s.crashMode === 'random' ? randomEvents(s.seed, s.endAge - s.startAge) : s.crashList;
-    const byYear = new Map();
-    list.filter(e => e.year >= 1).forEach(e => byYear.set(e.year, e)); // gleiches Jahr: letzter gewinnt
-    return [...byYear.values()].sort((a, b) => a.year - b.year);
+    return SIM.normalize(list);
   }
 
   const jahre = n => n + (n === 1 ? ' Jahr' : ' Jahre');
@@ -510,6 +492,7 @@
   // ── Rendern ────────────────────────────────────────────────────────────────
   function render() {
     const s = state, c = compute(), { det, endM, saveM, inf, mc } = c;
+    SIM.save({ start: s.start, rate: s.rate, dyn: s.dyn, years: s.years, inf: s.inf, crashMode: s.crashMode, crashList: s.crashList, seed: s.seed, startAge: s.startAge, endAge: s.endAge });
     const defl = m => s.real ? Math.pow(1 + inf, m / 12) : 1;
     syncFields();
     [...$('presets').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === s.preset)));
@@ -724,6 +707,7 @@
   $('plot').addEventListener('touchmove', onMove, { passive: true });
   $('plot').addEventListener('mouseleave', () => { state.hover = null; render(); });
 
+  clampAges();
   renderCrashList();
   render();
 })();
