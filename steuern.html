@@ -622,9 +622,45 @@
     text: 'Deutschland zahlt mehr in den EU-Haushalt ein, als es zurückbekommt: 2024 netto 13,1 Mrd. € (operativer Haushaltssaldo nach der Methode der EU-Kommission; die Bundesbank kommt mit anderer Abgrenzung auf rund 18 Mrd. €). Deutschland ist damit der größte Nettozahler. Was dieser Saldo nicht zeigt: Die exportstarke deutsche Wirtschaft profitiert vom Binnenmarkt.<sup class="ref"><a href="#q18">[18]</a></sup>',
     kpis: [['Zahlungen an die EU 2024', '31,4 Mrd. €', 'red'], ['EU-Ausgaben in Deutschland', '12,6 Mrd. €', 'green'], ['Nettobeitrag', '13,1 Mrd. €']],
     net: 13.1,
-    spendTitle: 'Wofür die EU 2025 ausgab (174,6 Mrd. € ohne Corona-Fonds)',
-    spend: [['Landwirtschaft und Umwelt', 57.3], ['Regionen und Zusammenhalt', 54.6], ['Forschung, Binnenmarkt, Digitales', 22.7], ['Nachbarschaft und Welt', 17.1], ['Verwaltung', 13.8], ['Migration und Grenzschutz', 3.8], ['Sicherheit und Verteidigung', 1.9], ['Sonstiges', 3.3]],
-    spendNote: 'Rechnerisch aus den Ausgabenanteilen 2025 der EU-Kommission. Dazu kamen 41,7 Mrd. € aus dem Corona-Wiederaufbaufonds. Der Nettobeitrag ist kleiner als die Differenz aus Zahlungen und Rückflüssen, weil Zölle und Verwaltungskosten nach der EU-Methode herausgerechnet werden.',
+    spendTitle: 'Wofür die EU 2025 ausgab (174,6 Mrd. € ohne Corona-Fonds) · tippe für Details',
+    total: 174.63, deGross: 34.1, // EU-Ausgaben 2025 ohne Corona-Fonds; deutsche Zahlungen an die EU 2025 (Mrd. €)
+    spend: [
+      { name: 'Landwirtschaft, Fischerei, Umwelt', mrd: 57.3, note: 'zu zwei Dritteln Direktzahlungen je Hektar an Landwirte',
+        text: 'Der größte Block ist die Gemeinsame Agrarpolitik. Landwirte bekommen Direktzahlungen, die sich vor allem nach der bewirtschafteten Fläche richten, verbunden mit Umweltauflagen. Dazu kommen Programme für ländliche Räume (die die Mitgliedstaaten mitfinanzieren), Eingriffe bei Marktkrisen, Fischerei und ein kleines Umweltprogramm.',
+        items: [['Direktzahlungen an Landwirte (vor allem je Hektar)', 37.68], ['Ländliche Entwicklung (Agrarumwelt, Investitionen, Dörfer)', 14.67], ['Marktmaßnahmen (z. B. Wein, Obst, Krisenhilfen)', 2.80], ['Fischerei und Meerespolitik', 0.78], ['Umwelt- und Klimaprogramm LIFE', 0.68]],
+        fact: 'Weil nach Fläche bezahlt wird, bekommen große Betriebe den Großteil: Betriebe über 250 Hektar sind rund 1 % aller Betriebe und erhalten 23 % der Direktzahlungen, Betriebe unter 5 Hektar sind fast die Hälfte und erhalten 6 % (EU-Kommission, 2022). Agrarzahlen: Haushaltsjahr Oktober bis Oktober, aus dem Agrar-Finanzbericht 2025.',
+        src: '<a href="https://agriculture.ec.europa.eu/common-agricultural-policy/cap-overview/answers-questions-cap/cap-support_en" target="_blank" rel="noopener">EU-Kommission, Verteilung der Agrarzahlungen</a>, <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52026DC0466" target="_blank" rel="noopener">Agrar-Finanzbericht 2025</a>' },
+      { name: 'Regionalförderung, Soziales, Erasmus', mrd: 54.6, note: 'darin 5 Mrd. € Zinsen für die Corona-Schulden',
+        text: 'Unter dem Namen „Zusammenhalt“ fördert die EU vor allem ärmere Regionen: Straßen, Schienen, Kläranlagen, Unternehmen, Weiterbildung. Das meiste Geld geht nach Ost- und Südeuropa. In derselben Rubrik stehen Erasmus+, Gesundheits- und Kulturprogramme und die Zinsen für die Anleihen, mit denen der Corona-Wiederaufbaufonds bezahlt wurde.',
+        items: [['Regionalfonds (EFRE)', 20.98], ['Sozialfonds (ESF+): Arbeitsmarkt, Bildung, Armut', 8.33], ['Aufbaufonds, Teil ohne Corona-Kennzeichnung', 6.41], ['Kohäsionsfonds (Verkehr, Umwelt in ärmeren Staaten)', 5.59], ['Zinsen für die Corona-Schulden (NextGenerationEU)', 5.00], ['Erasmus+', 4.64], ['Gesundheitsprogramm EU4Health', 0.55], ['Kreatives Europa (Kultur, Film)', 0.34], ['Katastrophenschutz rescEU', 0.16]],
+        fact: 'Die Zinsen für die Corona-Schulden steigen schnell: 2022 waren es 0,05 Mrd. €, 2025 schon 5,0 Mrd. €, mehr als das ganze Erasmus-Programm. Ab 2028 schlägt die Kommission feste 24 Mrd. € im Jahr für Zinsen und Tilgung vor; getilgt wird bis 2058. Was genau der Aufbaufonds-Posten ohne Corona-Kennzeichnung enthält, weist die Kommission nicht aus.',
+        src: '<a href="https://commission.europa.eu/strategy-and-policy/eu-budget/long-term-eu-budget/2021-2027/spending-and-revenue_en" target="_blank" rel="noopener">EU-Kommission, Ausgaben 2025 je Programm</a>' },
+      { name: 'Forschung, Verkehrsnetze, Raumfahrt', mrd: 22.7, note: 'mehr als die Hälfte für das Forschungsprogramm Horizont Europa',
+        text: 'Forschungsförderung für Hochschulen, Institute und Unternehmen, Zuschüsse für grenzüberschreitende Verkehrs-, Energie- und Datennetze, die Satellitensysteme Galileo und Copernicus, Digitalprogramme und Kreditgarantien für Investitionen.',
+        items: [['Forschungsprogramm Horizont Europa', 12.34], ['Verkehrsnetze (Fazilität „Connecting Europe“)', 2.41], ['Raumfahrt (Galileo, Copernicus)', 1.93], ['Kreditgarantien InvestEU', 1.34], ['Programm Digitales Europa', 1.08], ['Energienetze', 0.74], ['Binnenmarktprogramm', 0.72], ['Kernfusionsreaktor ITER', 0.64]],
+        src: '<a href="https://commission.europa.eu/strategy-and-policy/eu-budget/long-term-eu-budget/2021-2027/spending-and-revenue_en" target="_blank" rel="noopener">EU-Kommission, Ausgaben 2025 je Programm</a>' },
+      { name: 'Nachbarschaft und Welt', mrd: 17.1, note: 'Entwicklungshilfe, humanitäre Hilfe, Beitrittskandidaten',
+        text: 'Entwicklungszusammenarbeit weltweit, humanitäre Hilfe in Krisen, Geld für Länder, die der EU beitreten wollen, und Hilfen für die Ukraine.',
+        items: [['Entwicklung und internationale Zusammenarbeit (NDICI)', 9.93], ['Humanitäre Hilfe', 2.48], ['Beitrittskandidaten (Westbalkan, Türkei u. a.)', 1.89], ['Kredite an die Ukraine aus Erträgen eingefrorener russischer Vermögen', 1.53], ['Kredithilfen für Nachbarstaaten', 0.57], ['Gemeinsame Außen- und Sicherheitspolitik', 0.43]],
+        fact: 'Die Ukraine-Fazilität (bis 2027 insgesamt 50 Mrd. €) läuft größtenteils außerhalb dieser Rubrik als eigenes Instrument; im Haushalt 2025 standen dafür 3,27 Mrd. € an Zahlungen.', src: '<a href="https://commission.europa.eu/strategy-and-policy/eu-budget/long-term-eu-budget/2021-2027/spending-and-revenue_en" target="_blank" rel="noopener">EU-Kommission, Ausgaben 2025 je Programm</a>' },
+      { name: 'Verwaltung der EU', mrd: 13.8, note: 'Personal, Gebäude, Pensionen der EU-Beamten',
+        text: 'Die laufenden Kosten aller EU-Institutionen: Kommission, Parlament, Rat, Gerichtshof, Rechnungshof und andere. Gemeint sind vor allem Gehälter, Gebäude und IT, dazu die Pensionen ehemaliger EU-Beamter und die Europäischen Schulen für ihre Kinder.',
+        items: [['Parlament, Rat, Gerichtshof und weitere Institutionen', 5.44], ['EU-Kommission (Personal, Gebäude, IT)', 4.89], ['Pensionen und Europäische Schulen', 3.44]],
+        fact: 'Die Kommission hat rund 33.000 Beschäftigte. EU-Beamte zahlen auf ihr Gehalt eine eigene EU-Steuer und sind dafür von der nationalen Einkommensteuer befreit. Die Verwaltung macht knapp 8 % der EU-Ausgaben aus; davon sind 2,86 Mrd. € Pensionen (Haushaltsansatz 2025).',
+        src: '<a href="https://commission.europa.eu/strategy-and-policy/eu-budget/long-term-eu-budget/2021-2027/spending-and-revenue_en" target="_blank" rel="noopener">EU-Kommission, Ausgaben 2025 je Programm</a>' + ', <a href="https://eur-lex.europa.eu/eli/treaty/tfeu_2016/pro_7/oj/eng" target="_blank" rel="noopener">Protokoll Nr. 7 (Vorrechte und Befreiungen)</a>, <a href="https://commission.europa.eu/about/organisation/commission-staff_en" target="_blank" rel="noopener">Personal der Kommission</a>' },
+      { name: 'Migration und Grenzschutz', mrd: 3.8, note: 'Frontex, Asyl- und Grenzschutzfonds',
+        text: 'Die EU-Grenzschutzagentur Frontex und die IT-Agentur für Grenz- und Visasysteme, Fonds für Asyl, Integration und Rückführung sowie für Grenzkontrollen und Visa.',
+        items: [['Agenturen Frontex und eu-LISA', 1.39], ['Asyl-, Migrations- und Integrationsfonds', 1.29], ['Grenzschutz- und Visafonds', 0.92], ['Asylagentur der EU', 0.20]], src: '<a href="https://commission.europa.eu/strategy-and-policy/eu-budget/long-term-eu-budget/2021-2027/spending-and-revenue_en" target="_blank" rel="noopener">EU-Kommission, Ausgaben 2025 je Programm</a>' },
+      { name: 'Sicherheit und Verteidigung', mrd: 1.9, note: 'Verteidigungsfonds, innere Sicherheit',
+        text: 'Gemeinsame Forschung und Entwicklung von Rüstungsgütern, Fonds für innere Sicherheit, die Stilllegung alter Atomkraftwerke in Litauen, Bulgarien und der Slowakei und Verkehrswege für militärische Transporte.',
+        items: [['Europäischer Verteidigungsfonds', 0.86], ['Fonds für innere Sicherheit', 0.26], ['Stilllegung von Atomkraftwerken', 0.15], ['Militärische Mobilität', 0.14]],
+        fact: 'Die großen neuen Verteidigungsprogramme wie SAFE (150 Mrd. € Darlehen) laufen nicht über diese Rubrik, sondern über Anleihen der EU.', src: '<a href="https://commission.europa.eu/strategy-and-policy/eu-budget/long-term-eu-budget/2021-2027/spending-and-revenue_en" target="_blank" rel="noopener">EU-Kommission, Ausgaben 2025 je Programm</a>' },
+      { name: 'Sonstiges und Reserven', mrd: 3.3, note: 'Brexit-Reserve, Notfallhilfen',
+        text: 'Besondere Instrumente außerhalb der normalen Rubriken, etwa für Katastrophen, für die Folgen des Brexit und für entlassene Arbeitnehmer.',
+        items: [['Brexit-Anpassungsreserve', 0.55], ['Solidaritäts- und Soforthilfereserve', 0.48], ['Globalisierungsfonds für entlassene Arbeitnehmer', 0.02]],
+        fact: 'Was der übrige Betrag genau enthält, weist die Kommission in ihrer Übersicht nicht aus.', src: '<a href="https://commission.europa.eu/strategy-and-policy/eu-budget/long-term-eu-budget/2021-2027/spending-and-revenue_en" target="_blank" rel="noopener">EU-Kommission, Ausgaben 2025 je Programm</a>' },
+    ],
+    spendNote: 'Tatsächliche Ausgaben 2025 laut EU-Kommission, Rubriken gerundet. Dazu kamen 41,7 Mrd. € aus dem Corona-Wiederaufbaufonds, davon 33,3 Mrd. € Zuschüsse an Mitgliedstaaten. Deutschland stehen daraus 30,3 Mrd. € Zuschüsse zu, bis Ende 2025 flossen 19,5 Mrd. €. Der Nettobeitrag ist kleiner als die Differenz aus Zahlungen und Rückflüssen, weil Zölle und Verwaltungskosten nach der EU-Methode herausgerechnet werden.',
     debt: [
       { tag: 'Rückzahlung 2028–2058', amount: '806,9 Mrd. €', title: 'Corona-Wiederaufbaufonds (NextGenerationEU)', text: 'Die EU hat dafür erstmals in großem Stil gemeinsame Anleihen ausgegeben: 421,1 Mrd. € als Zuschüsse, 385,8 Mrd. € als Darlehen. Die Darlehen zahlen die Empfängerländer zurück, die Zuschüsse der EU-Haushalt. Daran trägt Deutschland nach seiner Wirtschaftskraft knapp 25 %.' },
       { tag: '2024–2027', amount: '50 + 90 Mrd. €', title: 'Hilfe für die Ukraine', text: 'Die Ukraine-Fazilität (33 Mrd. € Darlehen, 17 Mrd. € Zuschüsse) und ein Unterstützungsdarlehen über 90 Mrd. € für 2026 und 2027, finanziert über EU-Anleihen und abgesichert durch den EU-Haushalt. Die Ukraine soll es aus künftigen russischen Reparationen zurückzahlen. 24 Staaten machen mit, darunter Deutschland.' },
@@ -766,17 +802,19 @@
     const c = lastC, bund = bundShare(c);
     let e, mine;
     if (String(key)[0] === 's') { e = SONDER.find(x => x.k === String(key).slice(1)); mine = null; }
+    else if (String(key)[0] === 'e') { e = Object.assign({ eu: true }, EU.spend[Number(String(key).slice(1))]); mine = euMine(e.mrd); }
     else { e = BUDGET[Number(key)]; mine = bund * e.mrd / BUDGET_TOTAL; }
     const itSum = (e.items || []).reduce((a, b) => a + b[1], 0) - (e.minus ? e.minus[1] : 0);
     const maxIt = Math.max(1e-9, ...(e.items || []).map(x => x[1]));
-    $('mBody').innerHTML = `<div class="stack-s" style="padding-right:40px"><div class="eyebrow">${e.sv ? 'Sondervermögen 2026 · auf Kredit' : `${pct(e.mrd / BUDGET_TOTAL)} des Bundeshaushalts 2026`}</div><h2 id="mTitle">${esc(e.name)}</h2></div>
-      <div class="kpis" style="grid-template-columns:1fr 1fr 1fr"><div><span class="kpi-label">Ausgaben 2026</span><span class="kpi">${fmtMrd(e.mrd)}</span></div>` +
+    $('mBody').innerHTML = `<div class="stack-s" style="padding-right:40px"><div class="eyebrow">${e.sv ? 'Sondervermögen 2026 · auf Kredit' : e.eu ? `${pct(e.mrd / EU.total)} der EU-Ausgaben 2025` : `${pct(e.mrd / BUDGET_TOTAL)} des Bundeshaushalts 2026`}</div><h2 id="mTitle">${esc(e.name)}</h2></div>
+      <div class="kpis" style="grid-template-columns:1fr 1fr 1fr"><div><span class="kpi-label">Ausgaben ${e.eu ? 2025 : 2026}</span><span class="kpi">${fmtMrd(e.mrd)}</span></div>` +
       (mine !== null ? `<div><span class="kpi-label">Dein Anteil im Jahr</span><span class="kpi green">${eur(mine)}</span></div><div><span class="kpi-label">im Monat</span><span class="kpi">${eur2(mine / 12)}</span></div>` : `<div style="grid-column:span 2"><span class="kpi-label">Finanziert über</span><span class="small" style="font-size:14px">neue Schulden außerhalb des Kernhaushalts. Zurückgezahlt und verzinst wird später aus Steuern.</span></div>`) + `</div>
       <p class="sub" style="font-size:15px">${e.text}</p>` +
       (e.items && e.items.length ? `<div class="stack-s"><div class="kpi-label" style="font-weight:500;color:var(--ink)">Was darin steckt</div>${e.items.map(it => `<div class="stack-s" style="gap:4px"><div class="between"><span style="font-size:14px">${esc(it[0])}</span><span class="num" style="font-size:14px;white-space:nowrap"><strong>${fmtMrd(it[1])}</strong>${mine !== null ? ` · <span class="green">${eur(mine * it[1] / e.mrd)}</span>` : ''}</span></div><div class="mbar"><div style="width:${it[1] / maxIt * 100}%;background:${e.sv ? '#B4432F' : '#1F5C4A'}"></div></div></div>`).join('')}` +
         (e.minus ? `<div class="between small"><span>abzüglich ${esc(e.minus[0])}</span><span class="red">−${fmtMrd(e.minus[1])}</span></div>` : '') +
         (itSum < e.mrd - 0.05 ? `<div class="between small"><span>Übrige Posten</span><span>${fmtMrd(e.mrd - itSum)}</span></div>` : '') + `</div>` : '') +
       (e.fact ? `<div class="note"><strong>Gut zu wissen:</strong> ${e.fact}</div>` : '') +
+      (e.eu ? `<p class="small" style="margin:0">Dein Anteil ist rechnerisch: Deutschland zahlte 2025 34,1 Mrd. € an die EU. Davon kommt dein Anteil im Verhältnis deines Bundesanteils an den Bundesausgaben, verteilt wie die EU-Ausgaben.</p>` : '') +
       (e.src ? `<p class="small" style="margin:0">Quelle: ${e.src}</p>` : '');
     $('modal').hidden = false; document.body.classList.add('modal-open');
     lastFocus = document.activeElement; $('modal').querySelector('.modal-close').focus();
@@ -917,6 +955,7 @@
   }
 
   // ── Ausblick ───────────────────────────────────────────────────────────────
+  const euMine = mrd => bundShare(lastC) / BUDGET_TOTAL * EU.deGross * mrd / EU.total;
   function renderOutlook(c) {
     const bund = bundShare(c), f = bund / BUDGET_TOTAL; // dein Anteil an einer Milliarde Bundesausgaben (€ pro Mrd.)
     $('outIntro').innerHTML = OUT_INTRO;
@@ -925,8 +964,8 @@
     $('outDebt').insertAdjacentHTML('beforeend', `<div class="soft" style="grid-column:1/-1"><p class="sub" style="margin:0">${OUT_INTEREST_TEXT} Auf dich heruntergerechnet wären das rund <strong>${eur(extraInt * f)} im Jahr</strong> (${eur(extraInt * f / 12)} im Monat), wenn die Zinsen wie der übrige Haushalt aus Steuern bezahlt werden.</p></div>`);
     $('outEu').innerHTML = `<p class="sub">${EU.text}</p><div class="kpis" style="grid-template-columns:1fr 1fr 1fr">${EU.kpis.map(k => `<div><span class="kpi-label">${k[0]}</span><span class="kpi ${k[2] || ''}">${k[1]}</span></div>`).join('')}</div>
       <div class="soft stack-s"><div class="kpi-label">Rechnerisch dein Anteil am deutschen Nettobeitrag</div><div class="kpi">${eur(EU.net * f)} <span class="small">im Jahr · ${eur(EU.net * f / 12)} im Monat</span></div><div class="small">Wir rechnen wie beim Bundeshaushalt: dein Bundesanteil (${eur(bund)}) im Verhältnis zu ${BUDGET_TOTAL.toLocaleString('de-DE')} Mrd. €.</div></div>`;
-    const mx = Math.max(...EU.spend.map(x => x[1]));
-    $('outEuSpend').innerHTML = `<div class="kpi-label" style="font-weight:500;color:var(--ink)">${EU.spendTitle}</div>` + EU.spend.map(x => `<div class="stack-s" style="gap:4px"><div class="between"><span style="font-size:14px">${x[0]}</span><span class="num" style="font-size:14px">${x[1].toLocaleString('de-DE', { maximumFractionDigits: 1 })} Mrd. €</span></div><div class="mbar"><div style="width:${x[1] / mx * 100}%;background:#4F6F86"></div></div></div>`).join('') + `<p class="small" style="margin:0">${EU.spendNote}</p>`;
+    const mx = Math.max(...EU.spend.map(x => x.mrd));
+    $('outEuSpend').innerHTML = `<div class="kpi-label" style="font-weight:500;color:var(--ink)">${EU.spendTitle}</div>` + EU.spend.map((x, i) => `<div class="stack-s budget-row click" data-eu="${i}" role="button" tabindex="0" style="display:flex;flex-direction:column;gap:4px;padding:8px 4px"><div class="between"><span style="font-size:14px;font-weight:500">${esc(x.name)} <span class="go">›</span></span><span class="num" style="font-size:14px;white-space:nowrap">${x.mrd.toLocaleString('de-DE', { maximumFractionDigits: 1 })} Mrd. € · <span class="green">${eur(euMine(x.mrd))}</span></span></div><div class="small">${esc(x.note)}</div><div class="mbar"><div style="width:${x.mrd / mx * 100}%;background:#4F6F86"></div></div></div>`).join('') + `<p class="small" style="margin:0">Grün: dein rechnerischer Anteil im Jahr. ${EU.spendNote}</p>`;
     $('outEuDebt').innerHTML = EU.debt.map(d => `<div class="soft"><div class="eyebrow">${d.tag}</div><div class="big-num">${d.amount}</div><h3>${d.title}</h3><p class="sub">${d.text}</p></div>`).join('');
     $('outTrends').innerHTML = TRENDS.map(t => `<div class="soft"><h3>${t[0]}</h3><p class="sub">${t[1]}</p></div>`).join('');
   }
@@ -960,6 +999,8 @@
   const onB = e => { const el = e.target.closest('[data-b]'); if (!el) return; if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); } openModal(el.dataset.b); };
   ['click', 'keydown'].forEach(t => $('budget').addEventListener(t, onB));
   $('treemap').addEventListener('click', onB);
+  const onEu = e => { const el = e.target.closest('[data-eu]'); if (!el) return; if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); } openModal('e' + el.dataset.eu); };
+  ['click', 'keydown'].forEach(t => $('outEuSpend').addEventListener(t, onEu));
   $('modal').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
   $('tmMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; tmMode = b.dataset.m; [...$('tmMode').children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderBudget(lastC); });
