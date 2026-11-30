@@ -90,6 +90,7 @@
         <div class="eyebrow">Vermögensrechner</div>
         <h1>Was aus deinem Sparplan werden kann</h1>
       </div>
+<div class="share"><button class="pill" type="button" id="shareBtn">🔗 Link mit diesen Einstellungen kopieren</button><input id="shareUrl" type="text" readonly hidden aria-label="Link zum Teilen"></div>
       <div class="seg" role="group" aria-label="Darstellung">
         <button type="button" id="bNom" aria-pressed="true">Nominal</button>
         <button type="button" id="bReal" aria-pressed="false">Heutige Kaufkraft</button>
@@ -305,6 +306,23 @@
     Object.keys(LIM).forEach(k => { if (typeof v[k] === 'number' && isFinite(v[k])) state[k] = Math.min(LIM[k][1], Math.max(LIM[k][0], v[k])); });
     if (v.crashMode === 'manual' || v.crashMode === 'random') state.crashMode = v.crashMode;
     if (Array.isArray(v.crashList)) state.crashList = SIM.normalize(v.crashList.map(e => ({ id: String(e.id), year: Number(e.year) })));
+  })();
+  // Einstellungen aus dem Link haben Vorrang vor gespeicherten
+  const PRESET_IDS = ['mix', 'festgeld', 'gold', 'msci', 'sp500', 'btc'];
+  const SHARE = [['salary', 'n'], ['grv', 'b'], ['grvSince', 'n'], ['start', 'n'], ['rate', 'n'], ['dyn', 'n'], ['years', 'n'],
+    ['preset', 's', PRESET_IDS.concat('custom')], ['basePreset', 's', PRESET_IDS], ['ret', 'n'], ['vol', 'n'], ['ter', 'n'], ['taxMode', 's', ['mix', 'etf', 'annual', 'free']],
+    ['tax', 'b'], ['inf', 'n'], ['crashMode', 's', ['manual', 'random']], ['crashList', 'c'], ['seed', 'n'], ['mc', 'b'], ['real', 'b'],
+    ['w', 'n'], ['wInf', 'b'], ['startAge', 'n'], ['endAge', 'n'], ['hist', 'b'], ['histYear', 'n']];
+  const fromUrl = U.share.read(SHARE);
+  (function applyUrl() {
+    const LIM = { salary: [1000, 12000], grvSince: [16, 45], start: [0, 200000], rate: [25, 3000], dyn: [0, 10], years: [1, 50], ret: [0, 20], vol: [0, 100], ter: [0, 2],
+      inf: [0, 8], seed: [0, 2147483647], w: [100, 10000], startAge: [16, 110], endAge: [16, 110], histYear: [1970, 2025] };
+    Object.keys(fromUrl).forEach(k => {
+      let v = fromUrl[k];
+      if (LIM[k]) v = Math.min(LIM[k][1], Math.max(LIM[k][0], v));
+      if (k === 'crashList') v = SIM.normalize(v);
+      state[k] = v;
+    });
   })();
   const horizon = () => state.endAge - state.startAge;
   const randomEvents = SIM.randomEvents;
@@ -610,6 +628,7 @@
   // ── Rendern ────────────────────────────────────────────────────────────────
   function render() {
     const s = state, c = compute(), { det, endM, saveM, inf, mc } = c;
+    U.share.sync(SHARE, s);
     SIM.save({ start: s.start, rate: s.rate, dyn: s.dyn, years: s.years, inf: s.inf, crashMode: s.crashMode, crashList: s.crashList, seed: s.seed, startAge: s.startAge, endAge: s.endAge, salary: s.salary, grv: s.grv, grvSince: s.grvSince, kids: s.kids, target: s.target });
     const defl = m => s.real ? c.F(m) : 1;
     syncFields();
@@ -876,7 +895,8 @@
   $('plot').addEventListener('mouseleave', () => { state.hover = null; render(); });
 
   clampAges();
-  if (!SIM.load()) applyRecommendation(); // erster Besuch: mit der Empfehlung starten
+  if (!SIM.load() && !Object.keys(fromUrl).length) applyRecommendation(); // erster Besuch: mit der Empfehlung starten
+  U.share.button($('shareBtn'), $('shareUrl'), () => U.share.url(SHARE, state));
   renderCrashList();
   render();
 })();

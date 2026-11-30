@@ -32,6 +32,54 @@
       el.addEventListener('click', () => { set(!get()); sync(); });
       sync();
     },
+    // Einstellungen im Link: schema = [[name, typ, erlaubte Werte?], …]; Typen: n Zahl, b ja/nein, s Text, c Crash-Liste
+    share: {
+      read(schema) {
+        const out = {};
+        if (typeof location === 'undefined' || !location.search) return out;
+        const q = {};
+        location.search.slice(1).split('&').forEach(p => { const i = p.indexOf('='); if (i > 0) { try { q[decodeURIComponent(p.slice(0, i))] = decodeURIComponent(p.slice(i + 1).replace(/\+/g, ' ')); } catch (e) { /* ungültig */ } } });
+        schema.forEach(([k, t, allowed]) => {
+          if (!(k in q)) return;
+          const v = q[k];
+          if (t === 'n') { const x = Number(v); if (v !== '' && isFinite(x)) out[k] = x; }
+          else if (t === 'b') out[k] = v === '1';
+          else if (t === 's') { if (!allowed || allowed.includes(v)) out[k] = v; }
+          else if (t === 'c') out[k] = v ? v.split(',').map(e => { const [id, y] = e.split(':'); return { id, year: Number(y) }; }).filter(e => e.id && isFinite(e.year) && e.year >= 1 && e.year <= 100).slice(0, 30) : [];
+        });
+        return out;
+      },
+      url(schema, obj) {
+        const parts = [];
+        schema.forEach(([k, t]) => {
+          const v = obj[k];
+          if (v === undefined || v === null) return;
+          const val = t === 'b' ? (v ? '1' : '0') : t === 'c' ? v.map(e => e.id + ':' + e.year).join(',') : String(v);
+          parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(val));
+        });
+        if (typeof location === 'undefined') return '';
+        return location.origin + location.pathname + '?' + parts.join('&');
+      },
+      // Adresszeile leise mitführen (ohne neuen Verlaufseintrag)
+      sync(schema, obj) {
+        if (typeof history === 'undefined' || !history.replaceState) return;
+        clearTimeout(U._shareT);
+        U._shareT = setTimeout(() => { try { history.replaceState(null, '', U.share.url(schema, obj) + (location.hash || '')); } catch (e) { /* z. B. file:// */ } }, 300);
+      },
+      // Knopf „Link kopieren“; ohne Zwischenablage wird der Link zum Markieren angezeigt
+      button(btn, field, getUrl) {
+        if (!btn) return;
+        const label = btn.textContent;
+        btn.addEventListener('click', () => {
+          const url = getUrl();
+          const done = ok => { btn.textContent = ok ? 'Link kopiert ✓' : 'Link unten markieren und kopieren'; setTimeout(() => { btn.textContent = label; }, 2500); };
+          if (field) { field.value = url; }
+          if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(() => done(true), () => { if (field) { field.hidden = false; field.select(); } done(false); });
+          } else { if (field) { field.hidden = false; field.select(); } done(false); }
+        });
+      },
+    },
     // deterministischer Zufallsgenerator (für reproduzierbare Simulationen)
     rng: seed => () => {
       seed |= 0; seed = seed + 0x6D2B79F5 | 0;

@@ -46,6 +46,7 @@
   <header class="stack-s">
     <div class="eyebrow">Steuerrechner 2026</div>
     <h1>Wohin fließt dein Gehalt?</h1>
+<div class="share"><button class="pill" type="button" id="shareBtn">🔗 Link mit diesen Einstellungen kopieren</button><input id="shareUrl" type="text" readonly hidden aria-label="Link zum Teilen"></div>
     <p class="lead">Gib dein Bruttogehalt ein. Du siehst, was dein Arbeitgeber wirklich für dich ausgibt, was davon bei dir ankommt und wofür der Staat das Geld verwendet. Alle Werte gelten für 2026 und sind mit Quellen belegt.</p>
   </header>
 
@@ -215,6 +216,7 @@
   const COL = { agsv: '#A0573F', ansv: '#C98B6B', tax: '#B4432F', soli: '#8E3322', church: '#6E3A2E', net: '#1F5C4A' };
 
   function render() {
+    U.share.sync(SHARE, state);
     const a = state.salary * 12, c = calc(a, state.kids, state.church), m = v => v / 12;
     $('kNet').textContent = eur(m(c.net));
     $('kNetSub').textContent = `${pct(c.net / a)} deines Bruttos · ${eur(c.net)} im Jahr`;
@@ -375,12 +377,18 @@
   rng.addEventListener('input', () => setSalary(rng.value));
   $('hints').innerHTML = [2000, 3000, 4330, 5500, 7000, 10000].map(v => `<button class="pill" type="button" data-v="${v}" aria-pressed="false"${v === 4330 ? ' title="Durchschnittsentgelt 2026 laut Rentenversicherung"' : ''}>${U.num(v)} €${v === 4330 ? ' (Ø)' : ''}</button>`).join('');
   $('hints').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) setSalary(b.dataset.v); });
+  const SHARE = [['salary', 'n'], ['kids', 'b'], ['church', 'b'], ['spend', 'n']];
+  const fromUrl = U.share.read(SHARE);
+  ['kids', 'church'].forEach(k => { if (k in fromUrl) state[k] = fromUrl[k]; });
+  if ('spend' in fromUrl) state.spend = Math.min(100, Math.max(0, fromUrl.spend));
+  $('spend').value = state.spend;
+  U.share.button($('shareBtn'), $('shareUrl'), () => U.share.url(SHARE, state));
   U.toggle($('tKids'), () => state.kids, v => { state.kids = v; render(); });
   U.toggle($('tChurch'), () => state.church, v => { state.church = v; render(); });
   $('spend').addEventListener('input', e => { state.spend = Number(e.target.value); render(); });
 
   renderInflation();
-  setSalary(4330);
+  setSalary('salary' in fromUrl ? fromUrl.salary : 4330);
 })();
 </script>
 </body>

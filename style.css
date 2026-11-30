@@ -97,6 +97,10 @@ input[type=number] { font: inherit; font-size: 15px; padding: 8px 10px; border: 
 .segbar { display: flex; width: 100%; height: 16px; border-radius: 4px; overflow: hidden; gap: 2px; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
 
+/* Teilen */
+.share { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.share input { max-width: 520px; font-size: 13px; padding: 6px 8px; }
+
 /* Sources */
 .sources ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; color: var(--dim); }
 .sources a { word-break: break-word; }
