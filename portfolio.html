@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portfolio-Mix — Wie sieht das ideale Depot aus?</title>
-<meta name="description" content="Aktien, Gold, Anleihen, Immobilien und Bitcoin: Wie sich die Bausteine verhalten und welcher Mix zu deiner Schwankungstoleranz passt. Mit historischen Daten und Quellen.">
+<meta name="description" content="Aktien weltweit, Schwellenländer, Nebenwerte, Gold, Anleihen, Immobilien, Bitcoin und Tagesgeld: Wie sich die Bausteine verhalten und welcher Mix zu deiner Schwankungstoleranz passt. Mit historischen Daten und Quellen.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Portfolio-Mix — Wie sieht das ideale Depot aus?">
 <meta property="og:description" content="Fünf Bausteine, tausende Mischungen: der beste Mix für die Schwankung, die du aushältst.">
@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-.assets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.assets { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
 .asset { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
 .asset-name { font-family: var(--serif); font-size: 22px; font-weight: 500; }
 .asset p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--dim); text-wrap: pretty; min-height: 63px; }
@@ -50,8 +50,8 @@
 .mcell { height: 48px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; outline-offset: -2px; }
 .mcell b { font-weight: 600; }
 .mcell span { font-size: 11px; }
-.why { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 40px; align-items: center; }
-.corr { display: grid; grid-template-columns: 150px repeat(5, minmax(72px, 1fr)); gap: 4px; font-size: 13px; min-width: 560px; }
+.why { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 32px; align-items: center; }
+.corr { display: grid; gap: 4px; font-size: 13px; }
 .corr .h { padding: 6px 0; text-align: center; font-weight: 500; }
 .corr .n { display: flex; align-items: center; font-weight: 500; }
 .ccell { height: 56px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
@@ -75,7 +75,6 @@
 .ctag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: var(--red-soft); color: #8E3322; font-size: 11px; white-space: nowrap; }
 @media (max-width: 1240px) {
   .sim { grid-template-columns: 1fr; }
-  .assets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .frontier { grid-template-columns: 1fr; }
   .period-grid, .why { grid-template-columns: 1fr; gap: 24px; }
 }
@@ -100,7 +99,7 @@
   <header class="stack-s" style="max-width:820px">
     <div class="eyebrow">Portfolio-Mix</div>
     <h1>Wie sieht das ideale Depot aus?</h1>
-    <p class="lead">Das eine ideale Depot gibt es nicht. Es gibt nur den besten Mix für die Schwankung, die du aushältst. Hier siehst du, wie sich fünf Bausteine einzeln verhalten und was passiert, wenn du sie mischst.</p>
+    <p class="lead">Das eine ideale Depot gibt es nicht. Es gibt nur den besten Mix für die Schwankung, die du aushältst. Hier siehst du, wie sich neun Bausteine einzeln verhalten und was passiert, wenn du sie mischst.</p>
   </header>
 
   <div class="assets" id="assets"></div>
@@ -109,7 +108,7 @@
     <div class="stack" style="min-width:0">
       <div class="stack-s">
         <h2>Rendite gegen Risiko</h2>
-        <p class="sub" style="max-width:680px">Jeder graue Punkt ist eine mögliche Mischung der fünf Bausteine in 5-%-Schritten. Die grüne Linie verbindet die besten: Für jede Schwankung bringen sie die höchste Rendite. Rechts unterhalb der Linie verschenkst du Rendite. Klick auf einen Kreis, um ein typisches Depot unten in der Tabelle zu markieren.</p>
+        <p class="sub" style="max-width:680px">Jeder graue Punkt ist eine mögliche Mischung der Bausteine (in 10-%-Schritten; die grüne Linie in 5-%-Schritten). Der ACWI fehlt dabei, weil er aus World und Schwellenländern besteht. Die grüne Linie verbindet die besten: Für jede Schwankung bringen sie die höchste Rendite. Rechts unterhalb der Linie verschenkst du Rendite. Klick auf einen Kreis, um ein typisches Depot unten in der Tabelle zu markieren.</p>
       </div>
       <svg id="chart" viewBox="0 0 1000 540" role="img" aria-label="Streudiagramm: Rendite gegen Schwankung aller Mischungen, mit Effizienzlinie"></svg>
     </div>
@@ -249,40 +248,62 @@
 
   // ── Annahmen (in Euro) ─────────────────────────────────────────────────────
   // ret: langfristige jährliche Rendite (geometrisch) in %, vol: Schwankung (Standardabweichung) in %
+  // hist: Datenreihe für „Echte Geschichte“; crash: Verhalten in historischen Crashs
+  //   'stock' = wie der Aktienindex, 'beta' = über den Gleichlauf mit Aktien geschätzt, 'cash' = Zins läuft weiter,
+  //   gold/bond/immo/btc = eigene historische Werte aus sim.js; grid: false = nicht in der Effizienzlinie (ACWI ≈ World + EM)
   const A = [
-    { id: 'acwi', name: 'Aktien weltweit', short: 'Aktien', ret: 8, vol: 18, color: '#1F5C4A', text: 'Weltweit gestreute Aktien. Der MSCI World brachte seit 1970 in D-Mark bzw. Euro im Schnitt rund 8,5 % pro Jahr inkl. Dividenden. Wir rechnen vorsichtiger mit 8 %. Einbrüche um 50 % gehören dazu.' },
-    { id: 'gold', name: 'Gold', short: 'Gold', ret: 7.5, vol: 19, color: '#B8892B', text: 'Seit 1971 im Schnitt rund 7,5 % pro Jahr in Euro bzw. D-Mark. Keine Zinsen, steigt aber oft, wenn Aktien und Währungen unter Druck geraten.' },
-    { id: 'bond', name: 'Staatsanleihen', short: 'Anleihen', ret: 3, vol: 5, color: '#5B7393', text: 'Euro-Staatsanleihen guter Bonität. Wenig Schwankung, wenig Rendite. Der Stoßdämpfer im Depot, 2022 aber mit −18,5 %.' },
-    { id: 'immo', name: 'Immobilien-Aktien', short: 'Immobilien', ret: 5.5, vol: 21, color: '#A0573F', text: 'Börsennotierte Immobilien (REITs) weltweit. Laufende Mieten, bewegen sich aber eng mit Aktien. 2016–2025 weltweit nur 2,5 % pro Jahr (US-REITs: 5,0 %).' },
-    { id: 'btc', name: 'Bitcoin', short: 'Bitcoin', ret: 1.7, vol: 55, color: '#D9822B', text: 'Basis: letzte 5 Jahre. Von 50.300 € (Ende Nov. 2021) auf 54.600 € (Ende Nov. 2026), zwischendurch −74 %. 2016–2025 dagegen im Schnitt +69 % pro Jahr.' },
+    { id: 'world', name: 'MSCI World', short: 'World', ret: 8, vol: 18, color: '#1F5C4A', hist: 'equity', crash: 'stock', text: 'Rund 1.300 große Unternehmen aus 23 Industrieländern, etwa 70 % USA. Seit 1970 in D-Mark bzw. Euro im Schnitt rund 8,5 % pro Jahr inkl. Dividenden; wir rechnen vorsichtiger mit 8 %.' },
+    { id: 'acwi', name: 'MSCI ACWI', short: 'ACWI', ret: 8, vol: 19, color: '#2F7A5F', hist: 'acwi', crash: 'stock', grid: false, text: 'World plus Schwellenländer: rund 2.500 Unternehmen, etwa 90 % Industrie- und 10 % Schwellenländer. Ein ETF für die ganze Welt. Seit 1988 rund 8,9 % pro Jahr in Euro bzw. D-Mark; wir rechnen wie beim World mit 8 %.' },
+    { id: 'em', name: 'Schwellenländer', short: 'Schwellenl.', ret: 8.5, vol: 28, color: '#5E9C7C', hist: 'em', crash: 'beta', text: 'MSCI Emerging Markets: China, Indien, Taiwan, Brasilien u. a. Seit 1988 rund 10 % pro Jahr in Euro bzw. D-Mark, aber mit starken Schwankungen und langen Durststrecken (2011–2015). Wir rechnen vorsichtiger mit 8,5 %.' },
+    { id: 'small', name: 'Nebenwerte', short: 'Small Caps', ret: 8.5, vol: 20, color: '#8DB89E', hist: 'smallcap', crash: 'beta', text: 'MSCI World Small Cap: rund 4.000 kleinere Unternehmen aus Industrieländern. Seit 2001 rund 8,4 % pro Jahr in Euro, etwas mehr als der World, dafür etwas stärker schwankend.' },
+    { id: 'gold', name: 'Gold', short: 'Gold', ret: 7.5, vol: 19, color: '#B8892B', hist: 'gold', crash: 'gold', text: 'Seit 1971 im Schnitt rund 7,5 % pro Jahr in Euro bzw. D-Mark. Keine Zinsen, steigt aber oft, wenn Aktien und Währungen unter Druck geraten.' },
+    { id: 'bond', name: 'Staatsanleihen', short: 'Anleihen', ret: 3, vol: 5, color: '#5B7393', hist: 'bond', crash: 'bond', text: 'Euro-Staatsanleihen guter Bonität. Wenig Schwankung, wenig Rendite. Der Stoßdämpfer im Depot, 2022 aber mit −18,5 %.' },
+    { id: 'immo', name: 'Immobilien-Aktien', short: 'Immobilien', ret: 5.5, vol: 21, color: '#A0573F', hist: 'reit', crash: 'immo', text: 'Börsennotierte Immobilien (REITs) weltweit. Laufende Mieten, bewegen sich aber eng mit Aktien. 2016–2025 weltweit nur 2,5 % pro Jahr (US-REITs: 5,0 %).' },
+    { id: 'btc', name: 'Bitcoin', short: 'Bitcoin', ret: 1.7, vol: 55, color: '#D9822B', hist: 'btc', crash: 'btc', text: 'Basis: letzte 5 Jahre. Von 50.300 € (Ende Nov. 2021) auf 54.600 € (Ende Nov. 2026), zwischendurch −74 %. 2016–2025 dagegen im Schnitt +69 % pro Jahr.' },
+    { id: 'cash', name: 'Tagesgeld / Geldmarkt', short: 'Tagesgeld', ret: 2, vol: 1, color: '#8C93A0', hist: 'cash', crash: 'cash', text: 'Sicher und täglich verfügbar: Puffer für Notfälle und zum Nachkaufen in Crashs. Rund 2 % Zinsen, oft unter der Inflation. Seit 1970 im Schnitt etwa 4 % (Geldmarkt).' },
   ];
-  // Korrelationen in derselben Reihenfolge
-  // Gleichlauf: aus Jahresrenditen 1972–2025 in Euro berechnet (Bitcoin 2012–2025, wenige Daten, gerundet)
-  const C = [
-    [1, 0, .05, .7, .35],
-    [0, 1, -.1, 0, 0],
-    [.05, -.1, 1, .2, 0],
-    [.7, 0, .2, 1, .3],
-    [.35, 0, 0, .3, 1],
-  ];
+  const N = A.length, IDX = Object.fromEntries(A.map((a, i) => [a.id, i]));
+  const W = o => A.map(a => o[a.id] || 0); // Gewichte nach Namen
+  // Gleichlauf (Korrelation) je Paar, aus Jahresrenditen in Euro berechnet und gerundet (World/Gold/Anleihen/Immobilien/Tagesgeld
+  // 1972–2025, ACWI und Schwellenländer 1988–2025, Nebenwerte 2001–2025, Bitcoin 2012–2025)
+  const CORR = {
+    'world-acwi': .99, 'world-em': .7, 'world-small': .9, 'world-gold': 0, 'world-bond': .05, 'world-immo': .7, 'world-btc': .35, 'world-cash': -.1,
+    'acwi-em': .76, 'acwi-small': .92, 'acwi-gold': .05, 'acwi-bond': .05, 'acwi-immo': .68, 'acwi-btc': .35, 'acwi-cash': -.1,
+    'em-small': .8, 'em-gold': .3, 'em-bond': 0, 'em-immo': .5, 'em-btc': .3, 'em-cash': 0,
+    'small-gold': .1, 'small-bond': -.1, 'small-immo': .75, 'small-btc': .35, 'small-cash': -.2,
+    'gold-bond': -.1, 'gold-immo': 0, 'gold-btc': 0, 'gold-cash': 0,
+    'bond-immo': .2, 'bond-btc': 0, 'bond-cash': .3,
+    'immo-btc': .3, 'immo-cash': 0, 'btc-cash': 0,
+  };
+  const C = A.map((a, i) => A.map((b, j) => i === j ? 1 : (a.id + '-' + b.id in CORR ? CORR[a.id + '-' + b.id] : b.id + '-' + a.id in CORR ? CORR[b.id + '-' + a.id] : 0)));
   const P = [
-    { name: 'Nur Aktien', desc: '100 % Weltmarkt', w: [1, 0, 0, 0, 0] },
-    { name: 'Wachstum', desc: 'Aktien mit Beimischung', w: [.7, .1, .1, .1, 0] },
-    { name: 'Klassisch 60/40', desc: 'Der Standard vieler Mischfonds', w: [.6, 0, .4, 0, 0] },
-    { name: 'Gleichgewichtet', desc: 'Je ein Viertel, ohne Bitcoin', w: [.25, .25, .25, .25, 0] },
-    { name: 'Allwetter (vereinfacht)', desc: 'Für jede Wirtschaftslage', w: [.3, .15, .55, 0, 0] },
-    { name: 'Defensiv', desc: 'Sicherheit zuerst', w: [.2, .1, .7, 0, 0] },
-    { name: '60/40 + 5 % Bitcoin', desc: 'Kleine Krypto-Beimischung', w: [.6, 0, .35, 0, .05] },
+    { name: 'Nur Aktien', desc: '100 % MSCI World', w: W({ world: 1 }) },
+    { name: 'Weltportfolio', desc: '70 % World, 30 % Schwellenländer', w: W({ world: .7, em: .3 }) },
+    { name: 'Wachstum', desc: 'Aktien mit Beimischung', w: W({ world: .6, em: .1, gold: .1, bond: .1, immo: .1 }) },
+    { name: 'Klassisch 60/40', desc: 'Der Standard vieler Mischfonds', w: W({ acwi: .6, bond: .4 }) },
+    { name: 'Gleichgewichtet', desc: 'Je ein Viertel, ohne Bitcoin', w: W({ world: .25, gold: .25, bond: .25, immo: .25 }) },
+    { name: 'Allwetter (vereinfacht)', desc: 'Für jede Wirtschaftslage', w: W({ world: .3, gold: .15, bond: .55 }) },
+    { name: 'Defensiv', desc: 'Sicherheit zuerst', w: W({ world: .2, gold: .1, bond: .4, cash: .3 }) },
+    { name: '60/40 + 5 % Bitcoin', desc: 'Kleine Krypto-Beimischung', w: W({ acwi: .6, bond: .35, btc: .05 }) },
   ];
-  // Historische Renditen p. a. in Euro, jeweils Jahresende zu Jahresende (null = nicht verfügbar)
+  // Historische Renditen p. a. in Euro, Jahresende zu Jahresende. Angegebene Werte stammen aus Einzelquellen
+  // (ACWI netto, Gold, Euro-Anleihen, Immobilien weltweit, Bitcoin); fehlende werden aus den Jahresdaten berechnet.
   const T = [
-    { label: '2000–2015', years: 16, inf: 1.5, r: [2.5, 8.0, 4.7, null, null], text: 'Zwei Crashs (Dotcom, Finanzkrise): Aktien kamen 16 Jahre kaum vom Fleck. Gold und Bundesanleihen lagen klar vorne.' },
-    { label: '2010–2025', years: 16, inf: 2.1, r: [11.4, 10.4, 1.6, null, 'gt'], text: 'Langer Aufschwung bei Nullzinsen: Aktien stark, Anleihen mit kaum Ertrag. Bitcoin startete 2010 bei Bruchteilen eines Euro.' },
-    { label: '2016–2025', years: 10, inf: 2.6, r: [10.9, 14.3, 0.1, 2.5, 68.8], text: 'Die Zinswende 2022 traf Anleihen (−18,5 % in einem Jahr) und Immobilien hart. Gold und Aktien legten deutlich zu.' },
-    { label: '2020–2025', years: 6, inf: 3.4, r: [11.2, 18.4, -1.6, -0.1, 50.5], text: 'Corona, Inflation, Zinswende: Anleihen und Immobilien real klar im Minus. Gold mit einem Rekordjahr 2025 (+46 % in Euro).' },
-    { label: '2000–2025', years: 26, inf: 1.9, r: [5.6, 10.4, null, null, null], text: 'Über 26 Jahre gleichen sich die Phasen aus. Kein Baustein lag in jedem Zeitraum vorne.' },
+    { label: '2000–2015', y0: 2000, y1: 2015, years: 16, inf: 1.5, r: { acwi: 2.5, gold: 8.0, bond: 4.7, immo: null, btc: null }, text: 'Zwei Crashs (Dotcom, Finanzkrise): Aktien kamen 16 Jahre kaum vom Fleck. Gold und Bundesanleihen lagen klar vorne.' },
+    { label: '2010–2025', y0: 2010, y1: 2025, years: 16, inf: 2.1, r: { acwi: 11.4, gold: 10.4, bond: 1.6, immo: null, btc: 'gt' }, text: 'Langer Aufschwung bei Nullzinsen: Aktien stark, Anleihen mit kaum Ertrag. Bitcoin startete 2010 bei Bruchteilen eines Euro.' },
+    { label: '2016–2025', y0: 2016, y1: 2025, years: 10, inf: 2.6, r: { acwi: 10.9, gold: 14.3, bond: 0.1, immo: 2.5, btc: 68.8 }, text: 'Die Zinswende 2022 traf Anleihen (−18,5 % in einem Jahr) und Immobilien hart. Gold und Aktien legten deutlich zu.' },
+    { label: '2020–2025', y0: 2020, y1: 2025, years: 6, inf: 3.4, r: { acwi: 11.2, gold: 18.4, bond: -1.6, immo: -0.1, btc: 50.5 }, text: 'Corona, Inflation, Zinswende: Anleihen und Immobilien real klar im Minus. Gold mit einem Rekordjahr 2025 (+46 % in Euro).' },
+    { label: '2000–2025', y0: 2000, y1: 2025, years: 26, inf: 1.9, r: { acwi: 5.6, gold: 10.4, bond: null, immo: null, btc: null }, text: 'Über 26 Jahre gleichen sich die Phasen aus. Kein Baustein lag in jedem Zeitraum vorne.' },
   ];
-  const PER_NOTE = 'Jahresende zu Jahresende in Euro, inkl. Dividenden und Zinsen, gerundet. Aktien = MSCI ACWI (netto), Gold = Goldpreis in Euro, Anleihen = Euro-Staatsanleihen (FTSE EMU GBI); 2000–2015 deutsche Bundesanleihen (iBoxx € Deutschland, ab Ende 1998), 2010–2025 zusammengesetzt. Immobilien = FTSE EPRA Nareit Developed, erst ab 2016 belegt. „–“ = keine verlässlichen Daten. Inflation: Durchschnitt der Jahresteuerung im Zeitraum.';
+  // Fehlende Zeitraum-Renditen aus den Jahresdaten (history.js) berechnen
+  function histAnn(key, y0, y1) {
+    const H = window.HIST, ser = H && H.series[key]; if (!ser) return null;
+    let p = 1;
+    for (let y = y0; y <= y1; y++) { const k = H.years.indexOf(y); if (k < 0 || ser[k] === null) return null; p *= 1 + (key === 'cash' ? Math.max(0, ser[k]) : ser[k]); }
+    return Math.round((Math.pow(p, 1 / (y1 - y0 + 1)) - 1) * 1000) / 10;
+  }
+  T.forEach(t => { t.rArr = A.map(a => a.id in t.r ? t.r[a.id] : histAnn(a.hist, t.y0, t.y1)); });
+  const PER_NOTE = 'Jahresende zu Jahresende in Euro (vor 1999 D-Mark), inkl. Dividenden und Zinsen, gerundet. ACWI = MSCI ACWI netto, Gold = Goldpreis, Anleihen = Euro-Staatsanleihen (FTSE EMU GBI; 2000–2015 deutsche Bundesanleihen, iBoxx € Deutschland ab Ende 1998), Immobilien = FTSE EPRA Nareit Developed (erst ab 2016 belegt). World, Schwellenländer, Nebenwerte und Tagesgeld berechnet aus den Jahresdaten unten (World brutto, Tagesgeld = Geldmarktzins, negative Jahre als 0 %). „–“ = keine verlässlichen Daten. Inflation: Durchschnitt der Jahresteuerung im Zeitraum.';
   const SOURCES = [
     'Aktien: <a href="https://www.msci.com/indexes/index/892400" target="_blank" rel="noopener">MSCI ACWI</a> (Zeiträume), <a href="https://en.wikipedia.org/wiki/MSCI_World" target="_blank" rel="noopener">MSCI World Jahresrenditen seit 1970</a> (langfristige Annahme); Backtests in Euro: <a href="https://curvo.eu/backtest/en" target="_blank" rel="noopener">Curvo</a>',
     'Gold in Euro: <a href="https://www.gold.org/goldhub/data/gold-prices" target="_blank" rel="noopener">World Gold Council</a>, <a href="https://ingoldwetrust.report/chart-performance-table-gold-silver/" target="_blank" rel="noopener">In Gold We Trust, Goldrenditen in Euro</a>',
@@ -307,22 +328,46 @@
     const vol = Math.sqrt(v), r = ar - v / 2; // geometrische Rendite des Mixes
     return { r, vol, bad: ar - 1.645 * vol, end: 10000 * Math.pow(1 + r, 30) };
   }
-  const pts = [];
-  for (let a = 0; a <= 20; a++) for (let b = 0; b <= 20 - a; b++) for (let c = 0; c <= 20 - a - b; c++) for (let e = 0; e <= 20 - a - b - c; e++) {
-    const w = [a / 20, b / 20, c / 20, (20 - a - b - c - e) / 20, e / 20], st = stats(w);
-    if (st.vol <= 0.25) pts.push(Object.assign({ w }, st));
+  // Alle Mischungen der Bausteine (außer ACWI) durchgehen: Effizienzlinie in 5-%-Schritten, Punktewolke in 10-%-Schritten
+  const GRID = A.map((a, i) => i).filter(i => A[i].grid !== false);
+  const AR = A.map(a => a.ret / 100 + Math.pow(a.vol / 100, 2) / 2);
+  const COV = A.map((a, i) => A.map((b, j) => a.vol * b.vol / 1e4 * C[i][j]));
+  // Schnelle Aufzählung: Rendite und Varianz werden beim Hinzufügen jedes Bausteins schrittweise fortgeschrieben
+  function scan(units, cb) {
+    const n = GRID.length, w = new Array(N).fill(0), sv = new Float64Array(N);
+    (function rec(k, left, ar, v) {
+      const i = GRID[k];
+      const add = (u, fn) => {
+        const x = u / units; w[i] = x;
+        const ar2 = ar + x * AR[i], v2 = v + x * (2 * sv[i] + x * COV[i][i]);
+        if (x) for (const j of GRID) sv[j] += x * COV[i][j];
+        fn(ar2, v2);
+        if (x) for (const j of GRID) sv[j] -= x * COV[i][j];
+      };
+      if (k === n - 1) { add(left, (ar2, v2) => cb(ar2 - v2 / 2, Math.sqrt(Math.max(0, v2)), w)); w[i] = 0; return; }
+      for (let u = 0; u <= left; u++) add(u, (ar2, v2) => rec(k + 1, left - u, ar2, v2));
+      w[i] = 0;
+    })(0, units, 0, 0);
   }
-  // Effizienzlinie: mit und ohne Bitcoin
+  const pts = [];
+  scan(10, (r, vol) => { if (vol <= 0.25) pts.push({ r, vol }); });
+  // Für jede Schwankungsstufe (0,1 %) die beste Rendite merken
+  const buckets = new Map();
+  scan(20, (r, vol, w) => {
+    if (vol > 0.25) return;
+    const k = Math.round(vol * 1000), b = buckets.get(k);
+    if (!b || r > b.r) buckets.set(k, { r, vol, w: w.slice() });
+  });
+  buckets.forEach(b => Object.assign(b, stats(b.w)));
   function frontier(list) {
     const f = []; let best = -1;
     for (const p of [...list].sort((p, q) => p.vol - q.vol)) if (p.r > best + 1e-9) { f.push(p); best = p.r; }
     return f;
   }
-  const fronts = { with: frontier(pts), without: frontier(pts.filter(p => p.w[4] === 0)) };
-  const front = fronts.with; // Bitcoin ist Teil der Auswahl; ab hoher Schwankung taucht es im besten Mix auf
+  const front = frontier([...buckets.values()]);
   // Einstellungen aus dem Link (Vorrang vor gespeicherten)
   const SHARE = [['target', 'n'], ['sel', 'n'], ['per', 'n'], ['start', 'n'], ['rate', 'n'], ['dyn', 'n'], ['years', 'n'],
-    ['mode', 's', ['mc', 'hist', 'crash']], ['crashMode', 's', ['manual', 'random']], ['crashList', 'c'], ['seed', 'n'], ['histStart', 'n'], ['mcSeed', 'n'], ['rebal', 'b'], ['m0', 'n'], ['m1', 'n'], ['m2', 'n'], ['m3', 'n'], ['m4', 'n']];
+    ['mode', 's', ['mc', 'hist', 'crash']], ['crashMode', 's', ['manual', 'random']], ['crashList', 'c'], ['seed', 'n'], ['histStart', 'n'], ['mcSeed', 'n'], ['rebal', 'b']].concat(A.map((a, i) => ['m' + i, 'n']));
   const fromUrl = U.share.read(SHARE);
   if ('target' in fromUrl) state.target = fromUrl.target;
   if ('sel' in fromUrl) state.sel = Math.min(P.length - 1, Math.max(-1, Math.round(fromUrl.sel)));
@@ -351,6 +396,8 @@
       <span class="small">Schlechtes Jahr (1 von 20): ${pct(Math.max(-0.99, stats(A.map((_, j) => j === A.indexOf(a) ? 1 : 0)).bad), 0)}</span></div>
     </div>`).join('');
   const corrWord = v => v >= 1 ? '' : v >= .6 ? 'eng gekoppelt' : v >= .3 ? 'etwas' : v > -.1 ? 'unabhängig' : 'gegenläufig';
+  $('corr').style.gridTemplateColumns = `130px repeat(${N}, minmax(62px, 1fr))`;
+  $('corr').style.minWidth = (130 + N * 66) + 'px';
   $('corr').innerHTML = '<div></div>' + A.map(a => `<div class="h">${esc(a.short)}</div>`).join('') +
     A.map((a, i) => `<div class="n">${esc(a.name)}</div>` + A.map((b, j) => {
       const v = C[i][j], bg = i === j ? '#EEEBE4' : v >= 0 ? `rgba(31,92,74,${0.08 + v * 0.9})` : `rgba(180,67,47,${0.12 - v})`;
@@ -426,9 +473,11 @@
     const names = order.map(([x, i]) => `${A[i].short} (${Math.round(x * 100)} %)`);
     const main = names.length > 1 ? names.slice(0, -1).join(', ') + ' und ' + names[names.length - 1] : names[0];
     let s = `Bei dieser Schwankung besteht der beste Mix vor allem aus ${main}.`;
-    if (p.w[1] >= 0.1) s += ' Gold gleicht Aktien-Einbrüche aus, weil es weitgehend unabhängig schwankt.';
-    if (p.w[3] <= 0.05) s += ' Immobilien-Aktien tauchen kaum auf: Sie laufen eng mit Aktien.';
-    if (p.w[4] > 0) s += ` Bitcoin taucht trotz kaum Rendite auf (${Math.round(p.w[4] * 100)} %): Wer jedes Jahr auf die Zielanteile zurückgeht, verkauft nach starken Anstiegen und kauft nach Einbrüchen. Bei so großen Schwankungen bringt das rechnerisch Rendite, solange Bitcoin nicht dauerhaft fällt. Das ist eine Annahme, keine Gewissheit.`;
+    const w = id => p.w[IDX[id]];
+    if (w('gold') >= 0.1) s += ' Gold gleicht Aktien-Einbrüche aus, weil es weitgehend unabhängig schwankt.';
+    if (w('immo') <= 0.05) s += ' Immobilien-Aktien tauchen kaum auf: Sie laufen eng mit Aktien.';
+    if (w('cash') >= 0.1) s += ' Tagesgeld dämpft die Schwankung fast ohne eigenes Risiko, bringt aber wenig.';
+    if (w('btc') > 0) s += ` Bitcoin taucht trotz kaum Rendite auf (${Math.round(w('btc') * 100)} %): Wer jedes Jahr auf die Zielanteile zurückgeht, verkauft nach starken Anstiegen und kauft nach Einbrüchen. Bei so großen Schwankungen bringt das rechnerisch Rendite, solange Bitcoin nicht dauerhaft fällt. Das ist eine Annahme, keine Gewissheit.`;
     return s;
   }
 
@@ -463,8 +512,11 @@
       (cwF ? (() => { const st = stats(cwF); return `<tr class="click${state.sel === -1 ? ' sel' : ''}" data-sel="-1" tabindex="0"><td><div style="font-weight:600;color:#D6336C">Deine Aufteilung</div><div class="small">im Sparplan unten einstellbar</div></td><td><div class="segbar">${segs(cwF)}</div></td>
         <td class="r">${pct(st.r)}</td><td class="r">±${pct(st.vol)}</td><td class="r red">${pct(st.bad, 0)}</td><td class="r" style="font-weight:600">${eur100(st.end)}</td></tr>`; })() : '') + '</tbody>';
     renderPeriods();
-    renderSim();
+    scheduleSim();
   }
+  // Die Sparplan-Simulation ist rechenintensiv: nach dem Zeichnen der übrigen Seite ausführen
+  let simT = null;
+  function scheduleSim() { clearTimeout(simT); simT = setTimeout(() => renderSim(), 0); }
 
   function renderPeriods() {
     const per = T[state.per];
@@ -476,7 +528,7 @@
     let html = `<div></div><div class="axis">${[-5, 0, 10, 20].map(v => `<span style="left:${bx(v)}%">${v > 0 ? '+' : ''}${v} %</span>`).join('')}</div>
       <div class="small" style="text-align:right">pro Jahr</div><div class="small" style="text-align:right">nach Inflation</div><div class="small" style="text-align:right">aus 10.000 €</div>`;
     html += A.map((a, i) => {
-      const v = per.r[i], lab = `<div class="lab"><span class="sw" style="background:${a.color}"></span>${esc(a.name)}</div>`;
+      const v = per.rArr[i], lab = `<div class="lab"><span class="sw" style="background:${a.color}"></span>${esc(a.name)}</div>`;
       if (v === null) return lab + `<div class="track"><div class="zero" style="left:${zero}%"></div></div><div style="text-align:right;font-weight:600">–</div><div></div><div style="text-align:right" class="small">keine Daten</div>`;
       const n = v === 'gt' ? 100 : v, l = bx(Math.min(0, n)), h = bx(Math.max(0, n)), real = Math.round(((1 + n / 100) / (1 + per.inf / 100) - 1) * 1000) / 10;
       return lab + `<div class="track"><div class="zero" style="left:${zero}%"></div><div class="fill" style="left:${l}%;width:${Math.max(0.4, h - l)}%;background:${a.color}"></div>${n > hi0 ? '<span class="cap">weit darüber →</span>' : ''}</div>
@@ -486,8 +538,8 @@
     $('matrix').innerHTML = '<div></div>' + T.map((t, j) => `<button type="button" class="mhead" data-per="${j}" aria-pressed="${j === state.per}">${t.label}</button>`).join('') +
       A.map((a, i) => `<div class="lab" style="display:flex;align-items:center;gap:8px;font-weight:500"><span class="sw" style="background:${a.color}"></span>${esc(a.name)}</div>` +
         T.map((t, j) => {
-          const v = t.r[i], num = x => x === 'gt' ? 1000 : x, n = v === null ? 0 : Math.min(num(v), 30);
-          const rank = v === null ? -1 : t.r.filter(x => x !== null && num(x) > num(v)).length;
+          const v = t.rArr[i], num = x => x === 'gt' ? 1000 : x, n = v === null ? 0 : Math.min(num(v), 30);
+          const rank = v === null ? -1 : t.rArr.filter(x => x !== null && num(x) > num(v)).length;
           const bg = v === null ? '#F6F5F1' : n < 0 ? `rgba(180,67,47,${Math.min(.5, .12 + -n / 10)})` : `rgba(31,92,74,${Math.min(.85, .06 + n / 16)})`;
           return `<div class="mcell" style="background:${bg};color:${v !== null && n >= 8 ? '#fff' : '#18202B'};outline:2px solid ${j === state.per ? '#18202B' : 'transparent'}"><b>${fmtR(v)}</b><span>${rank === 0 ? 'Platz 1' : ''}</span></div>`;
         }).join('')).join('');
@@ -509,9 +561,8 @@
   $('matrix').addEventListener('click', onPer);
 
   // ── Sparplan-Simulation ────────────────────────────────────────────────────
-  const KEYS = ['gold', 'bond', 'immo', 'btc']; // Reihenfolge wie A[1..4]
   const saved = SIM.load();
-  const sp = { start: 5000, rate: 300, dyn: 2, years: 37, inf: 2, crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mode: 'mc', mcSeed: 20261130, histStart: 2000, rebal: true, mix: [50, 15, 25, 10, 0] };
+  const sp = { start: 5000, rate: 300, dyn: 2, years: 37, inf: 2, crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mode: 'mc', mcSeed: 20261130, histStart: 2000, rebal: true, mix: W({ world: 50, gold: 15, bond: 25, immo: 10 }) };
   if (saved) {
     ['start', 'rate', 'dyn', 'years', 'inf', 'seed', 'startAge', 'endAge'].forEach(k => { if (typeof saved[k] === 'number' && isFinite(saved[k])) sp[k] = saved[k]; });
     if (saved.crashMode === 'manual' || saved.crashMode === 'random') sp.crashMode = saved.crashMode;
@@ -521,14 +572,14 @@
     const LIM = { start: [0, 200000], rate: [25, 3000], dyn: [0, 10], years: [1, 50], seed: [0, 2147483647], histStart: [1970, 2025], mcSeed: [0, 2147483647] };
     Object.keys(fromUrl).forEach(k => {
       if (['target', 'sel', 'per', 'btc'].includes(k)) return;
-      if (/^m[0-4]$/.test(k)) { sp.mix[Number(k[1])] = Math.min(100, Math.max(0, Math.round(fromUrl[k]))); return; }
+      if (/^m\d+$/.test(k)) { const i = Number(k.slice(1)); if (i < N) sp.mix[i] = Math.min(100, Math.max(0, Math.round(fromUrl[k]))); return; }
       let v = fromUrl[k];
       if (LIM[k]) v = Math.min(LIM[k][1], Math.max(LIM[k][0], v));
       if (k === 'crashList') v = SIM.normalize(v);
       sp[k] = v;
     });
   })();
-  const shareState = () => Object.assign({ target: state.target, sel: state.sel, per: state.per }, sp, { m0: sp.mix[0], m1: sp.mix[1], m2: sp.mix[2], m3: sp.mix[3], m4: sp.mix[4] });
+  const shareState = () => Object.assign({ target: state.target, sel: state.sel, per: state.per }, sp, Object.fromEntries(sp.mix.map((v, i) => ['m' + i, v])));
   U.share.button($('shareBtn'), $('shareUrl'), () => U.share.url(SHARE, shareState()));
   const spEvents = () => sp.crashMode === 'random' ? SIM.randomEvents(sp.seed, sp.years) : SIM.normalize(sp.crashList).filter(e => e.year <= sp.years);
   const persist = () => { const prev = SIM.load() || {}; SIM.save(Object.assign(prev, { start: sp.start, rate: sp.rate, dyn: sp.dyn, years: sp.years, inf: sp.inf, crashMode: sp.crashMode, crashList: sp.crashList, seed: sp.seed })); };
@@ -545,11 +596,13 @@
       for (let m = w.cs; m < w.end; m++) {
         const inFall = (m - w.cs) < cr.fall;
         const stockLog = inFall ? Math.log(1 - cr.depth) / cr.fall : -Math.log(1 - cr.depth) / cr.rec;
-        paths[0][m] = Math.exp(stockLog);
-        KEYS.forEach((k, j) => {
-          const i = j + 1, d = cr.assets[k];
+        const iw = IDX.world;
+        A.forEach((a, i) => {
+          if (a.crash === 'stock') { paths[i][m] = Math.exp(stockLog); return; }
+          if (a.crash === 'cash') return; // Zinsen laufen weiter
+          const d = a.crash !== 'beta' ? cr.assets[a.crash] : null;
           if (d) paths[i][m] = Math.pow(1 + d[inFall ? 0 : 1] / 100, 1 / (inFall ? cr.fall : cr.rec));
-          else { paths[i][m] = Math.exp(stockLog * C[0][i] * A[i].vol / A[0].vol); modeled.add(A[i].short); }
+          else { paths[i][m] = Math.exp(stockLog * C[iw][i] * a.vol / A[iw].vol); modeled.add(a.short); }
         });
       }
     });
@@ -649,7 +702,7 @@
   function customW() { const sum = sp.mix.reduce((a, b) => a + b, 0); return sum > 0 ? sp.mix.map(x => x / sum) : null; }
   $('mixBox').innerHTML = A.map((a, i) => `<label class="mixrow"><span class="row" style="gap:6px"><span class="sw" style="background:${a.color}"></span>${esc(a.short)}</span><input type="range" min="0" max="100" step="5" data-mix="${i}" id="mixi${i}" aria-label="Anteil ${esc(a.short)}"><span class="p" id="mixv${i}"></span></label>`).join('');
   $('mixBox').addEventListener('input', e => { const el = e.target.closest('[data-mix]'); if (!el) return; sp.mix[Number(el.dataset.mix)] = Number(el.value); state.sel = -1; render(); });
-  const MIX_PRESETS = [['70/30', [70, 0, 30, 0, 0]], ['Mit Gold', [50, 15, 25, 10, 0]], ['Nur Aktien', [100, 0, 0, 0, 0]], ['Mit 5 % Bitcoin', [60, 10, 25, 0, 5]]];
+  const MIX_PRESETS = [['70/30', W({ acwi: 70, bond: 30 })], ['Weltportfolio', W({ world: 70, em: 30 })], ['Mit Gold', W({ world: 50, gold: 15, bond: 25, immo: 10 })], ['Mit Tagesgeld', W({ acwi: 60, bond: 20, cash: 20 })], ['Mit 5 % Bitcoin', W({ world: 50, em: 10, gold: 10, bond: 25, btc: 5 })]];
   $('mixPresets').innerHTML = MIX_PRESETS.map(([n], k) => `<button type="button" class="pill" data-mp="${k}" style="padding:4px 10px;font-size:12px">${n}</button>`).join('');
   $('mixPresets').addEventListener('click', e => { const b = e.target.closest('[data-mp]'); if (!b) return; sp.mix = MIX_PRESETS[Number(b.dataset.mp)][1].slice(); state.sel = -1; render(); });
   function renderMix() {
@@ -786,8 +839,8 @@
   // ── Modus: echte Geschichte ───────────────────────────────────────────────
   // Tatsächliche Jahresrenditen in Euro (vor 1999 D-Mark); innerhalb eines Jahres gleichmäßig verteilt.
   const H = window.HIST;
-  const HKEY = ['equity', 'gold', 'bond', 'reit', 'btc']; // Reihenfolge wie A
-  const hFirst = i => { const ser = H.series[HKEY[i]]; const k = ser.findIndex(v => v !== null); return H.years[k]; };
+  const hSer = i => H.series[A[i].hist];
+  const hFirst = i => { const ser = hSer(i); if (!ser) return Infinity; const k = ser.findIndex(v => v !== null); return k < 0 ? Infinity : H.years[k]; };
   const hYearIdx = y => H.years.indexOf(y);
   // Gerechnet wird in heutiger Kaufkraft: Sparrate und Startkapital sind heutige Euro, jede Monatsrendite wird um die
   // damalige Inflation bereinigt. So sind alle Startjahre vergleichbar, und D-Mark-Zeiten brauchen keine Umrechnung.
@@ -799,7 +852,7 @@
     const series = [sp.start];
     for (let y = 0; y < Y; y++) {
       const k = hYearIdx(y0 + y), infl = Math.pow(1 + (H.series.cpi[k] || 0), 1 / 12);
-      const mm = A.map((a, i) => Math.pow(1 + H.series[HKEY[i]][k], 1 / 12) / infl);
+      const mm = A.map((a, i) => { const ser = hSer(i), r = ser ? ser[k] : null; return Math.pow(1 + (r === null ? 0 : a.id === 'cash' ? Math.max(0, r) : r), 1 / 12) / infl; });
       const c = sp.rate * Math.pow(1 + sp.dyn / 100, y);
       for (let mo = 0; mo < 12; mo++) {
         let V = 0;

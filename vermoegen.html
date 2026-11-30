@@ -175,6 +175,7 @@
       <p class="note" id="crashImpact" style="margin:0" hidden></p>
       <p class="small" style="margin:0">Verlauf wie beim US-Aktienindex (Nikkei bei Japan): Fall vom Hoch zum Tief, dann Erholung bis zum alten Hoch, gemessen am Kurs ohne Dividenden.<sup class="ref"><a href="#q4">[4]</a></sup> Danach geht es mit deiner Durchschnittsrendite weiter. Beginnt ein Crash, während sich der Markt noch erholt, bricht er die Erholung ab.</p>
       <div class="divider"></div>
+      <button class="pill" type="button" id="mcReroll" style="align-self:flex-start;padding:4px 10px;font-size:12px" hidden>🎲 Neue Verläufe</button>
       <button class="toggle" id="tMc" type="button"><span class="track"></span><span><span class="t1">Bandbreite simulieren</span><span class="t2" id="mcHint"></span></span></button>
     </section>
   </aside>
@@ -272,12 +273,12 @@
   //      'annual' = Zinsen jedes Jahr versteuert
   //      'free' = nach einem Jahr Haltedauer steuerfrei (private Veräußerung, § 23 EStG)
   const PRESETS = [
-    { id: 'mix', name: 'Ausgewogen 70/30', ret: 6.5, vol: 13, ter: 0.2, tax: 'mix', mix: { equity: 0.7, bond: 0.3 }, note: 'Ausgewogen: 70 % Welt-Aktien-ETF, 30 % Staatsanleihen-ETF, einmal im Jahr zurück auf 70/30. Rund 6,5 % pro Jahr erwartet (Aktien 8 %, Anleihen heute rund 3 %), Schwankung etwa ±13 %. Ein guter Standard für die meisten: Crashs fallen deutlich milder aus als bei reinen Aktien.', src: 'q3' },
-    { id: 'festgeld', name: 'Festgeld', ret: 1.5, vol: 0.5, ter: 0, tax: 'annual', note: 'Festgeld bis 1 Jahr: im Schnitt 1,4 % Zinsen seit 2003, von 2010 bis 2025 sogar unter 1 %. Aktuell rund 2,4 %. Kaum Schwankung, aber meist unter der Inflation. Zinsen werden jedes Jahr versteuert.', src: 'q1' },
-    { id: 'gold', name: 'Gold', ret: 7.5, vol: 16, ter: 0.15, tax: 'free', note: 'Gold in Euro (vorher D-Mark): im Schnitt rund 7,5 % pro Jahr seit 1971, von 2000 bis 2025 sogar 10,4 %. Keine Zinsen, dafür lange Durststrecken wie 1980–2001. Physisches Gold und Gold-ETCs mit Lieferanspruch sind nach einem Jahr steuerfrei.', src: 'q2' },
-    { id: 'msci', name: 'MSCI World', ret: 8, vol: 15, ter: 0.2, tax: 'etf', note: 'MSCI World: im Schnitt rund 8,5 % pro Jahr seit 1970, gerechnet in D-Mark bzw. Euro inklusive Dividenden. Wir rechnen etwas vorsichtiger mit 8 %. Rund 1.300 Unternehmen aus 23 Industrieländern, etwa 70 % davon aus den USA.', src: 'q3' },
-    { id: 'sp500', name: 'S&P 500', ret: 10.5, vol: 17, ter: 0.1, tax: 'etf', note: 'S&P 500: im Schnitt 10,6 % pro Jahr seit 1957, in US-Dollar inklusive Dividenden. 500 große US-Unternehmen, ein Land, eine Währung. Für Euro-Anleger kommt das Wechselkursrisiko dazu.', src: 'q3' },
-    { id: 'btc', name: 'Bitcoin', ret: 10, vol: 55, ter: 0, tax: 'free', note: 'Bitcoin: Die Vergangenheit taugt kaum als Maßstab. 2016–2025 brachte im Schnitt +69 % pro Jahr in Euro, die letzten fünf Jahre (Nov. 2021 bis Nov. 2026) nur +1,7 % pro Jahr, mit einem Einbruch um 74 %. Die 10 % hier sind eine Annahme, keine Prognose. Nach einem Jahr Haltedauer steuerfrei.', src: 'q5' },
+    { id: 'mix', name: 'Ausgewogen 70/30', ret: 6.5, vol: 13.5, crash: 'mix', ter: 0.2, tax: 'mix', mix: { equity: 0.7, bond: 0.3 }, note: 'Ausgewogen: 70 % Welt-Aktien-ETF, 30 % Staatsanleihen-ETF, einmal im Jahr zurück auf 70/30. Rund 6,5 % pro Jahr erwartet (Aktien 8 %, Anleihen heute rund 3 %), Schwankung etwa ±13,5 %. Ein guter Standard für die meisten: Crashs fallen deutlich milder aus als bei reinen Aktien.', src: 'q3' },
+    { id: 'festgeld', name: 'Festgeld', ret: 1.5, vol: 0.5, crash: 'none', ter: 0, tax: 'annual', note: 'Festgeld bis 1 Jahr: im Schnitt 1,4 % Zinsen seit 2003, von 2010 bis 2025 sogar unter 1 %. Aktuell rund 2,4 %. Kaum Schwankung, aber meist unter der Inflation. Zinsen werden jedes Jahr versteuert.', src: 'q1' },
+    { id: 'gold', name: 'Gold', ret: 7.5, vol: 19, crash: 'gold', ter: 0.15, tax: 'free', note: 'Gold in Euro (vorher D-Mark): im Schnitt rund 7,5 % pro Jahr seit 1971, von 2000 bis 2025 sogar 10,4 %. Keine Zinsen, dafür lange Durststrecken wie 1980–2001. Physisches Gold und Gold-ETCs mit Lieferanspruch sind nach einem Jahr steuerfrei.', src: 'q2' },
+    { id: 'msci', name: 'MSCI World', ret: 8, vol: 19, crash: 'stock', ter: 0.2, tax: 'etf', note: 'MSCI World: im Schnitt rund 8,5 % pro Jahr seit 1970, gerechnet in D-Mark bzw. Euro inklusive Dividenden. Wir rechnen etwas vorsichtiger mit 8 %. Rund 1.300 Unternehmen aus 23 Industrieländern, etwa 70 % davon aus den USA.', src: 'q3' },
+    { id: 'sp500', name: 'S&P 500', ret: 10.5, vol: 20, crash: 'stock', ter: 0.1, tax: 'etf', note: 'S&P 500: im Schnitt 10,6 % pro Jahr seit 1957, in US-Dollar inklusive Dividenden. 500 große US-Unternehmen, ein Land, eine Währung. Für Euro-Anleger kommt das Wechselkursrisiko dazu.', src: 'q3' },
+    { id: 'btc', name: 'Bitcoin', ret: 10, vol: 55, crash: 'btc', ter: 0, tax: 'free', note: 'Bitcoin: Die Vergangenheit taugt kaum als Maßstab. 2016–2025 brachte im Schnitt +69 % pro Jahr in Euro, die letzten fünf Jahre (Nov. 2021 bis Nov. 2026) nur +1,7 % pro Jahr, mit einem Einbruch um 74 %. Die 10 % hier sind eine Annahme, keine Prognose. Nach einem Jahr Haltedauer steuerfrei.', src: 'q5' },
   ];
   // Historische Crashs: gemeinsamer Katalog aus sim.js
   const CRASHES = SIM.CRASHES;
@@ -294,8 +295,8 @@
     q7: 'Inflation: <a href="https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/_inhalt.html" target="_blank" rel="noopener">Destatis, Verbraucherpreisindex</a> (Ø 1999–2025 rund 1,9 % pro Jahr); Inflationsziel der <a href="https://www.ecb.europa.eu/mopo/strategy/html/index.de.html" target="_blank" rel="noopener">EZB: 2 %</a>',
   };
 
-  const state = { start: 5000, rate: 300, dyn: 2, years: 37, preset: 'mix', ret: 6.5, vol: 13, ter: 0.2, taxMode: 'mix', inf: 2, tax: true,
-    crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mc: false, real: false, w: 700, wInf: true, startAge: 30, endAge: 90, salary: 4330, grv: true, grvSince: 22, kids: false, target: 80, /* übliche Faustregel: 80 % vom heutigen Netto */ hist: false, histYear: 2000, basePreset: 'mix', hover: null };
+  const state = { start: 5000, rate: 300, dyn: 2, years: 37, preset: 'mix', ret: 6.5, vol: 13.5, ter: 0.2, taxMode: 'mix', inf: 2, tax: true,
+    crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mc: false, real: false, w: 700, wInf: true, mcSeed: 12345, startAge: 30, endAge: 90, salary: 4330, grv: true, grvSince: 22, kids: false, target: 80, /* übliche Faustregel: 80 % vom heutigen Netto */ hist: false, histYear: 2000, basePreset: 'mix', hover: null };
 
   const CRASH_BY = SIM.CRASH_BY;
   // Zuletzt verwendete Einstellungen (auch aus dem Portfolio-Mix) übernehmen
@@ -311,12 +312,12 @@
   const PRESET_IDS = ['mix', 'festgeld', 'gold', 'msci', 'sp500', 'btc'];
   const SHARE = [['salary', 'n'], ['grv', 'b'], ['grvSince', 'n'], ['start', 'n'], ['rate', 'n'], ['dyn', 'n'], ['years', 'n'],
     ['preset', 's', PRESET_IDS.concat('custom')], ['basePreset', 's', PRESET_IDS], ['ret', 'n'], ['vol', 'n'], ['ter', 'n'], ['taxMode', 's', ['mix', 'etf', 'annual', 'free']],
-    ['tax', 'b'], ['inf', 'n'], ['crashMode', 's', ['manual', 'random']], ['crashList', 'c'], ['seed', 'n'], ['mc', 'b'], ['real', 'b'],
+    ['tax', 'b'], ['inf', 'n'], ['crashMode', 's', ['manual', 'random']], ['crashList', 'c'], ['seed', 'n'], ['mcSeed', 'n'], ['mc', 'b'], ['real', 'b'],
     ['w', 'n'], ['wInf', 'b'], ['startAge', 'n'], ['endAge', 'n'], ['hist', 'b'], ['histYear', 'n']];
   const fromUrl = U.share.read(SHARE);
   (function applyUrl() {
     const LIM = { salary: [1000, 12000], grvSince: [16, 45], start: [0, 200000], rate: [25, 3000], dyn: [0, 10], years: [1, 50], ret: [0, 20], vol: [0, 100], ter: [0, 2],
-      inf: [0, 8], seed: [0, 2147483647], w: [100, 10000], startAge: [16, 110], endAge: [16, 110], histYear: [1970, 2025] };
+      inf: [0, 8], seed: [0, 2147483647], mcSeed: [0, 2147483647], w: [100, 10000], startAge: [16, 110], endAge: [16, 110], histYear: [1970, 2025] };
     Object.keys(fromUrl).forEach(k => {
       let v = fromUrl[k];
       if (LIM[k]) v = Math.min(LIM[k][1], Math.max(LIM[k][0], v));
@@ -370,7 +371,9 @@
     const terM = Math.pow(1 - s.ter / 100, 1 / 12); // laufende Kosten gelten auch im Crash
     // Crashs stammen aus Aktienmärkten; bei Festgeld werden sie nicht angewendet
     const crashApplies = s.taxMode !== 'annual';
-    const events = crashApplies && !(s.hist && hser) ? activeEvents(s) : [];
+    const pr0 = PRESETS.find(p => p.id === (s.preset === 'custom' ? s.basePreset : s.preset));
+    const kind = pr0 ? pr0.crash : 'stock';
+    const events = crashApplies && kind !== 'none' && !(s.hist && hser) ? activeEvents(s) : [];
     // Monatsfahrplan: im Crash-Fenster historischer Verlauf; ein neuer Crash beendet den vorigen
     const sched = new Float64Array(N).fill(NaN), windows = [];
     events.forEach((ev, i) => {
@@ -378,11 +381,12 @@
       const end = Math.min(N, cs + cr.fall + cr.rec, next ? (next.year - 1) * 12 : Infinity);
       for (let m = cs; m < end; m++) {
         const inFall = (m - cs) < cr.fall, stock = inFall ? Math.pow(1 - cr.depth, 1 / cr.fall) : Math.pow(1 / (1 - cr.depth), 1 / cr.rec);
+        // Historische Rendite eines Bausteins im selben Crash-Zeitraum (aus sim.js)
+        const own = key => { const d = cr.assets && cr.assets[key]; return d ? Math.pow(1 + d[inFall ? 0 : 1] / 100, 1 / (inFall ? cr.fall : cr.rec)) : null; };
         let mult = stock;
-        if (s.taxMode === 'mix') { // 70 % Aktien wie im Crash, 30 % Anleihen mit ihrer historischen Rendite im selben Zeitraum
-          const b = cr.assets && cr.assets.bond, bond = b ? Math.pow(1 + b[inFall ? 0 : 1] / 100, 1 / (inFall ? cr.fall : cr.rec)) : 1;
-          mult = 0.7 * stock + 0.3 * bond;
-        }
+        if (kind === 'mix') { const b = own('bond'); mult = 0.7 * stock + 0.3 * (b === null ? 1 : b); } // 70 % Aktien, 30 % Anleihen
+        else if (kind === 'gold') { const g = own('gold'); mult = g === null ? 1 : g; } // Gold: eigene historische Werte
+        else if (kind === 'btc') { const b = own('btc'); mult = b === null ? Math.exp(Math.log(stock) * 0.35 * 55 / 19) : b; } // ohne Daten: über den Gleichlauf geschätzt
         sched[m] = terM * mult;
       }
       if (end > cs) windows.push({ cr, cs, end, year: ev.year });
@@ -455,19 +459,30 @@
 
     let mc = null;
     if (s.mc && !(s.hist && hser)) {
-      const rnd = U.rng(12345), sig = s.vol / 100 / Math.sqrt(12), mu = Math.log(1 + rNet) / 12;
-      // Log-normal: Der Median-Verlauf entspricht der Durchschnittsrendite (geometrisch)
-      // In Crash-Zeiträumen folgen alle Verläufe dem historischen Crash, sonst schwanken sie zufällig
-      const mult = m => (sched[m] === sched[m] ? sched[m] : Math.exp(mu + sig * Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd())));
+      // Monatliche Log-Renditen: Median-Wachstum = Durchschnittsrendite (geometrisch), Schwankung im Mittel wie angegeben.
+      // t-Verteilung (5 Freiheitsgrade) für Extrem-Monate, GARCH(1,1) für anhaltend unruhige Phasen.
+      // In Crash-Zeiträumen folgen alle Verläufe dem historischen Crash, sonst schwanken sie zufällig.
+      const RUNS = 1000, NU = 5, GA = 0.08, GB = 0.90, tScale = Math.sqrt((NU - 2) / NU);
+      const rnd = U.rng(s.mcSeed), sig = s.vol / 100 / Math.sqrt(12), mu = Math.log(1 + rNet) / 12;
+      const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+      let h = 1, prev = 0;
+      const mult = m => {
+        if (m === 0) { h = 1; prev = 0; }
+        if (sched[m] === sched[m]) return sched[m];
+        h = (1 - GA - GB) + GA * prev * prev + GB * h;
+        const z = gauss(); let chi = 0; for (let k = 0; k < NU; k++) { const q = gauss(); chi += q * q; }
+        prev = z * Math.sqrt(h);
+        return Math.exp(mu + sig * z * Math.sqrt(NU / chi) * tScale * Math.sqrt(h));
+      };
       const Y = endM / 12, runs = [], life = [];
-      for (let r = 0; r < 250; r++) { const o = run(mult, s.w, false); runs.push(o.yearly); life.push(o.dep ? (o.dep - saveM) / 12 : 99); }
-      const p10 = [], p50 = [], p90 = [];
+      for (let r = 0; r < RUNS; r++) { const o = run(mult, s.w, false); runs.push(o.yearly); life.push(o.dep ? (o.dep - saveM) / 12 : 99); }
+      const p10 = [], p50 = [], p90 = [], q = p => Math.floor(p * RUNS);
       for (let y = 0; y <= Y; y++) {
         const col = runs.map(a => (a[y] !== undefined ? a[y] : 0)).sort((a, b) => a - b);
-        p10.push(col[12]); p50.push(col[125]); p90.push(col[237]); // 5. und 95. Perzentil: 90 % der Verläufe liegen dazwischen
+        p10.push(col[q(.05)]); p50.push(col[q(.5)]); p90.push(col[q(.95)]); // 5. und 95. Perzentil: 90 % der Verläufe liegen dazwischen
       }
       life.sort((a, b) => a - b);
-      mc = { p10, p50, p90, life10: life[25], life50: life[125] };
+      mc = { p10, p50, p90, life10: life[q(.1)], life50: life[q(.5)] };
     }
     const val = { det, endM, saveM, inf, F, histOn: !!(s.hist && hser), toEnd: lo, needM, lifeM, mc, windows, effRet, rNet };
     if (!over) cache = { key, val };
@@ -620,6 +635,7 @@
   $('histYear').addEventListener('input', e => { state.histYear = Number(e.target.value); render(); });
   $('histPicks').addEventListener('click', e => { const b = e.target.closest('[data-y]'); if (b) { state.histYear = Number(b.dataset.y); render(); } });
   U.toggle($('tMc'), () => state.mc, v => { state.mc = v; render(); });
+  $('mcReroll').addEventListener('click', () => { state.mcSeed = Math.floor(Math.random() * 2147483647); render(); });
   U.toggle($('tWInf'), () => state.wInf, v => { state.wInf = v; render(); });
   $('bNom').addEventListener('click', () => { state.real = false; render(); });
   $('bReal').addEventListener('click', () => { state.real = true; render(); });
@@ -640,7 +656,7 @@
       : s.taxMode === 'etf' ? 'Aktien-ETF: 26,375 % auf 70 % des Gewinnanteils jeder Entnahme, 1.000 € pro Jahr frei'
       : s.taxMode === 'annual' ? 'Zinsen: jedes Jahr 26,375 % über 1.000 € Freibetrag' : 'Nach einem Jahr Haltedauer steuerfrei';
     $('mcHint').textContent = c.histOn ? 'Im Modus „Echte Geschichte“ ausgesetzt: Dort siehst du einen echten Verlauf.'
-      : `250 zufällige Verläufe mit typischer Schwankung (±${pp(s.vol)} pro Jahr).` + (c.windows.length ? ' Deine Crash-Folge ist eingerechnet: In den Crash-Zeiträumen folgen alle Verläufe dem historischen Crash, dazwischen schwanken sie zufällig.' : '');
+      : `1.000 zufällige Verläufe mit typischer Schwankung (±${pp(s.vol)} pro Jahr), mit gelegentlichen Extrem-Monaten und anhaltend unruhigen Phasen.` + (c.windows.length ? ' Deine Crash-Folge ist eingerechnet: In den Crash-Zeiträumen folgen alle Verläufe dem historischen Crash, dazwischen schwanken sie zufällig.' : '');
 
     // Ausgangslage
     const pen = pension(s), F0 = c.F(saveM);
@@ -689,12 +705,14 @@
     updateCrashLabels();
     const fg = (s.taxMode === 'annual' || c.histOn) && (s.crashMode === 'random' || s.crashList.length);
     $('crashImpact').hidden = !c.windows.length && !fg;
+    const pk = (PRESETS.find(p => p.id === (s.preset === 'custom' ? s.basePreset : s.preset)) || {}).crash;
     if (fg) $('crashImpact').textContent = c.histOn ? 'Im Modus „Echte Geschichte“ stecken die echten Crashs schon in den Daten. Deine Crash-Folge ist deshalb ausgesetzt.' : 'Die Crash-Verläufe stammen aus Aktienmärkten. Auf Festgeld wenden wir sie nicht an.';
     else if (c.windows.length) {
       const inSave = c.windows.filter(w => w.cs < saveM).length;
       $('crashImpact').innerHTML = `Mit ${c.windows.length === 1 ? 'diesem Crash' : 'diesen ' + c.windows.length + ' Crashs'} bringt deine Ansparphase im Schnitt <strong>${pp(c.effRet * 100)}</strong> pro Jahr statt ${pp(c.rNet * 100)} (nach Kosten).` +
         (inSave ? '' : ' Alle Crashs liegen in der Entnahmephase.') +
-        ' Das ist ein Stresstest: Die Durchschnittsrendite enthält historische Crashs eigentlich schon.';
+        (c.effRet >= c.rNet ? ' Diese Anlage hat in den gewählten Krisen sogar zugelegt.' : ' Das ist ein Stresstest: Die Durchschnittsrendite enthält historische Crashs eigentlich schon.') +
+        (pk === 'gold' ? ' Gold verhält sich dabei wie in der jeweiligen Krise: meist stabil oder steigend (Finanzkrise: +22 %), nicht wie Aktien.' : pk === 'btc' ? ' Bitcoin folgt in Corona und Zinswende seinen echten Kursen, bei älteren Crashs ist sein Verhalten über den Gleichlauf mit Aktien geschätzt.' : pk === 'mix' ? ' Der Anleihenteil verhält sich wie in der jeweiligen Krise.' : '');
     }
 
     // KPIs
@@ -727,6 +745,7 @@
       $('lastsSub').textContent = 'Die Rendite trägt deine Entnahme bis zum gewählten Lebensende.';
     }
     $('mcText').hidden = !mc;
+    $('mcReroll').hidden = !mc;
     if (mc) {
       const yrs = v => v >= c.needM / 12 ? `bis über ${s.endAge} hinaus` : jahre(Math.floor(v));
       const full = c.needM / 12;
