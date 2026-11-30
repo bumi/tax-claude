@@ -25,6 +25,10 @@ Gebaut mit [pi-durable](https://github.com/earendil-works/pi/tree/main/packages/
 - Rechnen: `lohn_berechnen`, `sparplan_rechnen`, `sparrate_finden`, `historische_renditen`, `crashs_auflisten`
 - Wissen: `wissen_suchen`, `wissen_lesen`, `etf_beispiele` (geprüfte Produkte in 19 Anlageklassen)
 - ETF-Katalog: `etf_themen`, `etf_suchen` – über 2.000 Fonds in 141 Themen (Welt, Schwellenländer, Länder, Regionen, Faktoren, Dividenden, Nachhaltigkeit, Branchen, Megatrends, Rohstoffe, Krypto, Geldmarkt, Laufzeitanleihen, Mischfonds), aus den justETF-Themenseiten; gehebelte, Short-, Buffer- und Covered-Call-ETFs ausgenommen
+- Quellen und Prüfung: Der Assistent darf Zahlen, Daten und Regeln nur aus Werkzeugergebnissen nehmen und verlinkt die Quelle. Fehlt in einer Antwort mit Zahlen jeder Beleg, fordert ein `onYield`-Hook einmal einen kurzen Abschnitt „Quellen und Prüfung“ nach.
+- Websuche: `web_suche` fragt OpenRouter mit dem `web`-Plugin (Exa, ca. 0,7 Cent pro Suche plus Modellkosten), optional auf Domains beschränkt, und gibt Zusammenfassung und Quellen-URLs zurück. 6 h Zwischenspeicher. Umgebungsvariablen: `WEB_SEARCH_MODEL` (Standard `anthropic/claude-haiku-5.5`), `WEB_PER_HOUR` (Standard 120).
+- Lebenslage: Haushalt, Kinder, Beruf, Einkommenssicherheit, Wohnen, Absicherung, Erbe, Pflege, Ziele und ein freier Text aus „Mein Vermögen“ gehen im Block `<vermoegen>` mit und steuern die Empfehlungen.
+- Depot-Röntgen: `depot_roentgen` und `/api/roentgen` werten Positionen (ISIN + grober Betrag) mit Finanzfluss-Daten aus: Kosten in € pro Jahr, Anlageklassen, Regionen, Länder, Branchen über alle Fonds, Überschneidungen, Ausgabeaufschläge. Fondssuche für die Eingabe: `/api/fonds-suche?q=`.
 - Fondsdetails live: `fonds_nachschlagen` fragt justETF und Finanzfluss gleichzeitig ab (Kosten, Größe, Renditen, Risiko, Länder/Branchen, Teilfreistellung, Altersvorsorgedepot, Broker mit Sparplan, ähnliche Fonds); `fonds_links` für justETF, Finanzfluss und fondsweb
 - Oberfläche (führt der Browser aus): `seite_einstellen`, `abschnitt_zeigen`, `diagramm_zeigen`, `karte_zeigen`
 

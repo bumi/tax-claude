@@ -62,6 +62,15 @@ export function parsePage(html, isin) {
 		sparplanBei: (o.brokerSavingsPlans || []).filter((b) => b.savingsPlan).map((b) => b.brokerName + (b.promotion ? " (Aktion)" : "")).slice(0, 12),
 		aehnlicheFonds: (o.similarProducts || []).slice(0, 6).map((p) => ({ name: p.name, isin: p.isin, ter: p.totalExpenseRatio, ausschuettend: p.isDistributing })),
 		links: { finanzfluss: pageUrl(isin, o.fundType && !/ETF|ETC|ETN|ETP/i.test(o.fundType) ? "fonds" : "etf"), fondsweb: fondswebUrl(isin) },
+		// Rohwerte für Auswertungen (Depot-Röntgen): vollständige Verteilungen in %, Kosten als Zahl
+		roh: {
+			ter: o.totalExpenseRatio ?? null, ausgabeaufschlag: o.purchaseCharge ?? null, top10: o.topTenPositionsPercentage ?? null, positionen: o.positionsCount ?? null,
+			ausschuettend: !!o.isDistributing, synthetisch: /swap|synthetic/i.test(o.replicationMethod || ""), index: o.baseIndex?.name || null, fondstyp: o.fundType || null,
+			laender: Object.fromEntries((o.countryDistributions || []).filter((x) => x && typeof x.weighting === "number").map((x) => [x.iso2, x.weighting])),
+			regionen: Object.fromEntries((o.regionDistributions || []).filter((x) => x && typeof x.weighting === "number").map((x) => [x.name, x.weighting])),
+			branchen: Object.fromEntries((o.industryDistributions || []).filter((x) => x && typeof x.weighting === "number").map((x) => [x.industry, x.weighting])),
+			anlageklassen: Object.fromEntries((o.assetAllocations || []).filter((x) => x && typeof x.weighting === "number").map((x) => [x.assetType || x.name, x.weighting])),
+		},
 		abgerufen: new Date().toISOString().slice(0, 10),
 	};
 }

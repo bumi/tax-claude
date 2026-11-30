@@ -14,6 +14,11 @@
 .group h3 { font-size: 17px; margin-bottom: 6px; }
 .rowq { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line3); font-size: 14px; }
 .rowq .h { font-size: 12px; color: var(--dim); display: block; margin-top: 2px; }
+.ziele { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
+.ziele label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: 13px; cursor: pointer; }
+.ziele label:has(input:checked) { background: #F1F6F3; border-color: var(--green); color: var(--green); }
+.ziele input { margin: 0; }
+.freitext { width: 100%; font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; min-height: 64px; resize: vertical; box-sizing: border-box; }
 select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); width: 100%; }
 .sticky { position: sticky; top: 16px; }
 .alloc { display: flex; height: 22px; border-radius: 6px; overflow: hidden; gap: 2px; }
@@ -33,6 +38,15 @@ select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var
 .stage.now { border: 2px solid var(--green); box-shadow: 0 4px 16px rgba(31,92,74,.12); }
 .stage.now .st { color: var(--green); }
 .stage.later { opacity: .72; }
+.pos { display: grid; grid-template-columns: minmax(0, 1fr) 170px 34px; gap: 8px; align-items: center; padding: 6px 0; }
+.pos input[type=text] { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; width: 100%; }
+.pos .x { border: 0; background: none; cursor: pointer; font-size: 18px; color: var(--dim); }
+.pos .isin { font-size: 11px; color: var(--dim); grid-column: 1 / -1; margin-top: -4px; }
+.bars2 { display: flex; flex-direction: column; gap: 6px; }
+.bars2 .b { display: grid; grid-template-columns: 140px minmax(0, 1fr) 48px; gap: 8px; align-items: center; font-size: 13px; }
+.bars2 .t { height: 8px; background: var(--line2); border-radius: 4px; overflow: hidden; } .bars2 .t > div { height: 100%; background: var(--green); }
+.rgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+@media (max-width: 520px) { .pos { grid-template-columns: 1fr 34px; } .pos select { grid-column: 1 / 2; } .bars2 .b { grid-template-columns: 110px minmax(0, 1fr) 44px; } }
 @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } .sticky { position: static; } }
 @media (max-width: 520px) { .rowq { grid-template-columns: 1fr; } }
 </style>
@@ -72,6 +86,18 @@ select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var
       </div>
     </aside>
   </div>
+
+  <section class="card stack" id="roentgen">
+    <div class="stack-s">
+      <div class="step">Depot-Röntgen</div>
+      <h2>Was steckt wirklich in deinem Depot?</h2>
+      <p class="sub" style="max-width:820px">Trag deine Fonds und ETFs mit Namen oder ISIN ein und wähle grob, wie viel darin steckt. Das Röntgen zeigt Kosten pro Jahr, die Aufteilung nach Regionen, Ländern und Branchen über alle Fonds zusammen und wo sich Fonds überschneiden. Daten von Finanzfluss.</p>
+    </div>
+    <div id="posList"></div>
+    <datalist id="fundList"></datalist>
+    <div class="row"><button type="button" class="pill" id="addPos">+ Position</button><button type="button" class="pill" id="runXray" style="background:var(--green);color:#fff;border-color:var(--green)">Röntgen starten</button><span class="small" id="xrayStatus"></span></div>
+    <div id="xray" class="stack" hidden></div>
+  </section>
 
   <section class="card stack" id="stufen">
     <div class="stack-s">
@@ -126,6 +152,19 @@ select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var
     ['risiko', 'Wie gehst du mit Verlusten um?', [['', 'keine Angabe'], ['gering', 'Verluste machen mich nervös'], ['mittel', 'zwischendurch −20 % halte ich aus'], ['hoch', 'auch −40 % sitze ich aus']]],
     ['alter', 'Dein Alter', [['', 'keine Angabe'], ['25', 'unter 30'], ['35', '30–39'], ['45', '40–49'], ['55', '50–59'], ['65', '60 oder älter']]],
   ];
+  // Lebenslage: beeinflusst Notgroschen, Absicherung, Horizont und Vorschläge
+  const LIFE = [
+    ['haushalt', 'Haushalt', [['', 'keine Angabe'], ['allein', 'allein'], ['paar', 'Paar, beide verdienen'], ['paar1', 'Paar, ein Hauptverdiener'], ['alleinerz', 'alleinerziehend']]],
+    ['kinder', 'Kinder', [['', 'keine Angabe'], ['0', 'keine'], ['1', '1 Kind'], ['2', '2 Kinder'], ['3', '3 oder mehr'], ['geplant', 'geplant']]],
+    ['kinderalter', 'Jüngstes Kind', [['', 'keine Angabe'], ['klein', 'unter 6'], ['schule', '6–17'], ['ausbildung', 'in Ausbildung oder Studium'], ['gross', 'eigenständig']]],
+    ['beruf', 'Beruf', [['', 'keine Angabe'], ['angestellt', 'angestellt'], ['beamtet', 'verbeamtet'], ['selbst', 'selbständig oder freiberuflich'], ['ausbildung', 'Ausbildung oder Studium'], ['rente', 'im Ruhestand'], ['suchend', 'zurzeit ohne Arbeit']]],
+    ['job', 'Wie sicher ist dein Einkommen?', [['', 'keine Angabe'], ['sicher', 'sehr sicher'], ['normal', 'normal'], ['schwankend', 'schwankt stark'], ['unsicher', 'unsicher']]],
+    ['wohnen', 'Wohnen', [['', 'keine Angabe'], ['miete', 'zur Miete'], ['eigen', 'Eigentum, abbezahlt'], ['eigenkredit', 'Eigentum mit Kredit'], ['eltern', 'bei Eltern oder mietfrei']]],
+    ['absicherung', 'Berufsunfähigkeit abgesichert?', [['', 'keine Angabe'], ['ja', 'ja'], ['nein', 'nein'], ['unklar', 'weiß nicht']]],
+    ['erbe', 'Erbe oder Schenkung absehbar?', [['', 'keine Angabe'], ['nein', 'nein'], ['klein', 'eher klein'], ['gross', 'eher groß'], ['immobilie', 'eine Immobilie']]],
+    ['pflege', 'Pflege oder Unterhalt für Angehörige?', [['', 'keine Angabe'], ['nein', 'nein'], ['bald', 'absehbar'], ['ja', 'ja, schon jetzt']]],
+  ];
+  const ZIELE = [['rente', 'Gut versorgt im Alter'], ['frueher', 'Früher aufhören zu arbeiten'], ['immo', 'Eigene Immobilie kaufen'], ['kinder', 'Kinder absichern und Ausbildung'], ['frei', 'Finanzielle Unabhängigkeit'], ['auszeit', 'Auszeit oder Sabbatical'], ['gruenden', 'Selbständig machen'], ['gross', 'Größere Anschaffung (Auto, Reise)'], ['vererben', 'Vermögen weitergeben'], ['sicher', 'Vor allem nichts verlieren'], ['nachhaltig', 'Nachhaltig anlegen'], ['unabh', 'Unabhängig von Banken und System'], ['ethik', 'Religiöse oder ethische Regeln (z. B. islamkonform)']];
   let st = {};
   try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { st = {}; }
   // Lesbare Zusammenfassung für den Assistenten (nur Spannen, keine genauen Werte)
@@ -133,7 +172,12 @@ select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var
     const lab = (list, v) => (list.find((o) => o[0] === (v || '')) || list[0])[1];
     const lines = ALL.filter((i) => st[i.k]).map((i) => `${i.debt ? 'Schulden: ' : ''}${i.name}: ${lab(R, st[i.k])}`);
     PROFILE.forEach(([k, l, list]) => { if (st[k]) lines.push(`${l}: ${lab(list, st[k])}`); });
+    LIFE.forEach(([k, l, list]) => { if (st[k]) lines.push(`${l}: ${lab(list, st[k])}`); });
+    if (st.ziele && st.ziele.length) lines.push('Ziele: ' + ZIELE.filter((z) => st.ziele.indexOf(z[0]) >= 0).map((z) => z[1]).join(', '));
+    if (st.freitext) lines.push('Selbst geschrieben (Lebenslage, Wünsche): ' + String(st.freitext).slice(0, 500));
     if (lines.length) { const cs = currentStage(); if (cs.stage !== null) lines.push(`Ausbaustufe nach Faustregel der Website: ${cs.stage} (${STAGES[cs.stage].t}), anlegbares Vermögen grob ${Math.round(cs.invest / 1000)} Tsd. €`); }
+    const dt = typeof depotText === 'function' ? depotText() : '';
+    if (dt) lines.push(dt);
     return lines.length ? 'Grobe Selbstauskunft (Spannen, nicht exakt):\n- ' + lines.join('\n- ') : '';
   }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); localStorage.setItem(KEY + '.text', summary()); } catch (e) { /* egal */ } };
@@ -141,9 +185,17 @@ select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var
   const opt = (list, v) => list.map((o) => `<option value="${o[0]}"${o[0] === (v || '') ? ' selected' : ''}>${esc(o[1])}</option>`).join('');
 
   $('form').innerHTML = GROUPS.map((g) => `<div class="group"><h3>${esc(g.t)}</h3>${g.items.map((i) => `<label class="rowq"><span>${esc(i[1])}${i[2] ? `<span class="h">${esc(i[2])}</span>` : ''}</span><select data-k="${i[0]}">${opt(R, st[i[0]])}</select></label>`).join('')}</div>`).join('') +
-    `<div class="group"><h3>Zu dir</h3>${PROFILE.map(([k, l, list]) => `<label class="rowq"><span>${esc(l)}</span><select data-k="${k}">${opt(list, st[k])}</select></label>`).join('')}</div>`;
+    `<div class="group"><h3>Zu dir</h3>${PROFILE.map(([k, l, list]) => `<label class="rowq"><span>${esc(l)}</span><select data-k="${k}">${opt(list, st[k])}</select></label>`).join('')}</div>` +
+    `<div class="group"><h3>Lebenslage</h3><p class="small" style="margin:0 0 4px">Damit Vorschläge zu deinem Leben passen: Notgroschen, Absicherung, Zeithorizont und Prioritäten hängen stark davon ab.</p>${LIFE.map(([k, l, list]) => `<label class="rowq"><span>${esc(l)}</span><select data-k="${k}">${opt(list, st[k])}</select></label>`).join('')}</div>` +
+    `<div class="group"><h3>Deine Ziele</h3><p class="small" style="margin:0">Wähle, was dir wichtig ist, gern mehrere.</p><div class="ziele">${ZIELE.map(([k, l]) => `<label><input type="checkbox" data-z="${k}"${(st.ziele || []).indexOf(k) >= 0 ? ' checked' : ''}>${esc(l)}</label>`).join('')}</div>` +
+    `<label class="stack-s" style="display:flex;flex-direction:column;gap:6px;font-size:14px"><span>Was sollte der Assistent sonst wissen? <span class="small">z. B. „Hauskauf in etwa 5 Jahren“, „will mit 55 aufhören“, „Erbe der Eltern in Planung“. Bitte keine Namen oder Kontodaten.</span></span><textarea class="freitext" data-t="freitext" maxlength="500">${esc(st.freitext || '')}</textarea></label></div>`;
+  $('form').addEventListener('change', (e) => {
+    const z = e.target.closest('[data-z]');
+    if (z) { const l = (st.ziele || []).filter((x) => x !== z.dataset.z); if (z.checked) l.push(z.dataset.z); st.ziele = l; if (!l.length) delete st.ziele; save(); render(); return; }
+  });
+  $('form').addEventListener('input', (e) => { const t = e.target.closest('[data-t]'); if (!t) return; st.freitext = t.value.slice(0, 500); if (!st.freitext.trim()) delete st.freitext; save(); });
   $('form').addEventListener('change', (e) => { const s = e.target.closest('[data-k]'); if (!s) return; st[s.dataset.k] = s.value; if (!s.value) delete st[s.dataset.k]; save(); render(); });
-  $('clearAll').addEventListener('click', () => { st = {}; save(); document.querySelectorAll('#form select').forEach((s) => { s.value = ''; }); render(); });
+  $('clearAll').addEventListener('click', () => { st = {}; save(); document.querySelectorAll('#form select').forEach((s) => { s.value = ''; }); document.querySelectorAll('#form input[type=checkbox]').forEach((c) => { c.checked = false; }); document.querySelectorAll('#form textarea').forEach((t) => { t.value = ''; }); render(); });
 
   const fmtK = (v) => v >= 1e6 ? (v / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Mio. €' : v >= 1e4 ? '≈ ' + Math.round(v / 1e3).toLocaleString('de-DE') + ' Tsd. €' : '≈ ' + eur(v);
   let render = function () {
@@ -165,6 +217,19 @@ select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var
     if (gross > 20000 && share(['etfwelt', 'etfsonst']) < 0.2 && st.horizont !== '3') h.push(['warn', 'Ein breit gestreuter Aktien-Kern fehlt fast. Für langfristiges Sparen ist er bei vielen der wichtigste Baustein.']);
     if (share(['immoselbst', 'immomiete']) > 0.7) h.push(['', 'Der Großteil steckt in Immobilien. Das ist ein Klumpen an einem Ort und schwer zu verkaufen; liquides, breit gestreutes Vermögen kann ausgleichen.']);
     if (share(['aktiv']) > 0.2) h.push(['', 'Aktiv gemanagte Fonds kosten oft 1,5–2 % im Jahr plus Ausgabeaufschlag. Ein Kostenvergleich mit einem breiten ETF lohnt sich; ob ein Fonds in Abschwüngen besser schützt, zeigt der Blick auf seine Verluste in vergangenen Krisen.']);
+    // Lebenslage: vorsichtige Hinweise, keine Vorgaben
+    const ziel = (z) => (st.ziele || []).indexOf(z) >= 0;
+    const kids = ['1', '2', '3'].indexOf(st.kinder) >= 0;
+    if (needsMoreReserve() && aus && cash < 6 * aus) h.push(['warn', 'Bei schwankendem oder unsicherem Einkommen, als Selbständige oder mit nur einem Verdienst im Haushalt raten viele eher zu sechs bis zwölf Monatsausgaben Reserve statt drei.']);
+    if ((kids || st.haushalt === 'paar1' || st.haushalt === 'alleinerz') && st.beruf !== 'rente') h.push(['', 'Wenn andere von deinem Einkommen abhängen: Eine Risikolebensversicherung ist meist günstig und sichert die Familie im Todesfall ab. Vergleiche Tarife selbst oder über unabhängige Beratung, nicht im Paket mit Geldanlage.']);
+    if ((st.absicherung === 'nein' || st.absicherung === 'unklar') && ['angestellt', 'selbst', 'ausbildung'].indexOf(st.beruf) >= 0) h.push(['warn', 'Deine Arbeitskraft ist oft dein größter Vermögenswert. Eine Berufsunfähigkeitsversicherung ist teuer, aber für viele wichtiger als jede Anlage; Alternativen sind Erwerbsunfähigkeits- oder Grundfähigkeitsversicherung und ein größeres Polster. Je jünger und gesünder, desto günstiger.']);
+    if (st.beruf === 'beamtet' && st.absicherung !== 'ja') h.push(['', 'Als Beamter oder Beamtin ist eine Dienstunfähigkeitsabsicherung zu prüfen; die Grundversorgung greift oft erst nach fünf Dienstjahren voll.']);
+    if (ziel('immo') && share(['etfwelt', 'etfsonst', 'etfthema', 'einzel', 'krypto']) > 0.6 && st.horizont !== '20' && st.horizont !== '30') h.push(['warn', 'Du willst eine Immobilie kaufen und hältst viel in Aktien oder Krypto. Geld, das in wenigen Jahren als Eigenkapital gebraucht wird, sollte nicht voll schwanken; ein Crash kurz vor dem Kauf trifft hart. Andere sagen: Wer flexibel beim Kaufzeitpunkt ist, kann mehr Risiko tragen.']);
+    if (ziel('sicher') && st.risiko !== 'gering' && share(['etfwelt', 'etfsonst', 'etfthema', 'einzel', 'krypto']) > 0.7) h.push(['', '„Vor allem nichts verlieren“ und ein hoher Aktienanteil passen nicht gut zusammen. Entweder ist der Horizont lang genug, um Einbrüche auszusitzen, oder ein größerer sicherer Teil passt besser.']);
+    if (st.pflege === 'bald' || st.pflege === 'ja') h.push(['', 'Pflege oder Unterhalt für Angehörige kann Geld und Zeit binden. Eine höhere, schnell verfügbare Reserve und ein Blick auf Pflegeleistungen und Steuererleichterungen helfen.']);
+    if (st.erbe === 'gross' || st.erbe === 'immobilie') h.push(['', 'Ein absehbares Erbe ist nicht sicher und kommt oft später als gedacht. Besser nicht fest einplanen; früh mit der Familie über Freibeträge, Schenkungen und Testament sprechen spart oft Steuern und Streit.']);
+    if (st.beruf === 'rente') h.push(['', 'Im Ruhestand zählen Entnahmeplan und Puffer: Ein bis drei Jahre Entnahmen sicher geparkt helfen, in Krisen nicht verkaufen zu müssen.']);
+    if (ziel('ethik')) h.push(['', 'Für religiöse oder ethische Regeln gibt es eigene ETFs (z. B. islamkonforme oder ausschließende Indizes). Frag den Assistenten nach Beispielen; die Kriterien unterscheiden sich stark.']);
     if (!h.length && gross) h.push(['ok', 'Auf den ersten Blick keine groben Auffälligkeiten. Der Assistent kann genauer hinschauen, etwa auf Kosten, Mischung und Sparplan.']);
     $('hints').innerHTML = h.map(([c, t]) => `<div class="hint ${c}">${esc(t)}</div>`).join('') || '<p class="small" style="margin:0">Sobald du Angaben machst, erscheinen hier erste Hinweise.</p>';
   }
@@ -178,6 +243,7 @@ select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var
     { n: 5, t: 'Sachwerte', b: 'ab ca. 100.000–250.000 €', min: 100000, ideas: ['Immobilie selbst genutzt oder vermietet', 'alternativ REITs, Infrastruktur', 'börsennotiertes Private Equity, Einzelaktien'] },
     { n: 6, t: 'Breit und robust', b: 'ab ca. 250.000–500.000 €', min: 250000, ideas: ['mehrere Banken, Depots und Lagerorte', 'zweite Immobilie oder Region', 'Testament, Vollmachten, Schenkungen, Honorarberatung'] },
   ];
+  const needsMoreReserve = () => st.beruf === 'selbst' || st.job === 'schwankend' || st.job === 'unsicher' || st.haushalt === 'paar1' || st.haushalt === 'alleinerz' || st.beruf === 'suchend';
   function currentStage() {
     const aus = (X.find((x) => x[0] === (st.ausgaben || '')) || X[0])[2];
     const cash = mid('konto') + mid('geldmarkt') + mid('festgeld');
@@ -200,12 +266,81 @@ select { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var
     }).join('');
     return { stage, invest };
   }
+  // ── Depot-Röntgen ──
+  const PKEY = KEY + '.depot';
+  let depot = { pos: [], res: null };
+  try { depot = JSON.parse(localStorage.getItem(PKEY) || 'null') || depot; } catch (e) { /* egal */ }
+  const saveDepot = () => { try { localStorage.setItem(PKEY, JSON.stringify(depot)); } catch (e) { /* egal */ } save(); };
+  const RP = R.slice(1); // ohne „keins“
+  function renderPos() {
+    if (!depot.pos.length) depot.pos.push({ q: '', isin: '', r: '' });
+    $('posList').innerHTML = depot.pos.map((p, i) => `<div class="pos" data-i="${i}"><input type="text" list="fundList" placeholder="Name oder ISIN, z. B. MSCI World" value="${esc(p.q || '')}" data-f="q" aria-label="Fonds ${i + 1}"><select data-f="r" aria-label="Betrag ${i + 1}">${opt([['', 'Betrag wählen']].concat(RP), p.r)}</select><button type="button" class="x" data-del="${i}" aria-label="Entfernen">×</button>${p.isin ? `<span class="isin">${esc(p.isin)}${p.name ? ' · ' + esc(p.name) : ''}</span>` : ''}</div>`).join('');
+  }
+  let sugg = [], tmr = null;
+  async function suggest(q) {
+    if (q.length < 3) return;
+    try { const r = await fetch('api/fonds-suche?q=' + encodeURIComponent(q)); const j = await r.json(); sugg = j.treffer || []; $('fundList').innerHTML = sugg.map((f) => `<option value="${esc(f.name)} (${f.isin})"></option>`).join(''); } catch (e) { /* offline */ }
+  }
+  $('posList').addEventListener('input', (e) => {
+    const row = e.target.closest('[data-i]'); if (!row) return;
+    const p = depot.pos[Number(row.dataset.i)];
+    if (e.target.dataset.f === 'q') {
+      p.q = e.target.value;
+      const m = p.q.toUpperCase().match(/\b([A-Z]{2}[A-Z0-9]{9}[0-9])\b/);
+      p.isin = m ? m[1] : ''; p.name = m ? (p.q.replace(/\s*\([A-Z0-9]{12}\)\s*$/, '').trim() || '') : '';
+      clearTimeout(tmr); tmr = setTimeout(() => suggest(p.q), 250);
+    }
+    saveDepot();
+  });
+  $('posList').addEventListener('change', (e) => {
+    const row = e.target.closest('[data-i]'); if (!row) return;
+    const p = depot.pos[Number(row.dataset.i)];
+    if (e.target.dataset.f === 'r') p.r = e.target.value;
+    if (e.target.dataset.f === 'q') renderPos();
+    saveDepot();
+  });
+  $('posList').addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (!b) return; depot.pos.splice(Number(b.dataset.del), 1); renderPos(); saveDepot(); });
+  $('addPos').addEventListener('click', () => { depot.pos.push({ q: '', isin: '', r: '' }); renderPos(); saveDepot(); });
+  const bars = (title, list) => list && list.length ? `<div class="stack-s"><strong style="font-size:14px">${esc(title)}</strong><div class="bars2">${list.map((x) => `<div class="b"><span>${esc(x.name)}</span><span class="t"><div style="width:${Math.min(100, x.anteil)}%"></div></span><span class="num">${String(x.anteil).replace('.', ',')} %</span></div>`).join('')}</div></div>` : '';
+  function renderXray() {
+    const r = depot.res;
+    if (!r || !r.positionen) { $('xray').hidden = true; return; }
+    $('xray').hidden = false;
+    const k = r.kosten || {};
+    $('xray').innerHTML = `<div class="kpis" style="grid-template-columns:1fr 1fr 1fr"><div><span class="kpi-label">Depot grob</span><span class="kpi">${fmtK(r.summe).replace('≈ ', '')}</span></div><div><span class="kpi-label">Laufende Kosten im Schnitt</span><span class="kpi">${k.terDurchschnitt != null ? String(k.terDurchschnitt).replace('.', ',') + ' %' : '–'}</span></div><div><span class="kpi-label">Kosten pro Jahr</span><span class="kpi">≈ ${eur(k.euroProJahr || 0)}</span></div></div>
+      ${(r.hinweise || []).map((h) => `<div class="hint warn">${esc(h)}</div>`).join('')}
+      ${(r.ueberschneidungen || []).length ? `<div class="hint">Starke Überschneidungen: ${r.ueberschneidungen.map((p) => `${esc(p.fonds[0])} und ${esc(p.fonds[1])} (${p.gleicherIndex ? 'gleicher Index' : String(p.laenderUeberschneidung).replace('.', ',') + ' % gleiche Länder'})`).join('; ')}</div>` : ''}
+      <div class="rgrid">${bars('Anlageklassen', r.anlageklassen)}${bars('Regionen', r.regionen)}${bars('Länder', r.laender)}${bars('Branchen', r.branchen)}</div>
+      <div class="scroll"><table class="tbl"><thead><tr><th>Position</th><th class="r">Anteil</th><th class="r">Kosten</th><th>Art</th><th>Mehr Infos</th></tr></thead><tbody>${r.positionen.map((p) => `<tr><td>${esc(p.name)}${p.fehler ? `<div class="small">${esc(p.fehler)}</div>` : ''}</td><td class="r">${String(p.anteil).replace('.', ',')} %</td><td class="r">${p.ter != null ? String(p.ter).replace('.', ',') + ' %' : '–'}</td><td>${esc(p.typ || '–')}</td><td style="white-space:nowrap"><a href="${p.justetf}" target="_blank" rel="noopener">justETF</a> · <a href="${p.finanzfluss}" target="_blank" rel="noopener">Finanzfluss</a></td></tr>`).join('')}</tbody></table></div>
+      <p class="small" style="margin:0">${esc(r.quelle || '')}. ${esc((r.abdeckung && r.abdeckung.hinweis) || '')} Stand ${esc(r.stand || '')}.</p>`;
+  }
+  $('runXray').addEventListener('click', async () => {
+    const positionen = depot.pos.filter((p) => p.isin && p.r).map((p) => ({ isin: p.isin, wert: (R.find((x) => x[0] === p.r) || R[0])[2] }));
+    if (!positionen.length) { $('xrayStatus').textContent = 'Bitte mindestens eine Position mit ISIN (aus den Vorschlägen wählen) und Betrag angeben.'; return; }
+    $('xrayStatus').textContent = 'Fonds werden nachgeschlagen …'; $('runXray').disabled = true;
+    try {
+      const r = await fetch('api/roentgen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ positionen }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'Fehler ' + r.status);
+      depot.res = j; saveDepot(); renderXray(); $('xrayStatus').textContent = '';
+    } catch (e) { $('xrayStatus').textContent = 'Röntgen fehlgeschlagen: ' + e.message; }
+    $('runXray').disabled = false;
+  });
+  // Kurzfassung des Röntgens für den Assistenten
+  function depotText() {
+    const r = depot.res; if (!r || !r.positionen) return '';
+    const qq = (v) => (v === null || v === undefined ? '?' : v);
+    const f = (l) => (l || []).slice(0, 5).map((x) => `${x.name} ${x.anteil} %`).join(', ');
+    return `Depot-Röntgen (grobe Beträge, Stand ${r.stand}): Depot ca. ${Math.round(r.summe / 1000)} Tsd. €; Positionen: ${r.positionen.map((p) => `${p.name} (${p.isin}) ${p.anteil} %, TER ${qq(p.ter)} %, ${p.typ || '?'}`).join('; ')}. Kosten im Schnitt ${qq(r.kosten && r.kosten.terDurchschnitt)} %, ca. ${qq(r.kosten && r.kosten.euroProJahr)} € pro Jahr. Anlageklassen: ${f(r.anlageklassen)}. Regionen: ${f(r.regionen)}. Länder: ${f(r.laender)}. Branchen: ${f(r.branchen)}. Überschneidungen: ${(r.ueberschneidungen || []).map((p) => p.fonds.join(' + ') + ' (' + p.laenderUeberschneidung + ' %)').join('; ') || 'keine starken'}. Hinweise: ${(r.hinweise || []).join(' ')}`;
+  }
   $('analyze').addEventListener('click', () => {
     try { sessionStorage.setItem('dg_ask', 'Analysiere bitte mein Vermögen (grobe Angaben) und schlag mir sinnvolle nächste Schritte und weitere Anlageoptionen für den langfristigen Vermögensaufbau vor. Frag nach, wenn dir etwas Wichtiges fehlt.'); } catch (e) { /* egal */ }
     window.dispatchEvent(new Event('dg-ask'));
   });
   const _render = render;
   render = function () { _render(); renderStages(); };
+  renderPos();
+  renderXray();
   render();
   save();
 })();

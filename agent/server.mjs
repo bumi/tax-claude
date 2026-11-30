@@ -12,7 +12,8 @@ import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import { createModels } from "@earendil-works/pi-ai/models";
 import { createRegistry, Harness, LiveDoc } from "@earendil-works/pi-durable";
 import { openNodeSqliteStorage } from "@earendil-works/pi-durable/storage/sqlite/node";
-import { DeinGeld, KB, UI_TOOLS, setCatalog, catalogInfo } from "./lib/extension.mjs";
+import { DeinGeld, KB, UI_TOOLS, setCatalog, catalogInfo, searchFunds, catalogMap } from "./lib/extension.mjs";
+import * as roentgen from "./lib/roentgen.mjs";
 import { buildCatalog, saveCatalog } from "./lib/katalog.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,9 +47,10 @@ async function setupModels() {
 			const msgs = ctx.messages, last = msgs[msgs.length - 1];
 			if (last?.role === "toolResult") {
 				const results = msgs.filter((m) => m.role === "toolResult").slice(-3).map((m) => textOf(m.content).slice(0, 80));
-				return fauxAssistantMessage(`Testantwort: Ich habe gerechnet. ${results.join(" | ")}`);
+				return fauxAssistantMessage(`Testantwort: Netto etwa 2.782 € im Monat. ${results.join(" | ")}`);
 			}
 			const text = typeof last?.content === "string" ? last.content : textOf(last?.content);
+			if (text.startsWith("[Quellenprüfung]")) return fauxAssistantMessage("**Quellen und Prüfung:** Netto: eigene Rechnung mit dem Lohnrechner der Website.");
 			const calls = [fauxToolCall("lohn_berechnen", { brutto_monat: 4330 }, { id: "c" + ++n }), fauxToolCall("karte_zeigen", { titel: "Test", zeilen: [{ name: "Netto", wert: "2.782 €" }] }, { id: "c" + ++n })];
 			if (/einstellen/i.test(text.split("\n")[0])) calls.push(fauxToolCall("seite_einstellen", { einstellungen: { rate: 500 }, grund: "Sparrate auf 500 €" }, { id: "c" + ++n }));
 			return fauxAssistantMessage([fauxText("Ich rechne kurz nach."), ...calls], { stopReason: "toolUse" });
@@ -176,7 +178,7 @@ async function handleChat(req, res) {
 	const page = String(body.page || "").replace(/[^a-z0-9.-]/g, "").slice(0, 40);
 	const state = JSON.stringify(body.state || {}).slice(0, LIMITS.stateChars);
 	const summary = String(body.summary || "").slice(0, LIMITS.stateChars);
-	const profile = String(body.profile || "").slice(0, 3000);
+	const profile = String(body.profile || "").slice(0, 6000);
 	const content = `${text}\n\n<seite name="${page}">\nEinstellungen (aus dem Link): ${state}\nSichtbare Ergebnisse:\n${summary}\n</seite>` + (profile ? `\n\n<vermoegen>\n${profile}\n</vermoegen>` : "");
 	const conv = await conversationFor(sid);
 	qDayInc.run(day);
@@ -243,6 +245,13 @@ const server = createServer(async (req, res) => {
 			if (req.method === "GET" && url.pathname === "/api/stream") return await handleStream(req, res);
 			if (req.method === "POST" && url.pathname === "/api/abort") return await handleAbort(req, res);
 			if (req.method === "POST" && url.pathname === "/api/reset") return await handleReset(req, res);
+			if (req.method === "GET" && url.pathname === "/api/fonds-suche") return send(res, 200, { treffer: searchFunds(String(url.searchParams.get("q") || "").slice(0, 80)) });
+			if (req.method === "POST" && url.pathname === "/api/roentgen") {
+				if (!allow("r:" + clientIp(req), 20)) return send(res, 429, { error: "Zu viele Auswertungen in kurzer Zeit. Bitte später erneut versuchen." });
+				const body = await readJson(req, 8000);
+				const pos = (Array.isArray(body.positionen) ? body.positionen : []).slice(0, 25).map((p) => ({ isin: String(p.isin || "").toUpperCase().trim(), wert: Math.max(0, Math.min(1e8, Number(p.wert) || 0)) })).filter((p) => /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(p.isin) && p.wert > 0);
+				return send(res, 200, await roentgen.analyze(pos, { catalog: catalogMap() }));
+			}
 			return send(res, 404, { error: "Unbekannt" });
 		}
 		if (req.method === "GET" || req.method === "HEAD") return await serveStatic(req, res, url);
