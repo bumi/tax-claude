@@ -40,7 +40,15 @@
 .tip { top: 56px; background: var(--ink); color: #fff; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 200px; pointer-events: none; font-size: 13px; box-shadow: 0 8px 24px rgba(24,32,43,.18); }
 .tip .k { color: #B9C0CA; }
 .legend { display: flex; gap: 18px; font-size: 13px; color: var(--dim); flex-wrap: wrap; }
-.legend span { display: flex; align-items: center; gap: 6px; }
+.legend span, .legend button { display: flex; align-items: center; gap: 6px; }
+.legend button { border: 0; background: none; padding: 2px 0; font: inherit; color: inherit; cursor: pointer; }
+.legend button.off { opacity: .4; text-decoration: line-through; }
+.okrow { position: relative; padding-left: 72px; display: flex; flex-direction: column; gap: 6px; }
+.okrow .lbl { position: absolute; left: 0; top: 0; width: 62px; text-align: right; font-size: 11px; line-height: 1.2; color: var(--dim); }
+.okrow .strip { position: relative; height: 26px; display: flex; border-radius: 4px; overflow: hidden; }
+.okrow .strip > div { height: 100%; flex: 1 1 0; }
+.okrow .cap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--dim); }
+@media (max-width: 760px) { .okrow { padding-left: 52px; } .okrow .lbl { width: 46px; } }
 .withdraw { display: flex; flex-wrap: wrap; gap: 32px; }
 .result { flex: 1 1 360px; display: flex; flex-direction: column; gap: 20px; background: var(--amber-bg); border-radius: 12px; padding: 24px; }
 .yr { max-height: 440px; overflow: auto; border-top: 1px solid var(--line); }
@@ -189,6 +197,7 @@
     <div class="plot">
       <div class="plot-inner" id="plot"></div>
     </div>
+    <div class="okrow" id="okRow" hidden></div>
   </section>
 
   <section class="a-withdraw card withdraw" style="padding:24px 28px">
@@ -491,7 +500,10 @@
       life.forEach(l => { if (l < need) fail.push(l); });
       ok.sort((a, b) => a - b);
       const med = arr => arr.length ? arr[Math.floor(arr.length / 2)] : null;
-      mc = { p10, p50, p90, life10: life[q(.1)], life50: life[q(.5)],
+      // Für die Erfolgsleiste: Anteil der Verläufe, die im Jahr y (ab Rentenbeginn) noch Geld haben
+      const saveY = saveM / 12, alive = [];
+      for (let y = 0; y <= Y; y++) alive.push(y < saveY ? 1 : lifeByRun.filter(l => l >= y - saveY).length / RUNS);
+      mc = { p10, p50, p90, alive, life10: life[q(.1)], life50: life[q(.5)],
         okShare: ok.length / RUNS, restMed: med(ok), restLow: ok.length ? ok[Math.floor(ok.length * 0.1)] : null, failMed: med(fail) };
     }
     const val = { det, endM, saveM, inf, F, histOn: !!(s.hist && hser), toEnd: lo, needM, lifeM, mc, windows, effRet, rNet };
@@ -792,8 +804,9 @@
       }).join('') + '</tbody>';
   }
 
+  const chartHidden = new Set(); // per Klick auf die Legende ausgeblendete Einträge
   function renderChart(c, V, I, defl) {
-    const s = state, { det, endM, saveM, mc, windows } = c;
+    const s = state, { det, endM, saveM, mc, windows, lifeM } = c;
     let max = 0;
     for (let m = 0; m <= endM; m++) max = Math.max(max, V(m), I(m));
     if (mc) mc.p90.forEach((v, y) => { if (y * 12 <= endM) max = Math.max(max, v / defl(y * 12)); });
@@ -809,22 +822,23 @@
       band = up + dn + 'Z';
     }
     const totalY = endM / 12, xs = totalY <= 40 ? 5 : 10;
+    const on = k => !chartHidden.has(k);
     let html = `<div class="abs" style="top:0;bottom:0;right:0;left:${saveM / endM * 100}%;background:var(--amber-bg);border-left:1px solid var(--amber-line)"></div>
       <div class="abs step" style="top:10px;left:10px">Ansparphase</div>
       <div class="abs step" style="top:10px;left:calc(${saveM / endM * 100}% + 10px);color:var(--amber);white-space:nowrap">Entnahmephase</div>`;
     for (let v = 0; v <= yMax + 1e-6; v += step) html += `<div class="abs" style="left:0;right:0;top:${100 - v / yMax * 100}%;border-top:1px solid var(--line2)"></div><div class="abs ytick" style="top:${100 - v / yMax * 100}%">${short(v)}</div>`;
     for (let y = 0; y <= totalY; y += xs) html += `<div class="abs xtick" style="left:${y / totalY * 100}%">${NOW + y}</div>`;
-    windows.filter(w => w.cs < endM).forEach((w, i) => {
+    if (on('crash')) windows.filter(w => w.cs < endM).forEach((w, i) => {
       const left = w.cs / endM * 100, width = (Math.min(w.end, endM) - w.cs) / endM * 100;
       html += `<div class="abs" style="top:0;bottom:0;left:${left}%;width:${width}%;background:rgba(180,67,47,.08);border-left:1px dashed var(--red)"></div>
         <div class="abs" style="top:${32 + (i % 3) * 16}px;left:${left}%;padding-left:6px;font-size:12px;font-weight:500;color:var(--red);white-space:nowrap;${left > 80 ? 'transform:translateX(-100%);padding-right:6px' : ''}">${esc(w.cr.short)} −${Math.round(w.cr.depth * 100)} %</div>`;
     });
     html += `<svg viewBox="0 0 1000 360" preserveAspectRatio="none" aria-hidden="true">
-      <path d="${line}L1000,360L0,360Z" fill="rgba(31,92,74,${mc ? '.05' : '.10'})"/>
-      <path d="${band}" fill="rgba(31,92,74,.22)" stroke="rgba(31,92,74,.45)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-      <path d="${median}" fill="none" stroke="#1F5C4A" stroke-width="1.5" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>
-      <path d="${inv}" fill="none" stroke="#8C93A0" stroke-width="1.5" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>
-      <path d="${line}" fill="none" stroke="#1F5C4A" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+      ${on('line') ? `<path d="${line}L1000,360L0,360Z" fill="rgba(31,92,74,${mc ? '.05' : '.10'})"/>` : ''}
+      ${on('band') ? `<path d="${band}" fill="rgba(31,92,74,.22)" stroke="rgba(31,92,74,.45)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <path d="${median}" fill="none" stroke="#1F5C4A" stroke-width="1.5" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>` : ''}
+      ${on('inv') ? `<path d="${inv}" fill="none" stroke="#8C93A0" stroke-width="1.5" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>` : ''}
+      ${on('line') ? `<path d="${line}" fill="none" stroke="#1F5C4A" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` : ''}</svg>`;
     const h = s.hover;
     if (h !== null && h <= endM) {
       const left = h / endM * 100, top = 100 - V(h) / yMax * 100, yr = Math.round(h / 12);
@@ -843,10 +857,26 @@
     plot.innerHTML = html;
     plot.setAttribute('role', 'img');
     plot.setAttribute('aria-label', `Vermögensverlauf: nach ${s.years} Jahren ${eur(V(saveM))}`);
-    $('legend').innerHTML = `<span><span style="width:14px;height:3px;background:var(--green);border-radius:2px"></span>Vermögen</span>
-      <span><span style="width:14px;border-top:2px dashed var(--muted)"></span>Eingezahlt</span>` +
-      (mc ? '<span><span style="width:14px;height:10px;background:rgba(31,92,74,.22);border:1px solid rgba(31,92,74,.45);border-radius:2px"></span>In 9 von 10 Fällen liegt dein Vermögen in diesem Band</span>' : '') +
-      (windows.length ? '<span><span style="width:14px;height:10px;background:rgba(180,67,47,.14);border-radius:2px"></span>Crash &amp; Erholung</span>' : '');
+    const leg = (k, sw, t) => `<button type="button" data-hide="${k}" class="${on(k) ? '' : 'off'}" aria-pressed="${on(k)}" title="Ein- oder ausblenden">${sw}${t}</button>`;
+    $('legend').innerHTML = leg('line', '<span style="width:14px;height:3px;background:var(--green);border-radius:2px"></span>', mc ? 'Vermögen (gleichmäßige Rendite)' : 'Vermögen') +
+      leg('inv', '<span style="width:14px;border-top:2px dashed var(--muted)"></span>', 'Eingezahlt') +
+      (mc ? leg('band', '<span style="width:14px;height:10px;background:rgba(31,92,74,.22);border:1px solid rgba(31,92,74,.45);border-radius:2px"></span>', 'In 9 von 10 Fällen liegt dein Vermögen in diesem Band') +
+        leg('ok', '<span style="width:14px;height:10px;background:linear-gradient(to top,#B4432F 0 40%,#1F5C4A 40%);border-radius:2px"></span>', 'Geld reicht noch / aufgebraucht') : '') +
+      (windows.length ? leg('crash', '<span style="width:14px;height:10px;background:rgba(180,67,47,.14);border-radius:2px"></span>', 'Crash &amp; Erholung') : '');
+    // Erfolgsleiste: je Jahr der Entnahmephase Anteil der Simulationen mit Geld (grün) bzw. aufgebraucht (rot)
+    const row = $('okRow');
+    if (!mc || !on('ok')) { row.hidden = true; row.innerHTML = ''; return; }
+    row.hidden = false;
+    const Yn = Math.floor(endM / 12), sY = saveM / 12;
+    let cells = '';
+    for (let y = 0; y < Yn; y++) {
+      if (y < sY) { cells += '<div></div>'; continue; }
+      const a = mc.alive[Math.min(y + 1, mc.alive.length - 1)], dead = Math.round((1 - a) * 100);
+      cells += `<div style="background:linear-gradient(to top,#B4432F 0 ${dead}%,#5E9C7C ${dead}%)" title="${NOW + y + 1} · Alter ${s.startAge + y + 1}: in ${100 - dead} von 100 Fällen noch Geld, in ${dead} aufgebraucht"></div>`;
+    }
+    const aEnd = mc.alive[Math.min(Math.round(lifeM / 12), mc.alive.length - 1)], okN = Math.round(aEnd * 100);
+    row.innerHTML = `<div class="lbl">Geld reicht<br>noch?</div><div class="strip" role="img" aria-label="Mit ${s.endAge}: in ${okN} von 100 Simulationen noch Geld, in ${100 - okN} aufgebraucht">${cells}</div>
+      <div class="cap"><span>Pro Jahr der Entnahme: <span style="color:#3E7A5E;font-weight:600">grün</span> = Simulationen mit Geld, <span class="red" style="font-weight:600">rot</span> = aufgebraucht</span><span>Mit ${s.endAge}: <strong class="green">${okN} von 100</strong> haben noch Geld, <strong class="red">${100 - okN} von 100</strong> sind bei 0 €</span></div>`;
   }
 
   // ── Lebens-Zeitstrahl ──────────────────────────────────────────────────────
@@ -920,6 +950,7 @@
     const h = Math.round(fr * compute().endM);
     if (h !== state.hover) { state.hover = h; render(); }
   };
+  $('legend').addEventListener('click', e => { const b = e.target.closest('[data-hide]'); if (!b) return; const k = b.dataset.hide; if (chartHidden.has(k)) chartHidden.delete(k); else chartHidden.add(k); render(); });
   $('plot').addEventListener('mousemove', onMove);
   $('plot').addEventListener('touchmove', onMove, { passive: true });
   $('plot').addEventListener('mouseleave', () => { state.hover = null; render(); });
