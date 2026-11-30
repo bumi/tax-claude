@@ -15,7 +15,7 @@
 <style>
 .hero { display: flex; flex-direction: column; gap: 14px; max-width: 860px; padding: 24px 0 8px; }
 .hero h1 { font-size: clamp(38px, 5.5vw, 60px); }
-.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .tool { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 28px; display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: var(--ink); transition: border-color .2s, transform .2s; }
 .tool:hover { border-color: var(--green); transform: translateY(-2px); color: var(--ink); }
 .tool .num-badge { width: 32px; height: 32px; border-radius: 8px; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; font-weight: 600; }
@@ -24,6 +24,7 @@
 .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .facts > div { background: #fff; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; }
 .facts .big { font-family: var(--serif); font-size: 34px; line-height: 1; }
+@media (max-width: 1200px) { .tools { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 1000px) { .tools { grid-template-columns: 1fr; } .facts { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .facts { grid-template-columns: 1fr; } }
 </style>
@@ -34,6 +35,7 @@
   <a href="steuern.html">Steuerrechner</a>
   <a href="vermoegen.html">Vermögensrechner</a>
   <a href="portfolio.html">Portfolio-Mix</a>
+  <a href="kosten.html">Vorsorge-Vergleich</a>
 </nav>
 <main class="page">
   <section class="hero">
@@ -54,15 +56,22 @@
       <span class="num-badge">2</span>
       <h2>Vermögensrechner</h2>
       <p class="sub">Was aus deinem Sparplan werden kann und wie lange das Geld im Alter reicht.</p>
-      <ul><li>Sparrate, Rendite, Kosten, Inflation</li><li>Historische Crashs von 1929 bis 2022</li><li>Entnahmeplan mit Steuern</li><li>Bandbreite aus 250 Simulationen</li></ul>
+      <ul><li>Sparrate, Rendite, Kosten, Inflation</li><li>Echte Geschichte ab 1970 oder historische Crashs</li><li>Entnahmeplan mit Steuern</li><li>Bandbreite aus 250 Simulationen</li></ul>
       <span class="go">Zum Vermögensrechner →</span>
     </a>
     <a class="tool" href="portfolio.html">
       <span class="num-badge">3</span>
       <h2>Portfolio-Mix</h2>
       <p class="sub">Aktien, Gold, Anleihen, Immobilien und Bitcoin: Welcher Mix passt zu deiner Nervenstärke?</p>
-      <ul><li>Rendite gegen Risiko aller Mischungen</li><li>Typische Depots im Vergleich</li><li>Was die Bausteine wirklich gebracht haben</li><li>Warum Mischen hilft</li></ul>
+      <ul><li>Rendite gegen Risiko aller Mischungen</li><li>Dein Sparplan: Simulation, echte Geschichte, Crashs</li><li>Was die Bausteine wirklich gebracht haben</li><li>Warum Mischen hilft</li></ul>
       <span class="go">Zum Portfolio-Mix →</span>
+    </a>
+    <a class="tool" href="kosten.html">
+      <span class="num-badge">4</span>
+      <h2>Vorsorge-Vergleich</h2>
+      <p class="sub">ETF, Bankfonds, Rentenversicherung, Altersvorsorgedepot oder Betriebsrente: Was bleibt bei gleichem Einsatz übrig?</p>
+      <ul><li>Kosten, Zulagen und Steuererstattung</li><li>Steuern und Krankenkasse im Alter</li><li>Rendite auf deinen eigenen Einsatz</li><li>Arbeitgeberzuschuss und Rentenpunkte</li></ul>
+      <span class="go">Zum Vergleich →</span>
     </a>
   </div>
 

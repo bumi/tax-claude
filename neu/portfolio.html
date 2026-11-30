@@ -89,6 +89,7 @@
   <a href="steuern.html">Steuerrechner</a>
   <a href="vermoegen.html">Vermögensrechner</a>
   <a href="portfolio.html" class="active">Portfolio-Mix</a>
+  <a href="kosten.html">Vorsorge-Vergleich</a>
 </nav>
 
 <main class="page">
@@ -142,14 +143,29 @@
     <div class="stack-s" style="max-width:820px">
       <div class="step">Sparplan-Simulation</div>
       <h2>Dein Sparplan mit jedem Depot</h2>
-      <p class="sub">Was wird aus deiner Sparrate, je nachdem, wie du sie aufteilst? Ohne Crash wächst jeder Baustein gleichmäßig mit seiner Durchschnittsrendite. Mit Crashs verhält sich jeder Baustein so wie damals in der echten Krise: Gold und Anleihen stiegen oft, Immobilien-Aktien fielen meist mit. Einmal im Jahr wird auf die Zielaufteilung zurückgesetzt.</p>
+      <p class="sub">Was wird aus deiner Sparrate, je nachdem, wie du sie aufteilst? Wähle, wie gerechnet wird. Einmal im Jahr wird auf die Zielaufteilung zurückgesetzt.</p>
     </div>
+    <div class="seg" role="group" aria-label="Rechenart" id="spModes" style="align-self:flex-start;flex-wrap:wrap">
+      <button type="button" data-mode="mc" aria-pressed="false">Simulation: 1.000 Verläufe</button>
+      <button type="button" data-mode="hist" aria-pressed="false">Echte Geschichte</button>
+      <button type="button" data-mode="crash" aria-pressed="false">Durchschnitt + Crashs</button>
+    </div>
+    <p class="note" style="margin:0" id="spModeNote"></p>
     <div class="sim">
       <div class="sim-ctrl">
         <p class="note" style="margin:0" id="spSource"></p>
         <div id="spFields" class="stack" style="gap:16px"></div>
         <div class="divider"></div>
-        <div class="stack-s" style="gap:10px">
+        <div id="spMcCtl" class="stack-s" style="gap:10px" hidden>
+          <span class="lbl" style="font-size:14px;font-weight:500">Simulation</span>
+          <p class="small" style="margin:0">Jeder Verlauf würfelt Monat für Monat Renditen für alle Bausteine gleichzeitig: mit ihrer typischen Schwankung, ihrem Gleichlauf und gelegentlichen Extrem-Monaten, in denen alles zugleich fällt.</p>
+          <button type="button" class="pill" id="spMcReroll" style="align-self:flex-start">🎲 Neue 1.000 Verläufe</button>
+        </div>
+        <div id="spHistCtl" class="stack-s" style="gap:10px" hidden>
+          <span class="lbl" style="font-size:14px;font-weight:500">Startjahr</span>
+          <div id="spHistBox" class="stack-s" style="gap:10px"></div>
+        </div>
+        <div class="stack-s" style="gap:10px" id="spCrashCtl">
           <span class="lbl" style="font-size:14px;font-weight:500">Crash-Folge</span>
           <div class="seg" role="group" aria-label="Crash-Modus" style="align-self:flex-start">
             <button type="button" id="spManual" aria-pressed="true">Selbst wählen</button>
@@ -213,6 +229,7 @@
 
 <script src="common.js"></script>
 <script src="sim.js"></script>
+<script src="history.js"></script>
 <script>
 (function () {
   'use strict';
@@ -322,6 +339,9 @@
     }).join('')).join('');
   $('perNote').textContent = PER_NOTE;
   $('srcList').innerHTML = SOURCES.map((s, i) => `<li id="q${i + 1}">${s}</li>`).join('');
+  if (window.HIST) $('srcList').insertAdjacentHTML('beforeend', '<li>Echte Geschichte, Jahresrenditen 1970–2025 in Euro/D-Mark: ' +
+    Object.values(HIST.meta).map(m => esc(m.name) + ' (' + m.urls.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])}</a>`).join(', ') + ')').join('; ') +
+    '. Wechselkurse: Deutsche Bundesbank / EZB.</li>');
 
   // ── Chart ──────────────────────────────────────────────────────────────────
   const X = v => 64 + Math.min(v, 0.2) / 0.2 * 926, Y = r => 480 - r / 0.09 * 460;
@@ -468,7 +488,7 @@
   // ── Sparplan-Simulation ────────────────────────────────────────────────────
   const KEYS = ['gold', 'bond', 'immo', 'btc']; // Reihenfolge wie A[1..4]
   const saved = SIM.load();
-  const sp = Object.assign({ start: 10000, rate: 300, dyn: 2, years: 25, inf: 2, crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647) }, {});
+  const sp = { start: 10000, rate: 300, dyn: 2, years: 25, inf: 2, crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mode: 'mc', mcSeed: 20261130, histStart: 2000 };
   if (saved) {
     ['start', 'rate', 'dyn', 'years', 'inf', 'seed', 'startAge', 'endAge'].forEach(k => { if (typeof saved[k] === 'number' && isFinite(saved[k])) sp[k] = saved[k]; });
     if (saved.crashMode === 'manual' || saved.crashMode === 'random') sp.crashMode = saved.crashMode;
@@ -563,9 +583,226 @@
   }
 
   const SP_COLORS = ['#1F5C4A', '#4F8A6F', '#5B7393', '#A0573F', '#8C6BB1', '#B8892B', '#D9822B', '#18202B'];
+  const MODE_NOTE = {
+    mc: 'Die realistischste Vorschau: Statt einer einzigen Linie siehst du, wie breit die Ergebnisse streuen. Die Linie in der Mitte ist der typische Verlauf (Median): Die Hälfte der Verläufe liegt darüber, die Hälfte darunter.',
+    hist: 'So wäre es wirklich gelaufen: Wir rechnen mit den tatsächlichen Jahresrenditen ab einem Startjahr deiner Wahl, in Euro (vor 1999 D-Mark).',
+    crash: 'Gleichmäßiges Wachstum mit der Durchschnittsrendite, dazu Crashs, die du selbst festlegst. Gut, um gezielt durchzuspielen, was ein bestimmter Crash zu einem bestimmten Zeitpunkt anrichtet.',
+  };
+  $('spModes').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (!b) return; sp.mode = b.dataset.mode; renderSim(); });
+  $('spMcReroll').addEventListener('click', () => { sp.mcSeed = Math.floor(Math.random() * 2147483647); renderSim(); });
+
   function renderSim() {
     SP_FIELDS.forEach(f => { $('spv_' + f.k).textContent = f.fmt(sp[f.k]); $('spi_' + f.k).value = sp[f.k]; });
     persist();
+    [...$('spModes').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === sp.mode)));
+    $('spModeNote').textContent = MODE_NOTE[sp.mode];
+    $('spCrashCtl').hidden = sp.mode !== 'crash';
+    $('spMcCtl').hidden = sp.mode !== 'mc';
+    $('spHistCtl').hidden = sp.mode !== 'hist';
+    if (sp.mode === 'mc') return renderMC();
+    if (sp.mode === 'hist') return renderHist();
+    renderCrashSim();
+  }
+  function spList() {
+    const id = ideal();
+    return P.map((p, i) => ({ name: p.name, w: p.w, i })).concat([{ name: 'Dein idealer Mix (±' + state.target.toLocaleString('de-DE') + ' %)', w: id.w, i: 'ideal' }]);
+  }
+  function paidSeries(M) {
+    const out = [sp.start]; let v = sp.start;
+    for (let m = 0; m < M; m++) { v += sp.rate * Math.pow(1 + sp.dyn / 100, Math.floor(m / 12)); out.push(v); }
+    return out;
+  }
+  // Gemeinsames Diagramm-Gerüst: Achsen, Jahre, eingezahlt
+  function chartFrame(M, yMax, extra) {
+    const L = 70, R = 14, T = 14, B = 34, Wd = 1000, H = 420;
+    const X = m => L + m / M * (Wd - L - R), Y = v => T + (1 - v / yMax) * (H - T - B);
+    const step = U.niceStep(yMax);
+    let g = '';
+    for (let v = 0; v <= yMax + 1e-6; v += step) g += `<line x1="${L}" x2="${Wd - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEEBE4"/><text x="${L - 8}" y="${Y(v) + 4}" font-size="12" fill="#5D6470" text-anchor="end">${U.short(v)}</text>`;
+    const yrs = M / 12, xs = yrs <= 10 ? 1 : yrs <= 25 ? 5 : 10;
+    for (let y = 0; y <= yrs; y += xs) g += `<text x="${X(y * 12)}" y="${H - 12}" font-size="12" fill="#5D6470" text-anchor="middle">${(extra && extra.year0 ? extra.year0 : 2026) + y}</text>`;
+    const paid = paidSeries(M);
+    g += `<path d="${paid.map((v, m) => (m ? 'L' : 'M') + X(m).toFixed(1) + ',' + Y(v).toFixed(1)).join('')}" fill="none" stroke="#8C93A0" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+    return { g, X, Y, T, B, H, paid };
+  }
+  const niceMax = v => { const st = U.niceStep(v); return st * Math.ceil(v / st) || 1; };
+
+  // ── Modus: Simulation mit gemeinsamen Schwankungen ─────────────────────────
+  // Monatliche Log-Renditen, multivariat t-verteilt (5 Freiheitsgrade): gemeinsame Extrem-Monate.
+  // Dazu Volatilitäts-Cluster (GARCH(1,1) auf den gemeinsamen Marktfaktor): unruhige Phasen halten an.
+  // Median-Wachstum je Baustein = seine Durchschnittsrendite (geometrisch), Schwankung im Mittel wie angegeben.
+  const RUNS = 1000, NU = 5, GA = 0.12, GB = 0.85;
+  const CHOL = (function chol(Mx) {
+    const n = Mx.length, Lm = Mx.map(() => new Array(n).fill(0));
+    for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
+      let sum = Mx[i][j];
+      for (let k = 0; k < j; k++) sum -= Lm[i][k] * Lm[j][k];
+      Lm[i][j] = i === j ? Math.sqrt(Math.max(sum, 1e-12)) : sum / Lm[j][j];
+    }
+    return Lm;
+  })(C);
+  let mcCache = { key: null, val: null };
+  function mcMarket(M) {
+    const key = M + '|' + sp.mcSeed;
+    if (mcCache.key === key) return mcCache.val;
+    const rnd = U.rng(sp.mcSeed), n = A.length;
+    const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+    const mu = A.map(a => Math.log(1 + a.ret / 100) / 12), sig = A.map(a => a.vol / 100 / Math.sqrt(12));
+    const tScale = Math.sqrt((NU - 2) / NU);
+    const mult = new Float32Array(RUNS * M * n);
+    for (let r = 0; r < RUNS; r++) {
+      let h = 1, prev = 0; // bedingte Varianz (Mittel 1) und letzter Schock des Marktfaktors
+      for (let m = 0; m < M; m++) {
+        h = (1 - GA - GB) + GA * prev * prev + GB * h;
+        const e = []; for (let i = 0; i < n; i++) e.push(gauss());
+        let chi = 0; for (let k = 0; k < NU; k++) { const z = gauss(); chi += z * z; }
+        const w = Math.sqrt(NU / chi) * tScale * Math.sqrt(h); // gemeinsamer Faktor: Extrem-Monate und unruhige Phasen treffen alle
+        prev = e[0] * Math.sqrt(NU / chi) * tScale;
+        for (let i = 0; i < n; i++) {
+          let z = 0; for (let k = 0; k <= i; k++) z += CHOL[i][k] * e[k];
+          mult[(r * M + m) * n + i] = Math.exp(mu[i] + sig[i] * z * w);
+        }
+      }
+    }
+    mcCache = { key, val: mult };
+    return mult;
+  }
+  function mcPortfolio(w, mult, M) {
+    const n = A.length, ends = new Float64Array(RUNS), dds = new Float64Array(RUNS);
+    const Y = M / 12, yearly = Array.from({ length: Y + 1 }, () => new Float64Array(RUNS));
+    for (let r = 0; r < RUNS; r++) {
+      const vals = w.map(x => sp.start * x); let peak = sp.start, dd = 0; yearly[0][r] = sp.start;
+      for (let m = 0; m < M; m++) {
+        const base = (r * M + m) * n, c = sp.rate * Math.pow(1 + sp.dyn / 100, Math.floor(m / 12));
+        let V = 0;
+        for (let i = 0; i < n; i++) { vals[i] = vals[i] * mult[base + i] + c * w[i]; V += vals[i]; }
+        if ((m + 1) % 12 === 0) { for (let i = 0; i < n; i++) vals[i] = V * w[i]; yearly[(m + 1) / 12][r] = V; }
+        if (V > peak) peak = V; else dd = Math.max(dd, 1 - V / peak);
+      }
+      ends[r] = yearly[Y][r]; dds[r] = dd;
+    }
+    const q = (arr, p) => { const s = Array.from(arr).sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+    return {
+      p10: q(ends, .1), p50: q(ends, .5), p90: q(ends, .9), ends,
+      band: yearly.map(col => [q(col, .1), q(col, .5), q(col, .9)]),
+      dd50: q(dds, .5), dd90: q(dds, .9),
+    };
+  }
+  function renderMC() {
+    const M = sp.years * 12, mult = mcMarket(M), list = spList(), paid = paidSeries(M)[M];
+    list.forEach(p => { p.r = mcPortfolio(p.w, mult, M); p.loss = Array.from(p.r.ends).filter(v => v < paid).length / RUNS; });
+    const selIdx = list.findIndex(p => p.i === state.sel), sel = list[selIdx >= 0 ? selIdx : list.length - 1];
+    const yMax = niceMax(Math.max(sel.r.band[sp.years][2], ...list.map(p => p.r.band[sp.years][1])));
+    const F = chartFrame(M, yMax);
+    let g = F.g;
+    const up = sel.r.band.map((b, y) => (y ? 'L' : 'M') + F.X(y * 12).toFixed(1) + ',' + F.Y(b[2]).toFixed(1)).join('');
+    const dn = sel.r.band.map((b, y) => 'L' + F.X(y * 12).toFixed(1) + ',' + F.Y(b[0]).toFixed(1)).reverse().join('');
+    g += `<path d="${up}${dn}Z" fill="${SP_COLORS[selIdx >= 0 ? selIdx : list.length - 1]}" opacity=".16"/>`;
+    list.forEach((p, k) => {
+      const on = p === sel;
+      g += `<path d="${p.r.band.map((b, y) => (y ? 'L' : 'M') + F.X(y * 12).toFixed(1) + ',' + F.Y(b[1]).toFixed(1)).join('')}" fill="none" stroke="${SP_COLORS[k]}" stroke-width="${on ? 3 : 1.4}" opacity="${on ? 1 : .55}"${p.i === 'ideal' ? ' stroke-dasharray="7 4"' : ''}/>`;
+    });
+    $('spChart').innerHTML = g;
+    $('spLegend').innerHTML = list.map((p, k) => `<span class="row" style="gap:6px"><span style="width:16px;height:3px;background:${SP_COLORS[k]};display:inline-block;border-radius:2px"></span>${esc(p.name)}</span>`).join('') +
+      `<span class="row" style="gap:6px"><span style="width:16px;height:10px;background:${SP_COLORS[selIdx >= 0 ? selIdx : list.length - 1]};opacity:.25;display:inline-block"></span>80 % der Verläufe (${esc(sel.name)})</span><span class="row" style="gap:6px"><span style="width:16px;border-top:2px dashed #8C93A0;display:inline-block"></span>Eingezahlt</span>`;
+    const defl = Math.pow(1 + sp.inf / 100, sp.years), bestMed = Math.max(...list.map(p => p.r.p50));
+    $('spTable').innerHTML = `<thead><tr><th>Depot</th><th class="r">Typisch ${2026 + sp.years}</th><th class="r">Schlechte 10 %</th><th class="r">Gute 10 %</th><th class="r">Typ. Kaufkraft</th><th class="r">Weniger als eingezahlt</th><th class="r">Rückgang (1 von 10)</th></tr></thead><tbody>` +
+      list.map((p, k) => `<tr class="click${p === sel ? ' sel' : ''}"${p.i !== 'ideal' ? ` data-sel="${p.i}"` : ''}><td><span class="row" style="gap:8px"><span style="width:12px;height:3px;background:${SP_COLORS[k]};display:inline-block"></span><span style="font-weight:${p.r.p50 === bestMed ? 600 : 400}">${esc(p.name)}</span></span></td>
+        <td class="r" style="font-weight:600">${eur(p.r.p50)}</td><td class="r red">${eur(p.r.p10)}</td><td class="r green">${eur(p.r.p90)}</td><td class="r">${eur(p.r.p50 / defl)}</td>
+        <td class="r">${Math.round(p.loss * 100)} %</td><td class="r red">−${Math.round(p.r.dd90 * 100)} %</td></tr>`).join('') +
+      `<tr><td class="small">Selbst eingezahlt</td><td class="r small">${eur(paid)}</td><td colspan="5"></td></tr></tbody>`;
+    $('spNote').innerHTML = `1.000 Verläufe, jeweils dieselben Marktverläufe für alle Depots. <strong>Typisch</strong> = Median. <strong>Schlechte 10 %</strong>: In einem von zehn Verläufen hast du weniger. <strong>Weniger als eingezahlt</strong>: Anteil der Verläufe, die am Ende unter deinen Einzahlungen liegen. <strong>Rückgang (1 von 10)</strong>: So tief fiel das Depot in jedem zehnten Verlauf mindestens einmal vom Höchststand. Annahmen je Baustein wie oben (Rendite, Schwankung, Gleichlauf). Extrem-Monate über eine t-Verteilung, unruhige Phasen halten an (Volatilitäts-Cluster). Vor Kosten und Steuern. <a href="#quellen">Quellen</a>`;
+  }
+
+  // ── Modus: echte Geschichte ───────────────────────────────────────────────
+  // Tatsächliche Jahresrenditen in Euro (vor 1999 D-Mark); innerhalb eines Jahres gleichmäßig verteilt.
+  const H = window.HIST;
+  const HKEY = ['equity', 'gold', 'bond', 'reit', 'btc']; // Reihenfolge wie A
+  const hFirst = i => { const ser = H.series[HKEY[i]]; const k = ser.findIndex(v => v !== null); return H.years[k]; };
+  const hYearIdx = y => H.years.indexOf(y);
+  function histRun(w, y0) {
+    const Y = sp.years, n = A.length;
+    // Gibt es für jeden verwendeten Baustein Daten im ganzen Zeitraum?
+    for (let i = 0; i < n; i++) if (w[i] > 0 && hFirst(i) > y0) return null;
+    if (y0 + Y - 1 > H.years[H.years.length - 1]) return null;
+    let vals = w.map(x => sp.start * x), peak = sp.start, dd = 0, cpi = 1;
+    const series = [sp.start];
+    for (let y = 0; y < Y; y++) {
+      const k = hYearIdx(y0 + y);
+      const mm = A.map((a, i) => { const r = H.series[HKEY[i]][k]; return Math.pow(1 + (r === null ? 0 : r), 1 / 12); });
+      for (let mo = 0; mo < 12; mo++) {
+        const c = sp.rate * Math.pow(1 + sp.dyn / 100, y);
+        let V = 0;
+        for (let i = 0; i < n; i++) { vals[i] = vals[i] * mm[i] + c * w[i]; V += vals[i]; }
+        if (V > peak) peak = V; else dd = Math.max(dd, 1 - V / peak);
+        series.push(V);
+      }
+      const V = vals.reduce((a, b) => a + b, 0);
+      vals = w.map(x => V * x);
+      cpi *= 1 + (H.series.cpi[k] || 0);
+    }
+    return { end: series[series.length - 1], series, dd, cpi };
+  }
+  function renderHist() {
+    const Y = sp.years, last = H.years[H.years.length - 1], first = H.years[0];
+    const maxStart = last - Y + 1;
+    if (maxStart < first) {
+      $('spHistBox').innerHTML = `<p class="small" style="margin:0">Für ${Y} Jahre reichen die Daten nicht (${first}–${last}). Wähle höchstens ${last - first + 1} Jahre Ansparzeit.</p>`;
+      $('spChart').innerHTML = ''; $('spLegend').innerHTML = ''; $('spTable').innerHTML = ''; $('spNote').textContent = '';
+      return;
+    }
+    sp.histStart = Math.min(maxStart, Math.max(first, sp.histStart));
+    if (!$('histStart')) {
+      $('spHistBox').innerHTML = `<label class="field"><div class="between"><span class="lbl">Du hättest angefangen im Jahr</span><span class="val" id="histStartLbl"></span></div><input type="range" id="histStart" step="1"></label>
+        <div class="pills" id="histPicks"></div>`;
+      $('histStart').addEventListener('input', e => { sp.histStart = Number(e.target.value); renderSim(); });
+      $('histPicks').addEventListener('click', e => { const b = e.target.closest('[data-y]'); if (b) { sp.histStart = Number(b.dataset.y); renderSim(); } });
+    }
+    $('histStart').min = first; $('histStart').max = maxStart; $('histStart').value = sp.histStart;
+    $('histStartLbl').textContent = `${sp.histStart} bis ${sp.histStart + Y - 1}`;
+    $('histPicks').innerHTML = [1973, 1987, 2000, 2007, 2020].filter(y => y >= first && y <= maxStart).map(y => `<button type="button" class="pill" data-y="${y}" aria-pressed="${y === sp.histStart}">${y}</button>`).join('');
+
+    const list = spList(), M = Y * 12;
+    list.forEach(p => {
+      p.r = histRun(p.w, sp.histStart);
+      // alle möglichen Startjahre für die Spanne
+      const ends = [];
+      for (let y0 = first; y0 <= maxStart; y0++) { const o = histRun(p.w, y0); if (o) ends.push({ y0, end: o.end / o.cpi }); }
+      ends.sort((a, b) => a.end - b.end);
+      p.all = ends;
+    });
+    const selIdx = list.findIndex(p => p.i === state.sel), sel = list[selIdx >= 0 ? selIdx : list.length - 1], selK = selIdx >= 0 ? selIdx : list.length - 1;
+    // Bündel: alle Startjahre des gewählten Depots (in Euro des jeweiligen Zeitraums)
+    const bundle = [];
+    for (let y0 = first; y0 <= maxStart; y0++) { const o = histRun(sel.w, y0); if (o) bundle.push({ y0, o }); }
+    let max = 0;
+    bundle.forEach(b => b.o.series.forEach(v => { max = Math.max(max, v); }));
+    list.forEach(p => { if (p.r) p.r.series.forEach(v => { max = Math.max(max, v); }); });
+    const F = chartFrame(M, niceMax(max), { year0: sp.histStart });
+    let g = F.g;
+    bundle.forEach(b => { if (b.y0 !== sp.histStart) g += `<path d="${b.o.series.map((v, m) => (m ? 'L' : 'M') + F.X(m).toFixed(1) + ',' + F.Y(v).toFixed(1)).join('')}" fill="none" stroke="${SP_COLORS[selK]}" stroke-width="1" opacity=".13"/>`; });
+    list.forEach((p, k) => {
+      if (!p.r) return;
+      const on = p === sel;
+      g += `<path d="${p.r.series.map((v, m) => (m ? 'L' : 'M') + F.X(m).toFixed(1) + ',' + F.Y(v).toFixed(1)).join('')}" fill="none" stroke="${SP_COLORS[k]}" stroke-width="${on ? 3 : 1.4}" opacity="${on ? 1 : .6}"${p.i === 'ideal' ? ' stroke-dasharray="7 4"' : ''}/>`;
+    });
+    $('spChart').innerHTML = g;
+    $('spLegend').innerHTML = list.map((p, k) => `<span class="row" style="gap:6px"><span style="width:16px;height:3px;background:${SP_COLORS[k]};display:inline-block;border-radius:2px"></span>${esc(p.name)}</span>`).join('') +
+      `<span class="row" style="gap:6px"><span style="width:16px;height:3px;background:${SP_COLORS[selK]};opacity:.3;display:inline-block"></span>${esc(sel.name)}: alle anderen Startjahre</span><span class="row" style="gap:6px"><span style="width:16px;border-top:2px dashed #8C93A0;display:inline-block"></span>Eingezahlt</span>`;
+    const paid = paidSeries(M)[M];
+    const best = Math.max(...list.filter(p => p.r).map(p => p.r.end));
+    $('spTable').innerHTML = `<thead><tr><th>Depot</th><th class="r">Vermögen ${sp.histStart + Y - 1}</th><th class="r">in Kaufkraft von ${sp.histStart}</th><th class="r">Tiefster Rückgang</th><th class="r">Alle Startjahre: schlechtestes</th><th class="r">Median</th><th class="r">bestes</th></tr></thead><tbody>` +
+      list.map((p, k) => {
+        if (!p.r) return `<tr${p.i !== 'ideal' ? ` class="click" data-sel="${p.i}"` : ''}><td><span class="row" style="gap:8px"><span style="width:12px;height:3px;background:${SP_COLORS[k]};display:inline-block"></span>${esc(p.name)}</span></td><td class="r small" colspan="6">Keine Daten für diesen Zeitraum (Bitcoin erst ab ${hFirst(4)})</td></tr>`;
+        const a = p.all, med = a.length ? a[Math.floor(a.length / 2)] : null, worst = a[0], top = a[a.length - 1];
+        return `<tr class="click${p === sel ? ' sel' : ''}"${p.i !== 'ideal' ? ` data-sel="${p.i}"` : ''}><td><span class="row" style="gap:8px"><span style="width:12px;height:3px;background:${SP_COLORS[k]};display:inline-block"></span><span style="font-weight:${p.r.end === best ? 600 : 400}">${esc(p.name)}</span></span></td>
+          <td class="r" style="font-weight:600">${eur(p.r.end)}</td><td class="r">${eur(p.r.end / p.r.cpi)}</td><td class="r red">${p.r.dd > 0.005 ? '−' + Math.round(p.r.dd * 100) + ' %' : '–'}</td>
+          <td class="r red">${worst ? eur(worst.end) + ` <span class="small">(${worst.y0})</span>` : '–'}</td><td class="r">${med ? eur(med.end) : '–'}</td><td class="r green">${top ? eur(top.end) + ` <span class="small">(${top.y0})</span>` : '–'}</td></tr>`;
+      }).join('') + `<tr><td class="small">Selbst eingezahlt</td><td class="r small">${eur(paid)}</td><td colspan="5"></td></tr></tbody>`;
+    $('spNote').innerHTML = `Tatsächliche Jahresrenditen in Euro (vor 1999 D-Mark), inkl. Dividenden und Zinsen, vor Kosten und Steuern. „Alle Startjahre“ vergleicht jeden möglichen Beginn zwischen ${first} und ${maxStart}, jeweils in der Kaufkraft des Startjahres. Rückgänge innerhalb eines Jahres sind mit Jahreswerten nicht sichtbar, echte Tiefpunkte lagen oft noch tiefer. ${esc(H.note || '')} <a href="#quellen">Quellen</a>`;
+  }
+
+  function renderCrashSim() {
     const M = sp.years * 12, { paths, ws, modeled } = assetPaths(M);
     const id = ideal();
     const list = P.map((p, i) => ({ name: p.name, w: p.w, i })).concat([{ name: 'Dein idealer Mix (±' + state.target.toLocaleString('de-DE') + ' %)', w: id.w, i: 'ideal' }]);

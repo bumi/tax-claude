@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vorsorge-Vergleich — Was Kosten, Förderung und Steuern ausmachen</title>
+<meta name="description" content="ETF-Sparplan, Bank-Fondssparplan, Rentenversicherung, Altersvorsorgedepot und Betriebsrente im Vergleich: Was kommt bei gleichem Netto-Einsatz im Alter heraus? Mit Kosten, Zulagen, Steuern und Sozialabgaben.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vorsorge-Vergleich — Was Kosten, Förderung und Steuern ausmachen">
+<meta property="og:locale" content="de_DE">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 28px; align-items: start; }
+.inputs { display: flex; flex-direction: column; gap: 20px; }
+.prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.prod { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+.prod h3 { font-size: 18px; display: flex; align-items: center; gap: 8px; }
+.prod ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: var(--dim); }
+.bars { display: flex; flex-direction: column; gap: 10px; }
+.brow { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 110px; gap: 12px; align-items: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+.btrack { height: 26px; background: var(--bg); border-radius: 5px; position: relative; overflow: hidden; }
+.bfill { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 5px; }
+.flag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #F3E8CF; color: #7A520F; margin-left: 4px; }
+@media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .brow { grid-template-columns: minmax(0, 1fr) 90px; } .btrack { grid-column: 1 / -1; order: 3; } }
+</style>
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="index.html">Dein Geld</a>
+  <a href="steuern.html">Steuerrechner</a>
+  <a href="vermoegen.html">Vermögensrechner</a>
+  <a href="portfolio.html">Portfolio-Mix</a>
+  <a href="kosten.html" class="active">Vorsorge-Vergleich</a>
+</nav>
+
+<main class="page">
+  <header class="stack-s" style="max-width:860px">
+    <div class="eyebrow">Vorsorge-Vergleich</div>
+    <h1>Was kommt bei gleichem Einsatz im Alter heraus?</h1>
+    <p class="lead">Kosten, staatliche Zulagen, Steuern und Sozialabgaben entscheiden oft mehr über deine Rente als die Wahl der Aktien. Hier legst du in jedes Produkt denselben Betrag aus deinem Netto und siehst, was am Ende auf deinem Konto landet.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="inputs">
+      <section class="card stack" style="gap:18px;padding:24px">
+        <div class="stack-s"><div class="step">Deine Situation</div><h2>Einsatz und Zeitraum</h2></div>
+        <div id="fields" class="stack" style="gap:18px"></div>
+        <button class="toggle" id="tChildless" type="button"><span class="track"></span><span><span class="t1">Kinderlos</span><span class="t2">Höherer Pflegebeitrag, keine Kinderzulage</span></span></button>
+        <p class="note" id="srcNote"></p>
+      </section>
+      <section class="card stack" style="gap:18px;padding:24px">
+        <div class="stack-s"><div class="step">Annahmen</div><h2>Markt und Alter</h2></div>
+        <div id="fields2" class="stack" style="gap:18px"></div>
+      </section>
+    </aside>
+
+    <div class="stack" style="gap:28px;min-width:0">
+      <section class="card stack">
+        <div class="stack-s">
+          <h2>Monatlich netto im Alter</h2>
+          <p class="sub" id="intro"></p>
+        </div>
+        <div class="bars" id="bars"></div>
+        <div class="seg" role="group" aria-label="Darstellung" style="align-self:flex-start">
+          <button type="button" id="bNom" aria-pressed="false">Nominal</button>
+          <button type="button" id="bReal" aria-pressed="true">Heutige Kaufkraft</button>
+        </div>
+      </section>
+
+      <section class="card stack">
+        <h2>Im Detail</h2>
+        <div class="scroll"><table class="tbl" id="tbl" style="min-width:820px"></table></div>
+        <p class="small" style="margin:0" id="tblNote"></p>
+      </section>
+
+      <section class="card stack">
+        <h2>Die Produkte und unsere Annahmen</h2>
+        <div class="prod-grid" id="prods"></div>
+      </section>
+
+      <section class="card sources" id="quellen">
+        <h2 style="margin-bottom:12px">Quellen</h2>
+        <ol id="srcList"></ol>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="foot">Vereinfachte Modellrechnung, keine Anlage- oder Steuerberatung. Kosten echter Verträge weichen stark ab: Prüfe das Produktinformationsblatt (Effektivkosten). Stand: November 2026.</footer>
+
+<script src="common.js"></script>
+<script src="sim.js"></script>
+<script src="tax.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { $, esc, eur, pp } = U;
+  const T = TAX, TP = TAX.P;
+  const KV_FREI = 197.75; // Freibetrag KV bzw. Freigrenze PV für Betriebsrenten 2026 (pro Monat)
+
+  const saved = SIM.load();
+  const state = { budget: 150, salary: 4000, years: saved && saved.years ? saved.years : 30, kids: 0, childless: true,
+    ret: 7, payYears: 18, payRet: 3, taxOld: 20, inf: saved && typeof saved.inf === 'number' ? saved.inf : 2, real: true };
+
+  const PRODUCTS = [
+    { id: 'etf', name: 'ETF-Sparplan', color: '#1F5C4A', costs: 'TER 0,2 % pro Jahr, keine Kaufgebühren',
+      pts: ['Weltweiter Aktien-ETF im eigenen Depot', 'Jederzeit verfügbar, vererbbar', 'Im Alter: Abgeltungsteuer nur auf den Gewinnanteil, 30 % Teilfreistellung, 1.000 € pro Jahr frei'] },
+    { id: 'bank', name: 'Fondssparplan der Bank', color: '#A0573F', costs: '5 % Ausgabeaufschlag, 1,6 % laufende Kosten',
+      pts: ['Aktiver Aktienfonds, Kauf über die Hausbank', 'Typische Kosten laut Finanztip', 'Steuern wie beim ETF'] },
+    { id: 'rv', name: 'Fondsgebundene Rentenversicherung', color: '#8C6BB1', costs: '2,5 % Abschlusskosten, 1,5 % laufende Kosten',
+      pts: ['Abschlusskosten: 2,5 % aller Beiträge, verrechnet in den ersten 5 Jahren', 'Effektivkosten so meist 1,5–2,5 % pro Jahr', 'Auszahlung als Kapital ab 62 nach 12 Jahren: Hälfte des Gewinns mit persönlichem Steuersatz, 15 % Teilfreistellung'] },
+    { id: 'av', name: 'Altersvorsorgedepot (ab 2027)', color: '#5B7393', costs: 'bis 1,0 % Kosten (Standardprodukt), wir nehmen 0,8 %',
+      pts: ['Zulage: 50 % auf die ersten 360 € im Jahr, 25 % bis 1.800 €, dazu bis 300 € je Kind', 'Steuerersparnis über die Zulage hinaus wird erstattet', 'Gefördert sind bis 150 € im Monat; der Rest deines Betrags geht hier in einen ETF-Sparplan', 'Im Alter voll steuerpflichtig, Auszahlplan mindestens bis 85'] },
+    { id: 'bav', name: 'Betriebsrente (Entgeltumwandlung)', color: '#B8892B', costs: '1,5 % laufende Kosten, 15 % Arbeitgeberzuschuss',
+      pts: ['Beitrag kommt vom Brutto: spart heute Steuern und Sozialabgaben', 'Arbeitgeber legt 15 % dazu (gesetzliches Minimum)', 'Im Alter: voll steuerpflichtig, voller Kranken- und Pflegebeitrag (über 197,75 € im Monat)', 'Weniger Rentenpunkte: Die gesetzliche Rente sinkt etwas'] },
+  ];
+
+  const FIELDS = [
+    { box: 'fields', k: 'budget', label: 'Monatlicher Einsatz aus deinem Netto', min: 25, max: 500, step: 5, fmt: v => eur(v) },
+    { box: 'fields', k: 'salary', label: 'Bruttogehalt im Monat', min: 1500, max: 12000, step: 100, fmt: v => eur(v) },
+    { box: 'fields', k: 'years', label: 'Jahre bis zur Rente', min: 5, max: 45, step: 1, fmt: v => v + ' Jahre' },
+    { box: 'fields', k: 'kids', label: 'Kinder mit Kindergeld', min: 0, max: 4, step: 1, fmt: v => String(v) },
+    { box: 'fields2', k: 'ret', label: 'Marktrendite vor Kosten', min: 2, max: 10, step: 0.5, fmt: v => pp(v) },
+    { box: 'fields2', k: 'payYears', label: 'Auszahlung über', min: 10, max: 30, step: 1, fmt: v => v + ' Jahre' },
+    { box: 'fields2', k: 'payRet', label: 'Rendite während der Auszahlung', min: 0, max: 6, step: 0.5, fmt: v => pp(v) },
+    { box: 'fields2', k: 'taxOld', label: 'Dein Steuersatz im Alter (Grenzsteuersatz)', min: 0, max: 42, step: 1, fmt: v => pp(v) },
+    { box: 'fields2', k: 'inf', label: 'Inflation', min: 0, max: 5, step: 0.1, fmt: v => pp(v) },
+  ];
+  FIELDS.forEach(f => {
+    $(f.box).insertAdjacentHTML('beforeend', `<label class="field"><div class="between"><span class="lbl">${f.label}</span><span class="val" id="v_${f.k}"></span></div><input type="range" id="i_${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${state[f.k]}"></label>`);
+    $('i_' + f.k).addEventListener('input', e => { state[f.k] = Number(e.target.value); render(); });
+  });
+  U.toggle($('tChildless'), () => state.childless, v => { state.childless = v; if (!v && state.kids === 0) state.kids = 1; if (v) state.kids = 0; render(); });
+  $('bNom').addEventListener('click', () => { state.real = false; render(); });
+  $('bReal').addEventListener('click', () => { state.real = true; render(); });
+  $('srcNote').textContent = saved ? 'Jahre und Inflation übernommen aus deinem Vermögensrechner.' : 'Tipp: Werte aus dem Vermögensrechner werden hier übernommen.';
+
+  // ── Hilfsrechnungen ────────────────────────────────────────────────────────
+  const mRate = r => Math.pow(1 + r, 1 / 12) - 1;
+  // Monatliche Auszahlung (Auszahlplan, gleiche Beträge) aus Kapital K über n Monate bei Monatszins i
+  const annuity = (K, n, i) => i === 0 ? K / n : K * i / (1 - Math.pow(1 + i, -n));
+  // Interner Zinsfuß (Rendite auf den eigenen Einsatz) aus monatlichen Zahlungen, als Jahreszins
+  function irr(cfs) {
+    const npv = r => cfs.reduce((s, c, t) => s + c / Math.pow(1 + r, t), 0);
+    let lo = -0.03, hi = 0.03;
+    if (npv(lo) * npv(hi) > 0) return null;
+    for (let k = 0; k < 80; k++) { const mid = (lo + hi) / 2; if (npv(lo) * npv(mid) <= 0) hi = mid; else lo = mid; }
+    return Math.pow(1 + (lo + hi) / 2, 12) - 1;
+  }
+  // Ansparen: monatliche Beiträge, Wachstum nach Kosten, optional Abzüge (Abschlusskosten) und Gutschriften (Zulagen)
+  function accumulate(M, monthly, cost, opts = {}) {
+    const g = Math.pow((1 + state.ret / 100) * (1 - cost), 1 / 12);
+    let V = 0, basis = 0;
+    for (let m = 0; m < M; m++) {
+      V = V * g + monthly * (1 - (opts.entry || 0));
+      basis += monthly;
+      if (opts.zillmer && m < Math.min(60, M)) V -= opts.zillmer / Math.min(60, M);
+      if (opts.credit && (m + 1) % 12 === 0) { const c = opts.credit(Math.floor(m / 12)); V += c; basis += c; }
+      V = Math.max(0, V);
+    }
+    return { V, basis };
+  }
+  const ETF_TAX = (gross, gainShare) => Math.max(0, gross * gainShare * 0.7 - 1000 / 12) * 0.26375;
+
+  function compute() {
+    const s = state, M = s.years * 12, n = s.payYears * 12, ip = mRate(s.payRet / 100), annual = s.salary * 12, kids = s.childless ? 0 : s.kids;
+    const B = s.budget, tOld = s.taxOld / 100;
+    const res = [];
+    const payout = (K, netOf) => { const gross = annuity(K, n, ip); return { gross, net: netOf(gross) }; };
+    const flows = (save, pay, refunds) => { const cf = []; for (let m = 0; m < M; m++) cf.push(-save + ((m + 1) % 12 === 0 && refunds ? refunds(Math.floor(m / 12)) : 0)); for (let m = 0; m < n; m++) cf.push(pay); return cf; };
+    const free = (monthly, cost, opts) => accumulate(M, monthly, 0, Object.assign({}, opts, { zillmer: 0, entry: 0 })).V; // ohne Kosten
+
+    // ETF
+    { const a = accumulate(M, B, 0.002), gs = Math.max(0, (a.V - a.basis) / a.V);
+      const p = payout(a.V, gr => gr - ETF_TAX(gr, gs));
+      res.push({ id: 'etf', K: a.V, paid: B * M, costs: free(B) - a.V, pay: p, irr: irr(flows(B, p.net)) }); }
+    // Bank
+    { const a = accumulate(M, B, 0.016, { entry: 0.05 }), gs = Math.max(0, (a.V - a.basis) / a.V);
+      const p = payout(a.V, gr => gr - ETF_TAX(gr, gs));
+      res.push({ id: 'bank', K: a.V, paid: B * M, costs: free(B) - a.V, pay: p, irr: irr(flows(B, p.net)) }); }
+    // Rentenversicherung: Kapitalauszahlung, halber Gewinn (nach 15 % Teilfreistellung) mit persönlichem Steuersatz
+    { const prem = B * M, a = accumulate(M, B, 0.015, { zillmer: 0.025 * prem });
+      const gain = Math.max(0, a.V - prem), tax = gain * 0.85 * 0.5 * tOld, K = a.V - tax;
+      const p = payout(K, gr => gr);
+      res.push({ id: 'rv', K: a.V, paid: prem, costs: free(B) - a.V, pay: p, taxNote: tax, irr: irr(flows(B, p.net)) }); }
+    // Altersvorsorgedepot (bis 150 €/Monat gefördert, Rest im ETF)
+    { const own = Math.min(B, 150), rest = B - own, own12 = own * 12;
+      const zul = 0.5 * Math.min(own12, 360) + 0.25 * Math.max(0, Math.min(own12, 1800) - 360) + kids * Math.min(own12, 300);
+      const base = T.calc(annual, !s.childless || kids > 0, false);
+      const ded = Math.min(own12 + zul, 1800 + zul);
+      const taxSave = (T.incomeTax(base.zvE) + T.soli(T.incomeTax(base.zvE))) - (T.incomeTax(base.zvE - ded) + T.soli(T.incomeTax(base.zvE - ded)));
+      const refund = Math.max(0, taxSave - zul);
+      const a = accumulate(M, own, 0.008, { credit: () => zul });
+      const e = rest > 0 ? accumulate(M, rest, 0.002) : { V: 0, basis: 0 }, gs = e.V ? Math.max(0, (e.V - e.basis) / e.V) : 0;
+      const pa = payout(a.V, gr => gr * (1 - tOld)), pe = rest > 0 ? payout(e.V, gr => gr - ETF_TAX(gr, gs)) : { gross: 0, net: 0 };
+      const p = { gross: pa.gross + pe.gross, net: pa.net + pe.net };
+      res.push({ id: 'av', K: a.V + e.V, paid: B * M, refundY: refund, zul, costs: free(own, 0, { credit: () => zul }) - a.V + (rest > 0 ? free(rest) - e.V : 0),
+        pay: p, irr: irr(flows(B, p.net, () => refund)), split: { own, rest } }); }
+    // Betriebsrente: Umwandlung G vom Brutto so, dass das Netto um B sinkt
+    { const net0 = T.calc(annual, !s.childless || kids > 0, false).net;
+      const netWith = G => T.calc(annual, !s.childless || kids > 0, false, G * 12).net;
+      let lo = 0, hi = 0.08 * TP.bbgRV / 12;
+      if (net0 - netWith(hi) < B * 12) lo = hi; else for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (net0 - netWith(mid) < B * 12) lo = mid; else hi = mid; }
+      const G = lo, netCost = (net0 - netWith(G)) / 12;
+      const sub = 0.15 * Math.min(G, 0.04 * TP.bbgRV / 12);
+      const a = accumulate(M, G + sub, 0.015);
+      const pvRate = TP.pv + (s.childless ? TP.pvChildless : 0);
+      const lostRente = s.years * Math.min(G * 12, 0.04 * TP.bbgRV) / TP.durchschnitt * TP.rentenwert; // brutto pro Monat (heutiger Rentenwert)
+      const lostNet = lostRente * (1 - tOld - (TP.kv / 2 + TP.zusatz / 2 + pvRate));
+      const p = payout(a.V, gr => gr - gr * tOld - Math.max(0, gr - KV_FREI) * (TP.kv + TP.zusatz) - (gr > KV_FREI ? gr * pvRate : 0) - lostNet * Math.pow(1 + s.inf / 100, s.years));
+      res.push({ id: 'bav', K: a.V, paid: netCost * M, G, sub, lostRente, costs: free(G + sub) - a.V, pay: p, irr: irr(flows(netCost, p.net)), capped: G >= 0.08 * TP.bbgRV / 12 - 1 }); }
+    return res;
+  }
+
+  function render() {
+    const s = state;
+    FIELDS.forEach(f => { $('v_' + f.k).textContent = f.fmt(s[f.k]); $('i_' + f.k).value = s[f.k]; });
+    $('i_kids').disabled = s.childless;
+    $('bNom').setAttribute('aria-pressed', String(!s.real)); $('bReal').setAttribute('aria-pressed', String(s.real));
+    const res = compute(), defl = s.real ? Math.pow(1 + s.inf / 100, s.years) : 1;
+    const PB = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+    $('intro').textContent = `Du zahlst ${s.years} Jahre lang jeden Monat ${eur(s.budget)} aus deinem Netto ein. Ab Rentenbeginn wird das Guthaben über ${s.payYears} Jahre ausgezahlt, nach Steuern und Sozialabgaben${s.real ? ', umgerechnet in heutige Kaufkraft' : ''}.`;
+    const max = Math.max(...res.map(r => r.pay.net / defl));
+    const best = Math.max(...res.map(r => r.pay.net));
+    $('bars').innerHTML = res.map(r => { const p = PB[r.id], v = r.pay.net / defl; return `<div class="brow"><div><div style="font-weight:${r.pay.net === best ? 600 : 500}">${esc(p.name)}</div><div class="small">${esc(p.costs)}</div></div>
+      <div class="btrack"><div class="bfill" style="width:${Math.max(0, v / max * 100)}%;background:${p.color}"></div></div><div style="text-align:right;font-weight:600">${eur(v)}</div></div>`; }).join('');
+    $('tbl').innerHTML = `<thead><tr><th>Produkt</th><th class="r">Dein Netto-Einsatz</th><th class="r">Guthaben bei Rentenbeginn</th><th class="r">davon weg durch Kosten</th><th class="r">Monatlich brutto</th><th class="r">Monatlich netto</th><th class="r">Rendite auf deinen Einsatz</th></tr></thead><tbody>` +
+      res.map(r => { const p = PB[r.id]; let note = '';
+        if (r.id === 'av') note = `<div class="small">Zulage ${eur(r.zul)}/Jahr${r.refundY > 0.5 ? `, Steuererstattung ${eur(r.refundY)}/Jahr` : ''}${r.split.rest > 0 ? `; ${eur(r.split.rest)}/Monat im ETF` : ''}</div>`;
+        if (r.id === 'bav') note = `<div class="small">${eur(r.G)} vom Brutto + ${eur(r.sub)} vom Arbeitgeber${r.capped ? ' (Höchstgrenze erreicht)' : ''}; gesetzliche Rente −${eur(r.lostRente)}/Monat (heutiger Wert)</div>`;
+        if (r.id === 'rv') note = `<div class="small">Steuer bei Auszahlung ${eur(r.taxNote)}</div>`;
+        return `<tr><td><span class="row" style="gap:8px"><span class="sw" style="background:${p.color}"></span><span style="font-weight:500">${esc(p.name)}</span></span>${note}</td>
+        <td class="r">${eur((r.paid - (r.refundY || 0) * s.years) / 1)}</td><td class="r">${eur(r.K / defl)}</td><td class="r red">${eur(r.costs / defl)}</td>
+        <td class="r">${eur(r.pay.gross / defl)}</td><td class="r" style="font-weight:600">${eur(r.pay.net / defl)}</td><td class="r">${r.irr === null ? '–' : U.pct(r.irr, 1)}</td></tr>`; }).join('') + '</tbody>';
+    $('tblNote').innerHTML = `<strong>Rendite auf deinen Einsatz</strong>: der jährliche Zins, den dein Geld unterm Strich gebracht hat, nach allen Kosten, Zulagen, Steuern und Abgaben (interner Zinsfuß). Er ist die fairste Vergleichszahl. Guthaben${s.real ? ' und Auszahlungen in heutiger Kaufkraft' : ' nominal'}. Netto-Einsatz ist bereits um Steuererstattungen gekürzt; bei der Betriebsrente ist es die tatsächliche Minderung deines Nettogehalts.`;
+    $('prods').innerHTML = PRODUCTS.map(p => `<div class="prod"><h3><span class="sw" style="background:${p.color};width:12px;height:12px"></span>${esc(p.name)}</h3><div class="small" style="font-size:13px;color:var(--ink)">${esc(p.costs)}</div><ul>${p.pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('') +
+      `<div class="prod" style="background:var(--amber-bg)"><h3>Was du wissen solltest</h3><ul>
+        <li>Alle Produkte bekommen dieselbe Marktrendite vor Kosten. Unterschiede entstehen nur durch Kosten, Förderung, Steuern und Abgaben.</li>
+        <li>Altersvorsorgedepot: Ob auf die Auszahlungen Kranken- und Pflegebeiträge fällig werden, ist noch nicht abschließend geklärt <span class="flag">unsicher</span>. Wir nehmen an: nein (wie bei Riester für Pflichtversicherte).</li>
+        <li>Betriebsrente: Die Kosten echter Verträge reichen von unter 1 % bis über 2 % <span class="flag">Spanne</span>. Manche Arbeitgeber zahlen mehr als 15 % dazu.</li>
+        <li>Der ETF-Sparplan ist flexibel und vererbbar. Bei den geförderten Produkten bekommst du dein Geld erst im Alter, sonst sind Zulagen zurückzuzahlen.</li>
+        <li>Die Vorabpauschale beim ETF (Basiszins 2026: 3,2 %) wird später verrechnet und ist hier vereinfacht weggelassen.</li></ul></div>`;
+  }
+
+  $('srcList').innerHTML = [
+    'Altersvorsorgedepot, Zulagen und Kostendeckel: <a href="https://www.bundestag.de/dokumente/textarchiv/2026/kw13-de-altersvorsorge-1156798" target="_blank" rel="noopener">Bundestag, Altersvorsorgereformgesetz (März 2026)</a>; <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/reform-der-privaten-altersvorsorge.html" target="_blank" rel="noopener">BMF, Fragen und Antworten</a>; <a href="https://www.finanztip.de/daily/av-depot-kommt-starke-verbesserungen-aber-groesstes-problem-bleibt" target="_blank" rel="noopener">Finanztip</a>',
+    'Betriebsrente: Arbeitgeberzuschuss <a href="https://www.gesetze-im-internet.de/betravg/__1a.html" target="_blank" rel="noopener">§ 1a BetrAVG</a>, Beitragsgrenzen <a href="https://www.gesetze-im-internet.de/svbezgrv_2026/__4.html" target="_blank" rel="noopener">Rechengrößen 2026</a>, Kranken- und Pflegebeiträge auf Betriebsrenten: <a href="https://www.tk.de/techniker/versicherung/gut-versichert-in-jeder-lebenslage/versichert-rentner/rente-beitraege-krankenversicherung/rentner-betriebsrente-freibetrag-pflichtversichert-2076770" target="_blank" rel="noopener">Techniker Krankenkasse</a>',
+    'Rentenversicherung: Höchstzillmersatz 2,5 % <a href="https://www.gesetze-im-internet.de/deckrv_2016/__4.html" target="_blank" rel="noopener">§ 4 DeckRV</a>, Besteuerung <a href="https://www.gesetze-im-internet.de/estg/__20.html" target="_blank" rel="noopener">§ 20 Abs. 1 Nr. 6 EStG</a>, Kosten: <a href="https://www.finanztip.de/fondsgebundene-rentenversicherung/" target="_blank" rel="noopener">Finanztip</a>',
+    'Fondskosten: <a href="https://www.finanztip.de/aktienfonds/" target="_blank" rel="noopener">Finanztip, Aktienfonds und ihre Kosten</a>',
+    'Abgeltungsteuer, Teilfreistellung, Sparerpauschbetrag: <a href="https://www.gesetze-im-internet.de/estg/__32d.html" target="_blank" rel="noopener">§ 32d EStG</a>, <a href="https://www.gesetze-im-internet.de/invstg_2018/__20.html" target="_blank" rel="noopener">§ 20 InvStG</a>, <a href="https://www.gesetze-im-internet.de/estg/__20.html" target="_blank" rel="noopener">§ 20 Abs. 9 EStG</a>; Basiszins 2026: <a href="https://www.haufe.de/steuern/finanzverwaltung/18-abs-4-invstg-basiszins-zur-berechnung-der-vorabpauschale_164_481896.html" target="_blank" rel="noopener">Haufe</a>',
+    'Lohnsteuer und Sozialabgaben 2026: siehe <a href="steuern.html#quellen">Steuerrechner</a>',
+  ].map(x => `<li>${x}</li>`).join('');
+
+  render();
+})();
+</script>
+</body>
+</html>
