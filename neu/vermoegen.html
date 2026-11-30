@@ -265,13 +265,14 @@
   };
 
   const state = { start: 10000, rate: 300, dyn: 2, years: 25, preset: 'msci', ret: 8, vol: 15, ter: 0.2, taxMode: 'etf', inf: 2, tax: true,
-    crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mc: false, real: false, w: 1500, wInf: true, startAge: 30, endAge: 100, hist: false, histYear: 2000, hover: null };
+    crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mc: false, real: false, w: 1500, wInf: true, startAge: 30, endAge: 100, hist: false, histYear: 2000, basePreset: 'msci', hover: null };
 
   const CRASH_BY = SIM.CRASH_BY;
   // Zuletzt verwendete Einstellungen (auch aus dem Portfolio-Mix) übernehmen
   (function restore() {
     const v = SIM.load(); if (!v) return;
-    ['start', 'rate', 'dyn', 'years', 'inf', 'seed', 'startAge', 'endAge'].forEach(k => { if (typeof v[k] === 'number' && isFinite(v[k])) state[k] = v[k]; });
+    const LIM = { start: [0, 200000], rate: [25, 3000], dyn: [0, 10], years: [1, 50], inf: [0, 8], seed: [0, 2147483647], startAge: [16, 110], endAge: [16, 110] };
+    Object.keys(LIM).forEach(k => { if (typeof v[k] === 'number' && isFinite(v[k])) state[k] = Math.min(LIM[k][1], Math.max(LIM[k][0], v[k])); });
     if (v.crashMode === 'manual' || v.crashMode === 'random') state.crashMode = v.crashMode;
     if (Array.isArray(v.crashList)) state.crashList = SIM.normalize(v.crashList.map(e => ({ id: String(e.id), year: Number(e.year) })));
   })();
@@ -286,7 +287,9 @@
   const dauer = mo => { const y = Math.floor(mo / 12), r = mo % 12; return [y ? jahre(y) : '', r ? `${r} ${r === 1 ? 'Monat' : 'Monate'}` : ''].filter(Boolean).join(' und ') || '0 Monate'; };
 
   const HIST_KEY = { msci: 'equity', sp500: 'sp500', gold: 'gold', btc: 'btc', festgeld: 'cash', custom: 'equity' };
-  function histSeries(s) { return window.HIST ? HIST_KEY[s.preset] || null : null; }
+  function histSeries(s) { return window.HIST ? HIST_KEY[s.preset === 'custom' ? s.basePreset : s.preset] || null : null; }
+  // Startjahr auf die verfügbaren Daten der Reihe begrenzen, ohne die Wahl dauerhaft zu ändern
+  function histYearEff(s) { const k = histSeries(s); if (!k) return s.histYear; const last = HIST.years[HIST.years.length - 1]; return Math.min(last, Math.max(histFirst(k), s.histYear)); }
   const histFirst = key => { const v = HIST.series[key]; return HIST.years[v.findIndex(x => x !== null)]; };
 
   // ── Simulation ─────────────────────────────────────────────────────────────
@@ -298,7 +301,7 @@
     const rNet = (s.ret - s.ter) / 100, inf = s.inf / 100, rm = Math.pow(1 + rNet, 1 / 12) - 1;
     // Echte Geschichte: tatsächliche Jahresrenditen und Inflation ab dem gewählten Jahr, danach Durchschnittswerte
     const hser = histSeries(s), H = window.HIST;
-    const hYear = m => s.hist && hser ? s.histYear + Math.floor(m / 12) : null;
+    const hy0 = histYearEff(s), hYear = m => s.hist && hser ? hy0 + Math.floor(m / 12) : null;
     const hVal = (key, m) => { const y = hYear(m); if (y === null) return null; const k = H.years.indexOf(y); return k < 0 ? null : H.series[key][k]; };
     const saveM = s.years * 12;
     const needM = Math.max(0, (s.endAge - s.startAge - s.years) * 12); // Entnahmemonate bis zum gewählten Alter
@@ -307,7 +310,7 @@
     for (let m = 0; m < N; m++) { const ci = hVal('cpi', m); infArr[m + 1] = infArr[m] * Math.pow(1 + (ci !== null ? ci : inf), 1 / 12); }
     const F = m => infArr[Math.max(0, Math.min(N, Math.round(m)))]; // Preisniveau nach m Monaten (1 = heute)
     const terMf = Math.pow(1 - s.ter / 100, 1 / 12);
-    const baseMult = m => { const r = hser ? hVal(hser, m) : null; return r !== null ? Math.pow(1 + r, 1 / 12) * terMf : 1 + rm; };
+    const baseMult = m => { let r = hser ? hVal(hser, m) : null; if (r !== null && hser === 'cash') r = Math.max(0, r); return r !== null ? Math.pow(1 + r, 1 / 12) * terMf : 1 + rm; };
     const lifeM = saveM + needM;
     const terM = Math.pow(1 - s.ter / 100, 1 / 12); // laufende Kosten gelten auch im Crash
     // Crashs stammen aus Aktienmärkten; bei Festgeld werden sie nicht angewendet
@@ -332,7 +335,7 @@
 
     function run(mult, W, full) {
       let V = s.start, basis = s.start, inv = s.start, invR = s.start, dep = null, outNet = 0, taxSum = 0, taxSave = 0;
-      let yStart = V, yIn = 0, yOut = 0, yGross = 0, yTax = 0, allow = ALLOWANCE;
+      let yStart = V, yIn = 0, yOut = 0, yGross = 0, yTax = 0, yInR = 0, yOutR = 0, yTaxR = 0, allow = ALLOWANCE;
       const vals = [V], invs = [inv], invsR = [invR], yearly = [V], rows = [];
       const wFixed = W * F(saveM);
       for (let m = 0; m < N; m++) {
@@ -340,7 +343,7 @@
         V *= mult(m);
         if (m < saveM) {
           const c = s.rate * Math.pow(1 + s.dyn / 100, Math.floor(m / 12));
-          V += c; basis += c; inv += c; yIn += c;
+          V += c; basis += c; inv += c; yIn += c; yInR += c / F(m + 1);
           invR += c / F(m + 1); // Einzahlung in Kaufkraft zum Zeitpunkt der Zahlung
         } else if (V > 0) {
           const need = s.wInf ? W * F(m) : wFixed;
@@ -353,9 +356,9 @@
           }
           if (V <= gross) {
             const net = V * (gross > 0 ? need / gross : 1);
-            yOut += net; yTax += V - net; if (m < lifeM) { outNet += net; taxSum += V - net; } yGross += V; basis = 0; V = 0; dep = m + 1;
+            yOut += net; yTax += V - net; yOutR += net / F(m + 1); yTaxR += (V - net) / F(m + 1); if (m < lifeM) { outNet += net; taxSum += V - net; } yGross += V; basis = 0; V = 0; dep = m + 1;
           } else {
-            basis -= gross * basis / V; V -= gross; yOut += need; yGross += gross; yTax += tax; if (m < lifeM) { outNet += need; taxSum += tax; }
+            basis -= gross * basis / V; V -= gross; yOut += need; yGross += gross; yTax += tax; yOutR += need / F(m + 1); yTaxR += tax / F(m + 1); if (m < lifeM) { outNet += need; taxSum += tax; }
           }
         }
         if ((m + 1) % 12 === 0) {
@@ -363,13 +366,13 @@
           if (taxAnnual && V > 0) {
             const gain = V - yStart - yIn + yGross;
             const t = Math.max(0, gain - ALLOWANCE) * TAX;
-            V -= t; yTax += t; yGross += t;
+            V -= t; yTax += t; yGross += t; yTaxR += t / F(m + 1);
             if (m < saveM) taxSave += t; else if (m < lifeM) taxSum += t;
           }
           yearly.push(V);
           // Wertänderung vor Steuern: V = Vorjahr + Einzahlung − Entnahme − Steuer + Wertänderung
-          if (full) rows.push({ y: (m + 1) / 12, inn: yIn, out: yOut, tax: yTax, gain: V - yStart - yIn + yOut + yTax, V, spar: m < saveM });
-          yStart = V; yIn = 0; yOut = 0; yGross = 0; yTax = 0;
+          if (full) rows.push({ y: (m + 1) / 12, inn: yIn, out: yOut, tax: yTax, innR: yInR, outR: yOutR, taxR: yTaxR, gain: V - yStart - yIn + yOut + yTax, V, spar: m < saveM });
+          yStart = V; yIn = 0; yOut = 0; yGross = 0; yTax = 0; yInR = 0; yOutR = 0; yTaxR = 0;
         }
         if (full) { vals.push(V); invs.push(inv); invsR.push(invR); }
         if (dep && !full) break;
@@ -435,7 +438,7 @@
   $('presets').addEventListener('click', e => {
     const b = e.target.closest('[data-p]'); if (!b) return;
     const p = PRESETS.find(x => x.id === b.dataset.p);
-    Object.assign(state, { preset: p.id, ret: p.ret, vol: p.vol, ter: p.ter, taxMode: p.tax });
+    Object.assign(state, { preset: p.id, basePreset: p.id, ret: p.ret, vol: p.vol, ter: p.ter, taxMode: p.tax });
     render();
   });
   $('crashes').innerHTML = CRASHES.map(c => `<button type="button" class="crash" data-c="${c.id}" title="Hinzufügen"><span class="c1">+ ${esc(c.name)}</span><span class="c2">${esc(c.sub)}</span></button>`).join('');
@@ -535,14 +538,14 @@
     $('histField').hidden = !(s.hist && hk);
     if (hk) {
       const f0 = histFirst(hk), last = HIST.years[HIST.years.length - 1];
-      s.histYear = Math.min(last, Math.max(f0, s.histYear));
-      $('histYear').min = f0; $('histYear').max = last; $('histYear').value = s.histYear;
-      const end = s.histYear + Math.floor(c.lifeM / 12) - 1, dataEnd = Math.min(last, end);
-      $('histLbl').textContent = String(s.histYear);
-      $('histHint').textContent = s.hist ? `Jahr 1 deines Plans verläuft wie ${s.histYear}, Jahr 2 wie ${s.histYear + 1} usw. Echte Daten bis ${dataEnd}${end > last ? `, danach Ø ${pp(s.ret)} Rendite und ${pp(s.inf)} Inflation` : ''}.`
+      const hyE = histYearEff(s);
+      $('histYear').min = f0; $('histYear').max = last; $('histYear').value = hyE;
+      const end = hyE + Math.floor(c.lifeM / 12) - 1, dataEnd = Math.min(last, end);
+      $('histLbl').textContent = String(hyE);
+      $('histHint').textContent = s.hist ? `Jahr 1 deines Plans verläuft wie ${hyE}, Jahr 2 wie ${hyE + 1} usw. Echte Daten bis ${dataEnd}${end > last ? `, danach Ø ${pp(s.ret - s.ter)} Rendite nach Kosten und ${pp(s.inf)} Inflation` : ''}.` + (s.preset === 'custom' ? ' Die Jahresrenditen stammen von der zuletzt gewählten Anlage.' : '') + (hk === 'cash' ? ' Festgeld genähert über den Geldmarktzins, negative Jahre als 0 %.' : '')
         : `Statt gleichmäßiger Ø-Rendite: tatsächliche Jahresrenditen und Inflation ab einem Jahr deiner Wahl (Daten ab ${f0}).`;
       if (s.hist && hk === 'btc') $('histHint').textContent += ' Achtung: Bitcoin startete 2012 bei wenigen Euro. Diese Vervielfachung lässt sich nicht wiederholen.';
-      $('histPicks').innerHTML = [1973, 1980, 1990, 2000, 2008].filter(y => y >= f0 && y <= last).map(y => `<button type="button" class="pill" data-y="${y}" aria-pressed="${y === s.histYear}">${y}</button>`).join('');
+      $('histPicks').innerHTML = (f0 >= 2010 ? [2012, 2014, 2017, 2018, 2021] : [1973, 1980, 1990, 2000, 2008]).filter(y => y >= f0 && y <= last).map(y => `<button type="button" class="pill" data-y="${y}" aria-pressed="${y === hyE}">${y}</button>`).join('');
     } else $('histHint').textContent = 'Für diese Anlage liegen keine Jahresdaten vor.';
     $('tHist').setAttribute('aria-pressed', String(!!(s.hist && hk)));
 
@@ -609,12 +612,14 @@
       det.rows.filter(r => r.y <= totalY).map(r => {
         const d = s.real ? c.F(r.y * 12) : 1;
         // Wertänderung so, dass jede Zeile aufgeht: Vermögen = Vorjahr + Einzahlung − Entnahme − Steuern + Wertänderung
-        const gain = r.V / d - prevV / prevD - r.inn / d + r.out / d + r.tax / d;
+        // In Kaufkraft: jede Zahlung zu ihrem Zeitpunkt umgerechnet, Vermögen zum Jahresende
+        const inn = s.real ? r.innR : r.inn, out = s.real ? r.outR : r.out, tax = s.real ? r.taxR : r.tax;
+        const gain = r.V / d - prevV / prevD - inn + out + tax;
         prevV = r.V; prevD = d;
         const tags = c.windows.filter(w => w.year === r.y).map(w => `<span class="ctag">${esc(w.cr.short)}</span>`).join('');
-        const hy = c.histOn && s.histYear + r.y - 1 <= HIST.years[HIST.years.length - 1] ? ` <span class="small">wie ${s.histYear + r.y - 1}</span>` : '';
+        const hy0e = histYearEff(s), hy = c.histOn && hy0e + r.y - 1 <= HIST.years[HIST.years.length - 1] ? ` <span class="small">wie ${hy0e + r.y - 1}</span>` : '';
         return `<tr><td style="white-space:nowrap">${NOW + r.y - 1}${hy}${tags}</td><td><span class="phase" style="background:${r.spar ? '#DCEBE4' : '#F3E8CF'};color:${r.spar ? '#1F5C4A' : '#7A520F'}">${r.spar ? 'Ansparen' : 'Entnahme'}</span></td>
-          <td class="r">${r.inn ? eur(r.inn / d) : '–'}</td><td class="r">${r.out ? eur(r.out / d) : '–'}</td>${hasTax ? `<td class="r">${r.tax > 0.5 ? eur(r.tax / d) : '–'}</td>` : ''}
+          <td class="r">${r.inn ? eur(inn) : '–'}</td><td class="r">${r.out ? eur(out) : '–'}</td>${hasTax ? `<td class="r">${r.tax > 0.5 ? eur(tax) : '–'}</td>` : ''}
           <td class="r" style="color:${gain >= 0 ? '#1F5C4A' : '#B4432F'}">${(gain >= 0 ? '+' : '−') + eur(Math.abs(gain))}</td><td class="r" style="font-weight:600">${eur(r.V / d)}</td></tr>`;
       }).join('') + '</tbody>';
   }

@@ -213,7 +213,7 @@
       <h2>Warum Mischen hilft</h2>
       <p class="sub">Entscheidend ist nicht nur, wie stark ein Baustein schwankt, sondern ob er <em>gleichzeitig</em> mit den anderen fällt. Gold und Staatsanleihen bewegen sich weitgehend unabhängig von Aktien. Sie federn Crashs ab.</p>
       <p class="sub">Immobilien-Aktien dagegen laufen eng mit dem Weltmarkt mit und bringen im Mix kaum zusätzliche Stabilität. Bitcoin schwankt so stark, dass schon kleine Anteile das Risiko des ganzen Depots deutlich erhöhen.</p>
-      <p class="small" style="margin:0">Korrelation: 1 = bewegen sich immer gleich, 0 = unabhängig, negativ = gegenläufig. Langfristige Näherungswerte auf Basis von Jahresrenditen in Euro.<sup class="ref"><a href="#q6">[6]</a></sup></p>
+      <p class="small" style="margin:0">Korrelation: 1 = bewegen sich immer gleich, 0 = unabhängig, negativ = gegenläufig. Berechnet aus den Jahresrenditen 1972–2025 in Euro (Bitcoin nur 2012–2025), gerundet. Schwankungen ebenso: Aktien ±18 %, Gold ±19 %, Anleihen ±5 %, Immobilien-Aktien ±21 % pro Jahr.<sup class="ref"><a href="#q6">[6]</a></sup></p>
     </div>
     <div class="scroll"><div class="corr" id="corr"></div></div>
   </section>
@@ -238,18 +238,19 @@
   // ── Annahmen (in Euro) ─────────────────────────────────────────────────────
   // ret: langfristige jährliche Rendite (geometrisch) in %, vol: Schwankung (Standardabweichung) in %
   const A = [
-    { id: 'acwi', name: 'Aktien weltweit', short: 'Aktien', ret: 8, vol: 15, color: '#1F5C4A', text: 'Weltweit gestreute Aktien. Der MSCI World brachte seit 1970 in D-Mark bzw. Euro im Schnitt rund 8,5 % pro Jahr inkl. Dividenden. Wir rechnen vorsichtiger mit 8 %. Einbrüche um 50 % gehören dazu.' },
-    { id: 'gold', name: 'Gold', short: 'Gold', ret: 7.5, vol: 16, color: '#B8892B', text: 'Seit 1971 im Schnitt rund 7,5 % pro Jahr in Euro bzw. D-Mark. Keine Zinsen, steigt aber oft, wenn Aktien und Währungen unter Druck geraten.' },
+    { id: 'acwi', name: 'Aktien weltweit', short: 'Aktien', ret: 8, vol: 18, color: '#1F5C4A', text: 'Weltweit gestreute Aktien. Der MSCI World brachte seit 1970 in D-Mark bzw. Euro im Schnitt rund 8,5 % pro Jahr inkl. Dividenden. Wir rechnen vorsichtiger mit 8 %. Einbrüche um 50 % gehören dazu.' },
+    { id: 'gold', name: 'Gold', short: 'Gold', ret: 7.5, vol: 19, color: '#B8892B', text: 'Seit 1971 im Schnitt rund 7,5 % pro Jahr in Euro bzw. D-Mark. Keine Zinsen, steigt aber oft, wenn Aktien und Währungen unter Druck geraten.' },
     { id: 'bond', name: 'Staatsanleihen', short: 'Anleihen', ret: 3, vol: 5, color: '#5B7393', text: 'Euro-Staatsanleihen guter Bonität. Wenig Schwankung, wenig Rendite. Der Stoßdämpfer im Depot, 2022 aber mit −18,5 %.' },
-    { id: 'immo', name: 'Immobilien-Aktien', short: 'Immobilien', ret: 5.5, vol: 19, color: '#A0573F', text: 'Börsennotierte Immobilien (REITs) weltweit. Laufende Mieten, bewegen sich aber eng mit Aktien. 2016–2025 nur 2,5 % pro Jahr.' },
-    { id: 'btc', name: 'Bitcoin', short: 'Bitcoin', ret: 1.7, vol: 50, color: '#D9822B', text: 'Basis: letzte 5 Jahre. Von 50.300 € (Ende Nov. 2021) auf 54.600 € (Ende Nov. 2026), zwischendurch −74 %. 2016–2025 dagegen im Schnitt +69 % pro Jahr.' },
+    { id: 'immo', name: 'Immobilien-Aktien', short: 'Immobilien', ret: 5.5, vol: 21, color: '#A0573F', text: 'Börsennotierte Immobilien (REITs) weltweit. Laufende Mieten, bewegen sich aber eng mit Aktien. 2016–2025 weltweit nur 2,5 % pro Jahr (US-REITs: 5,0 %).' },
+    { id: 'btc', name: 'Bitcoin', short: 'Bitcoin', ret: 1.7, vol: 55, color: '#D9822B', text: 'Basis: letzte 5 Jahre. Von 50.300 € (Ende Nov. 2021) auf 54.600 € (Ende Nov. 2026), zwischendurch −74 %. 2016–2025 dagegen im Schnitt +69 % pro Jahr.' },
   ];
   // Korrelationen in derselben Reihenfolge
+  // Gleichlauf: aus Jahresrenditen 1972–2025 in Euro berechnet (Bitcoin 2012–2025, wenige Daten, gerundet)
   const C = [
-    [1, .2, .2, .8, .35],
-    [.2, 1, .25, .15, 0],
-    [.2, .25, 1, .35, 0],
-    [.8, .15, .35, 1, .3],
+    [1, 0, .05, .7, .35],
+    [0, 1, -.1, 0, 0],
+    [.05, -.1, 1, .2, 0],
+    [.7, 0, .2, 1, .3],
     [.35, 0, 0, .3, 1],
   ];
   const P = [
@@ -276,7 +277,7 @@
     'Euro-Staatsanleihen: Jahresrenditen des Vergleichsindex FTSE EMU GBI ab 2016 laut Factsheet des BlackRock Euro Government Bond Index Fund (<a href="https://www.blackrock.com/de" target="_blank" rel="noopener">blackrock.com</a>); Bundesanleihen-Index (iBoxx € Deutschland): <a href="https://www.bundesbank.de/de/statistiken/geld-und-kapitalmaerkte/zinssaetze-und-renditen" target="_blank" rel="noopener">Deutsche Bundesbank</a>',
     'Immobilien-Aktien: <a href="https://www.lseg.com/en/ftse-russell/indices/epra-nareit" target="_blank" rel="noopener">FTSE EPRA Nareit</a>; Jahresrenditen ab 2016 laut BlackRock Developed Real Estate Index Fund',
     'Bitcoin: <a href="https://coinmarketcap.com/currencies/bitcoin/historical-data/" target="_blank" rel="noopener">CoinMarketCap</a>',
-    'Korrelationen und Schwankungen: <a href="https://www.portfoliovisualizer.com/asset-correlations" target="_blank" rel="noopener">Portfolio Visualizer</a>, <a href="https://curvo.eu/backtest/en" target="_blank" rel="noopener">Curvo</a>',
+    'Korrelationen und Schwankungen: selbst berechnet aus den Jahresrenditen 1972–2025 (siehe „Echte Geschichte“ unten); zum Vergleich <a href="https://www.portfoliovisualizer.com/asset-correlations" target="_blank" rel="noopener">Portfolio Visualizer</a>',
     'Inflation: <a href="https://www.destatis.de/DE/Themen/Wirtschaft/Konjunkturindikatoren/Basisdaten/vpi141a.html" target="_blank" rel="noopener">Destatis, Verbraucherpreisindex</a>',
     'Bausteine in historischen Crashs: US-Staatsanleihen 10 J. berechnet aus Renditen von <a href="https://fred.stlouisfed.org/series/GS10" target="_blank" rel="noopener">FRED</a> und <a href="https://shillerdata.com" target="_blank" rel="noopener">Robert Shiller</a>; <a href="https://www.reit.com/data-research/reit-indexes/monthly-index-values-returns" target="_blank" rel="noopener">Nareit All Equity REITs</a> (ab 1972); Goldpreis (1934 gesetzlich von 20,67 $ auf 35 $ angehoben); Japan: <a href="https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/" target="_blank" rel="noopener">Renditen japanischer Staatsanleihen (Finanzministerium Japan)</a>; Aktien-Crashs: <a href="https://archive.yardeni.com/pub/sp500corrbeartables.pdf" target="_blank" rel="noopener">Yardeni</a>',
   ];
@@ -552,8 +553,10 @@
   $('spManualBox').addEventListener('click', e => {
     const b = e.target.closest('[data-c]'); if (!b) return;
     const L = sp.crashList, last = L[L.length - 1];
-    let y = last ? Math.min(sp.years, last.year + Math.ceil((SIM.CRASH_BY[last.id].fall + SIM.CRASH_BY[last.id].rec) / 12) + 2) : Math.min(5, sp.years);
+    const inRange = L.filter(e2 => e2.year <= sp.years), lastIn = inRange[inRange.length - 1];
+    let y = lastIn ? Math.min(sp.years, lastIn.year + Math.ceil((SIM.CRASH_BY[lastIn.id].fall + SIM.CRASH_BY[lastIn.id].rec) / 12) + 2) : Math.min(5, sp.years);
     while (L.some(e2 => e2.year === y) && y < sp.years) y++;
+    while (L.some(e2 => e2.year === y) && y > 1) y--;
     L.push({ id: b.dataset.c, year: y }); renderSpList(); renderSim();
   });
   const spMode = m => { sp.crashMode = m; renderSpList(); renderSim(); };
@@ -585,7 +588,7 @@
   const SP_COLORS = ['#1F5C4A', '#4F8A6F', '#5B7393', '#A0573F', '#8C6BB1', '#B8892B', '#D9822B', '#18202B'];
   const MODE_NOTE = {
     mc: 'Die realistischste Vorschau: Statt einer einzigen Linie siehst du, wie breit die Ergebnisse streuen. Die Linie in der Mitte ist der typische Verlauf (Median): Die Hälfte der Verläufe liegt darüber, die Hälfte darunter.',
-    hist: 'So wäre es wirklich gelaufen: Wir rechnen mit den tatsächlichen Jahresrenditen ab einem Startjahr deiner Wahl, in Euro (vor 1999 D-Mark).',
+    hist: 'So wäre es wirklich gelaufen: Wir rechnen mit den tatsächlichen Jahresrenditen und der echten Inflation ab einem Startjahr deiner Wahl. Alle Beträge in heutiger Kaufkraft.',
     crash: 'Gleichmäßiges Wachstum mit der Durchschnittsrendite, dazu Crashs, die du selbst festlegst. Gut, um gezielt durchzuspielen, was ein bestimmter Crash zu einem bestimmten Zeitpunkt anrichtet.',
   };
   $('spModes').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (!b) return; sp.mode = b.dataset.mode; renderSim(); });
@@ -631,7 +634,7 @@
   // Monatliche Log-Renditen, multivariat t-verteilt (5 Freiheitsgrade): gemeinsame Extrem-Monate.
   // Dazu Volatilitäts-Cluster (GARCH(1,1) auf den gemeinsamen Marktfaktor): unruhige Phasen halten an.
   // Median-Wachstum je Baustein = seine Durchschnittsrendite (geometrisch), Schwankung im Mittel wie angegeben.
-  const RUNS = 1000, NU = 5, GA = 0.12, GB = 0.85;
+  const RUNS = 1000, NU = 5, GA = 0.08, GB = 0.90; // Persistenz 0,98: unruhige Phasen halten über ein Jahr an
   const CHOL = (function chol(Mx) {
     const n = Mx.length, Lm = Mx.map(() => new Array(n).fill(0));
     for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
@@ -657,7 +660,7 @@
         const e = []; for (let i = 0; i < n; i++) e.push(gauss());
         let chi = 0; for (let k = 0; k < NU; k++) { const z = gauss(); chi += z * z; }
         const w = Math.sqrt(NU / chi) * tScale * Math.sqrt(h); // gemeinsamer Faktor: Extrem-Monate und unruhige Phasen treffen alle
-        prev = e[0] * Math.sqrt(NU / chi) * tScale;
+        prev = e[0] * Math.sqrt(h); // GARCH-Schock: normalverteilter Teil, skaliert mit der aktuellen Varianz
         for (let i = 0; i < n; i++) {
           let z = 0; for (let k = 0; k <= i; k++) z += CHOL[i][k] * e[k];
           mult[(r * M + m) * n + i] = Math.exp(mu[i] + sig[i] * z * w);
@@ -667,7 +670,14 @@
     mcCache = { key, val: mult };
     return mult;
   }
+  const mcMemo = new Map();
   function mcPortfolio(w, mult, M) {
+    const key = [w.join(','), M, sp.mcSeed, sp.start, sp.rate, sp.dyn].join('|');
+    if (mcMemo.has(key)) return mcMemo.get(key);
+    if (mcMemo.size > 60) mcMemo.clear();
+    const out = mcPortfolioCalc(w, mult, M); mcMemo.set(key, out); return out;
+  }
+  function mcPortfolioCalc(w, mult, M) {
     const n = A.length, ends = new Float64Array(RUNS), dds = new Float64Array(RUNS);
     const Y = M / 12, yearly = Array.from({ length: Y + 1 }, () => new Float64Array(RUNS));
     for (let r = 0; r < RUNS; r++) {
@@ -706,12 +716,12 @@
     $('spLegend').innerHTML = list.map((p, k) => `<span class="row" style="gap:6px"><span style="width:16px;height:3px;background:${SP_COLORS[k]};display:inline-block;border-radius:2px"></span>${esc(p.name)}</span>`).join('') +
       `<span class="row" style="gap:6px"><span style="width:16px;height:10px;background:${SP_COLORS[selIdx >= 0 ? selIdx : list.length - 1]};opacity:.25;display:inline-block"></span>80 % der Verläufe (${esc(sel.name)})</span><span class="row" style="gap:6px"><span style="width:16px;border-top:2px dashed #8C93A0;display:inline-block"></span>Eingezahlt</span>`;
     const defl = Math.pow(1 + sp.inf / 100, sp.years), bestMed = Math.max(...list.map(p => p.r.p50));
-    $('spTable').innerHTML = `<thead><tr><th>Depot</th><th class="r">Typisch ${2026 + sp.years}</th><th class="r">Schlechte 10 %</th><th class="r">Gute 10 %</th><th class="r">Typ. Kaufkraft</th><th class="r">Weniger als eingezahlt</th><th class="r">Rückgang (1 von 10)</th></tr></thead><tbody>` +
+    $('spTable').innerHTML = `<thead><tr><th>Depot</th><th class="r">Typisch nach ${sp.years} J.</th><th class="r">Schlechte 10 %</th><th class="r">Gute 10 %</th><th class="r">Typ. Kaufkraft</th><th class="r">Weniger als eingezahlt</th><th class="r">Rückgang (1 von 10)</th></tr></thead><tbody>` +
       list.map((p, k) => `<tr class="click${p === sel ? ' sel' : ''}"${p.i !== 'ideal' ? ` data-sel="${p.i}"` : ''}><td><span class="row" style="gap:8px"><span style="width:12px;height:3px;background:${SP_COLORS[k]};display:inline-block"></span><span style="font-weight:${p.r.p50 === bestMed ? 600 : 400}">${esc(p.name)}</span></span></td>
         <td class="r" style="font-weight:600">${eur(p.r.p50)}</td><td class="r red">${eur(p.r.p10)}</td><td class="r green">${eur(p.r.p90)}</td><td class="r">${eur(p.r.p50 / defl)}</td>
         <td class="r">${Math.round(p.loss * 100)} %</td><td class="r red">−${Math.round(p.r.dd90 * 100)} %</td></tr>`).join('') +
       `<tr><td class="small">Selbst eingezahlt</td><td class="r small">${eur(paid)}</td><td colspan="5"></td></tr></tbody>`;
-    $('spNote').innerHTML = `1.000 Verläufe, jeweils dieselben Marktverläufe für alle Depots. <strong>Typisch</strong> = Median. <strong>Schlechte 10 %</strong>: In einem von zehn Verläufen hast du weniger. <strong>Weniger als eingezahlt</strong>: Anteil der Verläufe, die am Ende unter deinen Einzahlungen liegen. <strong>Rückgang (1 von 10)</strong>: So tief fiel das Depot in jedem zehnten Verlauf mindestens einmal vom Höchststand. Annahmen je Baustein wie oben (Rendite, Schwankung, Gleichlauf). Extrem-Monate über eine t-Verteilung, unruhige Phasen halten an (Volatilitäts-Cluster). Vor Kosten und Steuern. <a href="#quellen">Quellen</a>`;
+    $('spNote').innerHTML = `1.000 Verläufe, jeweils dieselben Marktverläufe für alle Depots. <strong>Typisch</strong> = Median. <strong>Schlechte 10 %</strong>: In einem von zehn Verläufen hast du weniger. <strong>Weniger als eingezahlt</strong>: Anteil der Verläufe, die am Ende unter deinen Einzahlungen liegen. <strong>Rückgang (1 von 10)</strong>: So tief fiel das Depot in jedem zehnten Verlauf mindestens einmal vom Höchststand. Annahmen je Baustein wie oben (Rendite, Schwankung und Gleichlauf aus den Daten 1972–2025). Extrem-Monate über eine t-Verteilung, unruhige Phasen halten an (Volatilitäts-Cluster). Der Rückgang ist inklusive deiner laufenden Einzahlungen gemessen, die ihn etwas abfedern. Vor Kosten und Steuern. <a href="#quellen">Quellen</a>`;
   }
 
   // ── Modus: echte Geschichte ───────────────────────────────────────────────
@@ -720,18 +730,19 @@
   const HKEY = ['equity', 'gold', 'bond', 'reit', 'btc']; // Reihenfolge wie A
   const hFirst = i => { const ser = H.series[HKEY[i]]; const k = ser.findIndex(v => v !== null); return H.years[k]; };
   const hYearIdx = y => H.years.indexOf(y);
+  // Gerechnet wird in heutiger Kaufkraft: Sparrate und Startkapital sind heutige Euro, jede Monatsrendite wird um die
+  // damalige Inflation bereinigt. So sind alle Startjahre vergleichbar, und D-Mark-Zeiten brauchen keine Umrechnung.
+  const blocker = (w, y0) => { for (let i = 0; i < A.length; i++) if (w[i] > 0 && hFirst(i) > y0) return i; return -1; };
   function histRun(w, y0) {
     const Y = sp.years, n = A.length;
-    // Gibt es für jeden verwendeten Baustein Daten im ganzen Zeitraum?
-    for (let i = 0; i < n; i++) if (w[i] > 0 && hFirst(i) > y0) return null;
-    if (y0 + Y - 1 > H.years[H.years.length - 1]) return null;
-    let vals = w.map(x => sp.start * x), peak = sp.start, dd = 0, cpi = 1;
+    if (blocker(w, y0) >= 0 || y0 + Y - 1 > H.years[H.years.length - 1]) return null;
+    let vals = w.map(x => sp.start * x), peak = sp.start, dd = 0;
     const series = [sp.start];
     for (let y = 0; y < Y; y++) {
-      const k = hYearIdx(y0 + y);
-      const mm = A.map((a, i) => { const r = H.series[HKEY[i]][k]; return Math.pow(1 + (r === null ? 0 : r), 1 / 12); });
+      const k = hYearIdx(y0 + y), infl = Math.pow(1 + (H.series.cpi[k] || 0), 1 / 12);
+      const mm = A.map((a, i) => Math.pow(1 + H.series[HKEY[i]][k], 1 / 12) / infl);
+      const c = sp.rate * Math.pow(1 + sp.dyn / 100, y);
       for (let mo = 0; mo < 12; mo++) {
-        const c = sp.rate * Math.pow(1 + sp.dyn / 100, y);
         let V = 0;
         for (let i = 0; i < n; i++) { vals[i] = vals[i] * mm[i] + c * w[i]; V += vals[i]; }
         if (V > peak) peak = V; else dd = Math.max(dd, 1 - V / peak);
@@ -739,9 +750,8 @@
       }
       const V = vals.reduce((a, b) => a + b, 0);
       vals = w.map(x => V * x);
-      cpi *= 1 + (H.series.cpi[k] || 0);
     }
-    return { end: series[series.length - 1], series, dd, cpi };
+    return { end: series[series.length - 1], series, dd };
   }
   function renderHist() {
     const Y = sp.years, last = H.years[H.years.length - 1], first = H.years[0];
@@ -751,36 +761,34 @@
       $('spChart').innerHTML = ''; $('spLegend').innerHTML = ''; $('spTable').innerHTML = ''; $('spNote').textContent = '';
       return;
     }
-    sp.histStart = Math.min(maxStart, Math.max(first, sp.histStart));
+    const hs = Math.min(maxStart, Math.max(first, sp.histStart)); // gewählte Zahl bleibt erhalten
     if (!$('histStart')) {
       $('spHistBox').innerHTML = `<label class="field"><div class="between"><span class="lbl">Du hättest angefangen im Jahr</span><span class="val" id="histStartLbl"></span></div><input type="range" id="histStart" step="1"></label>
         <div class="pills" id="histPicks"></div>`;
       $('histStart').addEventListener('input', e => { sp.histStart = Number(e.target.value); renderSim(); });
       $('histPicks').addEventListener('click', e => { const b = e.target.closest('[data-y]'); if (b) { sp.histStart = Number(b.dataset.y); renderSim(); } });
     }
-    $('histStart').min = first; $('histStart').max = maxStart; $('histStart').value = sp.histStart;
-    $('histStartLbl').textContent = `${sp.histStart} bis ${sp.histStart + Y - 1}`;
-    $('histPicks').innerHTML = [1973, 1987, 2000, 2007, 2020].filter(y => y >= first && y <= maxStart).map(y => `<button type="button" class="pill" data-y="${y}" aria-pressed="${y === sp.histStart}">${y}</button>`).join('');
+    $('histStart').min = first; $('histStart').max = maxStart; $('histStart').value = hs;
+    $('histStartLbl').textContent = `${hs} bis ${hs + Y - 1}`;
+    $('histPicks').innerHTML = [1973, 1987, 2000, 2007, 2020].filter(y => y >= first && y <= maxStart).map(y => `<button type="button" class="pill" data-y="${y}" aria-pressed="${y === hs}">${y}</button>`).join('');
 
     const list = spList(), M = Y * 12;
     list.forEach(p => {
-      p.r = histRun(p.w, sp.histStart);
-      // alle möglichen Startjahre für die Spanne
+      p.r = histRun(p.w, hs);
       const ends = [];
-      for (let y0 = first; y0 <= maxStart; y0++) { const o = histRun(p.w, y0); if (o) ends.push({ y0, end: o.end / o.cpi }); }
+      for (let y0 = first; y0 <= maxStart; y0++) { const o = histRun(p.w, y0); if (o) ends.push({ y0, end: o.end }); }
       ends.sort((a, b) => a.end - b.end);
       p.all = ends;
     });
     const selIdx = list.findIndex(p => p.i === state.sel), sel = list[selIdx >= 0 ? selIdx : list.length - 1], selK = selIdx >= 0 ? selIdx : list.length - 1;
-    // Bündel: alle Startjahre des gewählten Depots (in Euro des jeweiligen Zeitraums)
     const bundle = [];
     for (let y0 = first; y0 <= maxStart; y0++) { const o = histRun(sel.w, y0); if (o) bundle.push({ y0, o }); }
     let max = 0;
     bundle.forEach(b => b.o.series.forEach(v => { max = Math.max(max, v); }));
     list.forEach(p => { if (p.r) p.r.series.forEach(v => { max = Math.max(max, v); }); });
-    const F = chartFrame(M, niceMax(max), { year0: sp.histStart });
+    const F = chartFrame(M, niceMax(max), { year0: hs });
     let g = F.g;
-    bundle.forEach(b => { if (b.y0 !== sp.histStart) g += `<path d="${b.o.series.map((v, m) => (m ? 'L' : 'M') + F.X(m).toFixed(1) + ',' + F.Y(v).toFixed(1)).join('')}" fill="none" stroke="${SP_COLORS[selK]}" stroke-width="1" opacity=".13"/>`; });
+    bundle.forEach(b => { if (b.y0 !== hs) g += `<path d="${b.o.series.map((v, m) => (m ? 'L' : 'M') + F.X(m).toFixed(1) + ',' + F.Y(v).toFixed(1)).join('')}" fill="none" stroke="${SP_COLORS[selK]}" stroke-width="1" opacity=".13"/>`; });
     list.forEach((p, k) => {
       if (!p.r) return;
       const on = p === sel;
@@ -791,15 +799,15 @@
       `<span class="row" style="gap:6px"><span style="width:16px;height:3px;background:${SP_COLORS[selK]};opacity:.3;display:inline-block"></span>${esc(sel.name)}: alle anderen Startjahre</span><span class="row" style="gap:6px"><span style="width:16px;border-top:2px dashed #8C93A0;display:inline-block"></span>Eingezahlt</span>`;
     const paid = paidSeries(M)[M];
     const best = Math.max(...list.filter(p => p.r).map(p => p.r.end));
-    $('spTable').innerHTML = `<thead><tr><th>Depot</th><th class="r">Vermögen ${sp.histStart + Y - 1}</th><th class="r">in Kaufkraft von ${sp.histStart}</th><th class="r">Tiefster Rückgang</th><th class="r">Alle Startjahre: schlechtestes</th><th class="r">Median</th><th class="r">bestes</th></tr></thead><tbody>` +
+    $('spTable').innerHTML = `<thead><tr><th>Depot</th><th class="r">Nach ${Y} J. (Ende ${hs + Y - 1})</th><th class="r">Tiefster Rückgang</th><th class="r">Alle Startjahre: schlechtestes</th><th class="r">Median</th><th class="r">bestes</th></tr></thead><tbody>` +
       list.map((p, k) => {
-        if (!p.r) return `<tr${p.i !== 'ideal' ? ` class="click" data-sel="${p.i}"` : ''}><td><span class="row" style="gap:8px"><span style="width:12px;height:3px;background:${SP_COLORS[k]};display:inline-block"></span>${esc(p.name)}</span></td><td class="r small" colspan="6">Keine Daten für diesen Zeitraum (Bitcoin erst ab ${hFirst(4)})</td></tr>`;
+        if (!p.r) { const b = blocker(p.w, hs); return `<tr${p.i !== 'ideal' ? ` class="click" data-sel="${p.i}"` : ''}><td><span class="row" style="gap:8px"><span style="width:12px;height:3px;background:${SP_COLORS[k]};display:inline-block"></span>${esc(p.name)}</span></td><td class="r small" colspan="5">Keine Daten für diesen Zeitraum (${b >= 0 ? esc(A[b].short) + ' erst ab ' + hFirst(b) : 'Zeitraum zu lang'})</td></tr>`; }
         const a = p.all, med = a.length ? a[Math.floor(a.length / 2)] : null, worst = a[0], top = a[a.length - 1];
         return `<tr class="click${p === sel ? ' sel' : ''}"${p.i !== 'ideal' ? ` data-sel="${p.i}"` : ''}><td><span class="row" style="gap:8px"><span style="width:12px;height:3px;background:${SP_COLORS[k]};display:inline-block"></span><span style="font-weight:${p.r.end === best ? 600 : 400}">${esc(p.name)}</span></span></td>
-          <td class="r" style="font-weight:600">${eur(p.r.end)}</td><td class="r">${eur(p.r.end / p.r.cpi)}</td><td class="r red">${p.r.dd > 0.005 ? '−' + Math.round(p.r.dd * 100) + ' %' : '–'}</td>
-          <td class="r red">${worst ? eur(worst.end) + ` <span class="small">(${worst.y0})</span>` : '–'}</td><td class="r">${med ? eur(med.end) : '–'}</td><td class="r green">${top ? eur(top.end) + ` <span class="small">(${top.y0})</span>` : '–'}</td></tr>`;
-      }).join('') + `<tr><td class="small">Selbst eingezahlt</td><td class="r small">${eur(paid)}</td><td colspan="5"></td></tr></tbody>`;
-    $('spNote').innerHTML = `Tatsächliche Jahresrenditen in Euro (vor 1999 D-Mark), inkl. Dividenden und Zinsen, vor Kosten und Steuern. „Alle Startjahre“ vergleicht jeden möglichen Beginn zwischen ${first} und ${maxStart}, jeweils in der Kaufkraft des Startjahres. Rückgänge innerhalb eines Jahres sind mit Jahreswerten nicht sichtbar, echte Tiefpunkte lagen oft noch tiefer. ${esc(H.note || '')} <a href="#quellen">Quellen</a>`;
+          <td class="r" style="font-weight:600">${eur(p.r.end)}</td><td class="r red">${p.r.dd > 0.005 ? '−' + Math.round(p.r.dd * 100) + ' %' : '–'}</td>
+          <td class="r red">${worst ? eur(worst.end) + ` <span class="small">(${worst.y0})</span>` : '–'}</td><td class="r">${med ? eur(med.end) + ` <span class="small">(${a.length} Startjahre)</span>` : '–'}</td><td class="r green">${top ? eur(top.end) + ` <span class="small">(${top.y0})</span>` : '–'}</td></tr>`;
+      }).join('') + `<tr><td class="small">Selbst eingezahlt</td><td class="r small">${eur(paid)}</td><td colspan="4"></td></tr></tbody>`;
+    $('spNote').innerHTML = `Alle Beträge in heutiger Kaufkraft: Deine Sparrate gilt in heutigen Euro, jede Jahresrendite ist um die damalige Inflation in Deutschland bereinigt. So sind alle Startjahre direkt vergleichbar. Tatsächliche Jahresrenditen in Euro (vor 1999 D-Mark), inkl. Dividenden und Zinsen, vor Kosten und Steuern. „Alle Startjahre“ vergleicht jeden möglichen Beginn, für den das Depot Daten hat. Rückgänge innerhalb eines Jahres sind mit Jahreswerten nicht sichtbar, echte Tiefpunkte lagen oft noch tiefer. ${esc(H.note || '')} <a href="#quellen">Quellen</a>`;
   }
 
   function renderCrashSim() {
@@ -833,9 +841,9 @@
       '<span class="row" style="gap:6px"><span style="width:16px;border-top:2px dashed #8C93A0;display:inline-block"></span>Eingezahlt</span>';
     // Tabelle
     const defl = Math.pow(1 + sp.inf / 100, sp.years);
-    $('spTable').innerHTML = `<thead><tr><th>Depot</th><th class="r">Vermögen ${2026 + sp.years}</th><th class="r">in heutiger Kaufkraft</th><th class="r">Gewinn</th><th class="r">Tiefster Rückgang</th><th class="r">Schlechtestes Jahr</th></tr></thead><tbody>` +
+    $('spTable').innerHTML = `<thead><tr><th>Depot</th><th class="r">Vermögen nach ${sp.years} J.</th><th class="r">in heutiger Kaufkraft</th><th class="r">Gewinn</th><th class="r">Tiefster Rückgang</th><th class="r">Schlechtestes Jahr</th></tr></thead><tbody>` +
       list.map((p, k) => `<tr class="click${p.i === selKey ? ' sel' : ''}"${p.i !== 'ideal' ? ` data-sel="${p.i}"` : ''}><td><span class="row" style="gap:8px"><span style="width:12px;height:3px;background:${SP_COLORS[k]};display:inline-block"></span><span style="font-weight:${p.r.end === best ? 600 : 400}">${esc(p.name)}</span>${p.r.end === best ? '<span class="ctag" style="background:#DCEBE4;color:#1F5C4A">am meisten</span>' : ''}</span></td>
-        <td class="r" style="font-weight:600">${eur(p.r.end)}</td><td class="r">${eur(p.r.end / defl)}</td><td class="r">${eur(p.r.end - p.r.paid)}</td>
+        <td class="r" style="font-weight:600">${eur(p.r.end)}</td><td class="r">${eur(p.r.end / defl)}</td><td class="r">${p.r.end - p.r.paid < 0 ? '−' + eur(p.r.paid - p.r.end) : eur(p.r.end - p.r.paid)}</td>
         <td class="r red">${p.r.maxDD > 0.005 ? '−' + Math.round(p.r.maxDD * 100) + ' %' : '–'}</td><td class="r red">${p.r.worstY < -0.005 ? '−' + Math.round(-p.r.worstY * 100) + ' %' : '–'}</td></tr>`).join('') +
       `<tr><td class="small">Selbst eingezahlt</td><td class="r small">${eur(list[0].r.paid)}</td><td colspan="4"></td></tr></tbody>`;
     $('spNote').innerHTML = `Vor Kosten und Steuern, nominal in Euro; Kaufkraft mit ${U.pp(sp.inf)} Inflation. Tiefster Rückgang = größter Verlust vom bisherigen Höchststand. ` +

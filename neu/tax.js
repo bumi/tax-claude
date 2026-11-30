@@ -48,19 +48,20 @@
   const sum = o => o.kv + o.pv + o.rv + o.av;
 
   // conv: Entgeltumwandlung für die Betriebsrente pro Jahr (steuerfrei bis 8 %, sozialabgabenfrei bis 4 % der BBG RV)
-  function calc(annual, kids, church, conv = 0) {
-    const taxBase = annual - Math.min(conv, 0.08 * P.bbgRV);
-    const svBase = annual - Math.min(conv, 0.04 * P.bbgRV);
+  // capUsed: bereits durch andere Beiträge (z. B. Arbeitgeberzuschuss) genutzter Teil der 8-%- bzw. 4-%-Grenze
+  function calc(annual, kids, church, conv = 0, capUsed = 0) {
+    const taxBase = annual - Math.min(conv, Math.max(0, 0.08 * P.bbgRV - capUsed));
+    const svBase = annual - Math.min(conv, Math.max(0, 0.04 * P.bbgRV - capUsed));
     const s = social(svBase, kids);
     // Vorsorgepauschale ab 2026: RV + KV (ermäßigter Satz) + PV + AV, AV nur im Rahmen von 1.900 €.
     // Immer vom vollen (beitragspflichtigen) Arbeitslohn, auch im Übergangsbereich (BMF-Schreiben vom 14.08.2025).
-    const kB = Math.min(svBase, P.bbgKV), rB = Math.min(svBase, P.bbgRV);
+    const kB = Math.min(taxBase, P.bbgKV), rB = Math.min(taxBase, P.bbgRV); // Basis: steuerpflichtiger Lohn (BMF 14.08.2025)
     const kvpv = kB * (P.kvReduced / 2 + P.zusatz / 2) + kB * (P.pv / 2 + (kids ? 0 : P.pvChildless));
     const vorsorge = Math.ceil(rB * P.rv / 2 + Math.max(kvpv, Math.min(kvpv + rB * P.av / 2, 1900)));
     const zvE = Math.max(0, taxBase - P.werbung - P.sonder - vorsorge);
     const it = incomeTax(zvE), so = soli(it), ki = church ? Math.floor(it * 0.09) : 0;
     const an = sum(s.an), ag = sum(s.ag);
-    return { annual, zvE, it, so, ki, an, ag, sv: s, net: annual - conv - it - so - ki - an, labor: annual + ag };
+    return { annual, zvE, it, so, ki, an, ag, sv: s, svBase, taxBase, net: annual - conv - it - so - ki - an, labor: annual + ag };
   }
 
   window.TAX = { P, incomeTax, soli, social, calc };

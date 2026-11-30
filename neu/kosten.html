@@ -101,8 +101,8 @@
   const KV_FREI = 197.75; // Freibetrag KV bzw. Freigrenze PV für Betriebsrenten 2026 (pro Monat)
 
   const saved = SIM.load();
-  const state = { budget: 150, salary: 4000, years: saved && saved.years ? saved.years : 30, kids: 0, childless: true,
-    ret: 7, payYears: 18, payRet: 3, taxOld: 20, inf: saved && typeof saved.inf === 'number' ? saved.inf : 2, real: true };
+  const state = { budget: 150, salary: 4000, years: saved && saved.years ? Math.min(45, Math.max(5, saved.years)) : 30, kids: 0, childless: true,
+    ret: 7, payYears: 18, payRet: 3, taxOld: 20, inf: saved && typeof saved.inf === 'number' ? Math.min(5, Math.max(0, saved.inf)) : 2, real: true };
 
   const PRODUCTS = [
     { id: 'etf', name: 'ETF-Sparplan', color: '#1F5C4A', costs: 'TER 0,2 % pro Jahr, keine Kaufgebühren',
@@ -123,7 +123,7 @@
     { box: 'fields', k: 'years', label: 'Jahre bis zur Rente', min: 5, max: 45, step: 1, fmt: v => v + ' Jahre' },
     { box: 'fields', k: 'kids', label: 'Kinder mit Kindergeld', min: 0, max: 4, step: 1, fmt: v => String(v) },
     { box: 'fields2', k: 'ret', label: 'Marktrendite vor Kosten', min: 2, max: 10, step: 0.5, fmt: v => pp(v) },
-    { box: 'fields2', k: 'payYears', label: 'Auszahlung über', min: 10, max: 30, step: 1, fmt: v => v + ' Jahre' },
+    { box: 'fields2', k: 'payYears', label: 'Auszahlung über (z. B. 67 bis 85)', min: 18, max: 30, step: 1, fmt: v => v + ' Jahre' },
     { box: 'fields2', k: 'payRet', label: 'Rendite während der Auszahlung', min: 0, max: 6, step: 0.5, fmt: v => pp(v) },
     { box: 'fields2', k: 'taxOld', label: 'Dein Steuersatz im Alter (Grenzsteuersatz)', min: 0, max: 42, step: 1, fmt: v => pp(v) },
     { box: 'fields2', k: 'inf', label: 'Inflation', min: 0, max: 5, step: 0.1, fmt: v => pp(v) },
@@ -165,54 +165,75 @@
   const ETF_TAX = (gross, gainShare) => Math.max(0, gross * gainShare * 0.7 - 1000 / 12) * 0.26375;
 
   function compute() {
-    const s = state, M = s.years * 12, n = s.payYears * 12, ip = mRate(s.payRet / 100), annual = s.salary * 12, kids = s.childless ? 0 : s.kids;
-    const B = s.budget, tOld = s.taxOld / 100;
+    const s = state, M = s.years * 12, n = s.payYears * 12, annual = s.salary * 12, kids = s.childless ? 0 : s.kids;
+    const B = s.budget, tOld = s.taxOld / 100, hasKids = !s.childless || kids > 0, infR = Math.pow(1 + s.inf / 100, s.years);
     const res = [];
-    const payout = (K, netOf) => { const gross = annuity(K, n, ip); return { gross, net: netOf(gross) }; };
-    const flows = (save, pay, refunds) => { const cf = []; for (let m = 0; m < M; m++) cf.push(-save + ((m + 1) % 12 === 0 && refunds ? refunds(Math.floor(m / 12)) : 0)); for (let m = 0; m < n; m++) cf.push(pay); return cf; };
-    const free = (monthly, cost, opts) => accumulate(M, monthly, 0, Object.assign({}, opts, { zillmer: 0, entry: 0 })).V; // ohne Kosten
+    // Auszahlplan: Kosten laufen auch in der Auszahlphase weiter
+    const payout = (K, cost, netOf) => { const gross = annuity(K, n, mRate(s.payRet / 100 - cost)); return { gross, net: netOf(gross) }; };
+    const flows = (save, pay) => { const cf = []; for (let m = 0; m < M; m++) cf.push(-save); for (let m = 0; m < n; m++) cf.push(pay); return cf; };
+    const free = (monthly, opts) => accumulate(M, monthly, 0, Object.assign({}, opts, { zillmer: 0, entry: 0 })).V; // ohne Kosten
+    // Abgeltungsteuer mit Günstigerprüfung (§ 32d Abs. 6 EStG): nie mehr als der persönliche Steuersatz
+    const capRate = Math.min(0.26375, tOld);
+    const etfTax = (gross, gs) => Math.max(0, gross * gs * 0.7 - 1000 / 12) * capRate;
+    const etfSide = (monthly, opts) => { const e = accumulate(M, monthly, 0.002, opts); return { e, gs: e.V ? Math.max(0, (e.V - e.basis) / e.V) : 0 }; };
 
     // ETF
-    { const a = accumulate(M, B, 0.002), gs = Math.max(0, (a.V - a.basis) / a.V);
-      const p = payout(a.V, gr => gr - ETF_TAX(gr, gs));
-      res.push({ id: 'etf', K: a.V, paid: B * M, costs: free(B) - a.V, pay: p, irr: irr(flows(B, p.net)) }); }
-    // Bank
+    { const { e, gs } = etfSide(B), p = payout(e.V, 0.002, gr => gr - etfTax(gr, gs));
+      res.push({ id: 'etf', K: e.V, inv: B * M, costs: free(B) - e.V, pay: p, irr: irr(flows(B, p.net)) }); }
+    // Bank-Fondssparplan
     { const a = accumulate(M, B, 0.016, { entry: 0.05 }), gs = Math.max(0, (a.V - a.basis) / a.V);
-      const p = payout(a.V, gr => gr - ETF_TAX(gr, gs));
-      res.push({ id: 'bank', K: a.V, paid: B * M, costs: free(B) - a.V, pay: p, irr: irr(flows(B, p.net)) }); }
-    // Rentenversicherung: Kapitalauszahlung, halber Gewinn (nach 15 % Teilfreistellung) mit persönlichem Steuersatz
+      const p = payout(a.V, 0.016, gr => gr - etfTax(gr, gs));
+      res.push({ id: 'bank', K: a.V, inv: B * M, costs: free(B) - a.V, pay: p, irr: irr(flows(B, p.net)) }); }
+    // Rentenversicherung: Kapitalauszahlung; ab 12 Jahren (und Alter 62) halber Gewinn mit persönlichem Steuersatz,
+    // sonst Abgeltungsteuer; jeweils 15 % Teilfreistellung. Danach selbst verwalteter Auszahlplan (ETF-Kosten).
     { const prem = B * M, a = accumulate(M, B, 0.015, { zillmer: 0.025 * prem });
-      const gain = Math.max(0, a.V - prem), tax = gain * 0.85 * 0.5 * tOld, K = a.V - tax;
-      const p = payout(K, gr => gr);
-      res.push({ id: 'rv', K: a.V, paid: prem, costs: free(B) - a.V, pay: p, taxNote: tax, irr: irr(flows(B, p.net)) }); }
-    // Altersvorsorgedepot (bis 150 €/Monat gefördert, Rest im ETF)
+      const gain = Math.max(0, a.V - prem);
+      const tax = s.years >= 12 ? gain * 0.85 * 0.5 * tOld : Math.max(0, gain * 0.85 - 1000) * capRate;
+      const p = payout(a.V - tax, 0.002, gr => gr);
+      res.push({ id: 'rv', K: a.V, inv: prem, costs: free(B) - a.V, pay: p, taxNote: tax, irr: irr(flows(B, p.net)) }); }
+    // Altersvorsorgedepot: gefördert bis 150 €/Monat, Rest und Steuererstattung in einen ETF-Sparplan
     { const own = Math.min(B, 150), rest = B - own, own12 = own * 12;
       const zul = 0.5 * Math.min(own12, 360) + 0.25 * Math.max(0, Math.min(own12, 1800) - 360) + kids * Math.min(own12, 300);
-      const base = T.calc(annual, !s.childless || kids > 0, false);
-      const ded = Math.min(own12 + zul, 1800 + zul);
-      const taxSave = (T.incomeTax(base.zvE) + T.soli(T.incomeTax(base.zvE))) - (T.incomeTax(base.zvE - ded) + T.soli(T.incomeTax(base.zvE - ded)));
-      const refund = Math.max(0, taxSave - zul);
+      const base = T.calc(annual, hasKids, false), ded = own12 + zul; // Sonderausgaben: Beiträge (max. 1.800 €) + Zulagen
+      const it0 = T.incomeTax(base.zvE), it1 = T.incomeTax(Math.max(0, base.zvE - ded));
+      // Günstigerprüfung: Einkommensteuer-Vorteil über der Zulage wird erstattet; beim Soli wirkt der Abzug immer (§ 51a EStG)
+      const refund = Math.max(0, (it0 - it1) - zul) + (T.soli(it0) - T.soli(it1));
       const a = accumulate(M, own, 0.008, { credit: () => zul });
-      const e = rest > 0 ? accumulate(M, rest, 0.002) : { V: 0, basis: 0 }, gs = e.V ? Math.max(0, (e.V - e.basis) / e.V) : 0;
-      const pa = payout(a.V, gr => gr * (1 - tOld)), pe = rest > 0 ? payout(e.V, gr => gr - ETF_TAX(gr, gs)) : { gross: 0, net: 0 };
+      const { e, gs } = etfSide(rest, { credit: () => refund });
+      const pa = payout(a.V, 0.008, gr => gr * (1 - tOld)), pe = e.V > 0 ? payout(e.V, 0.002, gr => gr - etfTax(gr, gs)) : { gross: 0, net: 0 };
       const p = { gross: pa.gross + pe.gross, net: pa.net + pe.net };
-      res.push({ id: 'av', K: a.V + e.V, paid: B * M, refundY: refund, zul, costs: free(own, 0, { credit: () => zul }) - a.V + (rest > 0 ? free(rest) - e.V : 0),
-        pay: p, irr: irr(flows(B, p.net, () => refund)), split: { own, rest } }); }
-    // Betriebsrente: Umwandlung G vom Brutto so, dass das Netto um B sinkt
-    { const net0 = T.calc(annual, !s.childless || kids > 0, false).net;
-      const netWith = G => T.calc(annual, !s.childless || kids > 0, false, G * 12).net;
-      let lo = 0, hi = 0.08 * TP.bbgRV / 12;
-      if (net0 - netWith(hi) < B * 12) lo = hi; else for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (net0 - netWith(mid) < B * 12) lo = mid; else hi = mid; }
-      const G = lo, netCost = (net0 - netWith(G)) / 12;
-      const sub = 0.15 * Math.min(G, 0.04 * TP.bbgRV / 12);
+      res.push({ id: 'av', K: a.V + e.V, inv: (own12 + zul + rest * 12 + refund) * s.years, refundY: refund, zul,
+        costs: free(own, { credit: () => zul }) - a.V + free(rest, { credit: () => refund }) - e.V, pay: p, irr: irr(flows(B, p.net)), split: { own, rest } }); }
+    // Betriebsrente: Umwandlung G vom Brutto so, dass das Netto um höchstens B sinkt.
+    // Arbeitgeberzuschuss 15 %, aber nur soweit der Arbeitgeber Sozialabgaben spart; er zählt auf die 4-/8-%-Grenzen.
+    { const c0 = T.calc(annual, hasKids, false);
+      const withG = G => {
+        let sub = 0, c = c0;
+        for (let k = 0; k < 4; k++) { c = T.calc(annual, hasKids, false, G * 12, sub); sub = Math.min(0.15 * G * 12, Math.max(0, c0.ag - c.ag)); }
+        return { c, sub };
+      };
+      const maxG = 0.08 * TP.bbgRV / 12;
+      let lo = 0, hi = maxG;
+      if (c0.net - withG(hi).c.net <= B * 12) lo = hi;
+      else for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (c0.net - withG(mid).c.net < B * 12) lo = mid; else hi = mid; }
+      const G = lo, w = withG(G), netCost = (c0.net - w.c.net) / 12, sub = w.sub / 12, rest = Math.max(0, B - netCost);
       const a = accumulate(M, G + sub, 0.015);
-      const pvRate = TP.pv + (s.childless ? TP.pvChildless : 0);
-      const lostRente = s.years * Math.min(G * 12, 0.04 * TP.bbgRV) / TP.durchschnitt * TP.rentenwert; // brutto pro Monat (heutiger Rentenwert)
-      const lostNet = lostRente * (1 - tOld - (TP.kv / 2 + TP.zusatz / 2 + pvRate));
-      const p = payout(a.V, gr => gr - gr * tOld - Math.max(0, gr - KV_FREI) * (TP.kv + TP.zusatz) - (gr > KV_FREI ? gr * pvRate : 0) - lostNet * Math.pow(1 + s.inf / 100, s.years));
-      res.push({ id: 'bav', K: a.V, paid: netCost * M, G, sub, lostRente, costs: free(G + sub) - a.V, pay: p, irr: irr(flows(netCost, p.net)), capped: G >= 0.08 * TP.bbgRV / 12 - 1 }); }
+      const { e, gs } = etfSide(rest);
+      const pvRate = TP.pv + (s.childless ? TP.pvChildless : 0), kvFrei = KV_FREI * infR; // Freibetrag steigt mit den Löhnen (genähert)
+      // Weniger Rentenpunkte nur, soweit das rentenversicherte Entgelt tatsächlich sinkt
+      const rvDrop = Math.min(annual, TP.bbgRV) - Math.min(w.c.svBase, TP.bbgRV);
+      const lostRente = s.years * rvDrop / TP.durchschnitt * TP.rentenwert; // brutto pro Monat, heutiger Wert
+      const lostNet = lostRente * infR * (1 - tOld - (TP.kv / 2 + TP.zusatz / 2 + pvRate));
+      const pb = payout(a.V, 0.015, gr => {
+        const kv = Math.max(0, gr - kvFrei) * (TP.kv + TP.zusatz), pv = gr > kvFrei ? gr * pvRate : 0;
+        return gr - kv - pv - Math.max(0, gr - kv - pv) * tOld - lostNet; // KV/PV mindern die Steuer (Sonderausgaben)
+      });
+      const pe = e.V > 0 ? payout(e.V, 0.002, gr => gr - etfTax(gr, gs)) : { gross: 0, net: 0 };
+      const p = { gross: pb.gross + pe.gross, net: pb.net + pe.net };
+      res.push({ id: 'bav', K: a.V + e.V, inv: (G + sub + rest) * M, G, sub, rest, lostRente, costs: free(G + sub) - a.V + free(rest) - e.V, pay: p, irr: irr(flows(B, p.net)), capped: G >= maxG - 0.5 }); }
     return res;
   }
+
 
   function render() {
     const s = state;
@@ -221,27 +242,29 @@
     $('bNom').setAttribute('aria-pressed', String(!s.real)); $('bReal').setAttribute('aria-pressed', String(s.real));
     const res = compute(), defl = s.real ? Math.pow(1 + s.inf / 100, s.years) : 1;
     const PB = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
-    $('intro').textContent = `Du zahlst ${s.years} Jahre lang jeden Monat ${eur(s.budget)} aus deinem Netto ein. Ab Rentenbeginn wird das Guthaben über ${s.payYears} Jahre ausgezahlt, nach Steuern und Sozialabgaben${s.real ? ', umgerechnet in heutige Kaufkraft' : ''}.`;
+    $('intro').textContent = `Du zahlst ${s.years} Jahre lang jeden Monat ${eur(s.budget)} aus deinem Netto ein. Ab Rentenbeginn wird das Guthaben über ${s.payYears} Jahre in gleichen Beträgen ausgezahlt, nach Steuern und Sozialabgaben${s.real ? ', umgerechnet in heutige Kaufkraft (Stand Rentenbeginn; danach verlieren feste Beträge weiter an Wert)' : ''}. Steuererstattungen und was über die Fördergrenzen hinausgeht, fließen in einen ETF-Sparplan, damit jedes Produkt genau gleich viel von deinem Netto bekommt.`;
     const max = Math.max(...res.map(r => r.pay.net / defl));
     const best = Math.max(...res.map(r => r.pay.net));
     $('bars').innerHTML = res.map(r => { const p = PB[r.id], v = r.pay.net / defl; return `<div class="brow"><div><div style="font-weight:${r.pay.net === best ? 600 : 500}">${esc(p.name)}</div><div class="small">${esc(p.costs)}</div></div>
       <div class="btrack"><div class="bfill" style="width:${Math.max(0, v / max * 100)}%;background:${p.color}"></div></div><div style="text-align:right;font-weight:600">${eur(v)}</div></div>`; }).join('');
-    $('tbl').innerHTML = `<thead><tr><th>Produkt</th><th class="r">Dein Netto-Einsatz</th><th class="r">Guthaben bei Rentenbeginn</th><th class="r">davon weg durch Kosten</th><th class="r">Monatlich brutto</th><th class="r">Monatlich netto</th><th class="r">Rendite auf deinen Einsatz</th></tr></thead><tbody>` +
+    $('tbl').innerHTML = `<thead><tr><th>Produkt</th><th class="r">Eingezahlt inkl. Förderung</th><th class="r">Guthaben bei Rentenbeginn</th><th class="r">davon weg durch Kosten</th><th class="r">Monatlich brutto</th><th class="r">Monatlich netto</th><th class="r">Rendite auf deinen Einsatz (nominal)</th></tr></thead><tbody>` +
       res.map(r => { const p = PB[r.id]; let note = '';
-        if (r.id === 'av') note = `<div class="small">Zulage ${eur(r.zul)}/Jahr${r.refundY > 0.5 ? `, Steuererstattung ${eur(r.refundY)}/Jahr` : ''}${r.split.rest > 0 ? `; ${eur(r.split.rest)}/Monat im ETF` : ''}</div>`;
-        if (r.id === 'bav') note = `<div class="small">${eur(r.G)} vom Brutto + ${eur(r.sub)} vom Arbeitgeber${r.capped ? ' (Höchstgrenze erreicht)' : ''}; gesetzliche Rente −${eur(r.lostRente)}/Monat (heutiger Wert)</div>`;
-        if (r.id === 'rv') note = `<div class="small">Steuer bei Auszahlung ${eur(r.taxNote)}</div>`;
+        if (r.id === 'av') note = `<div class="small">Zulage ${eur(r.zul)}/Jahr${r.refundY > 0.5 ? `, Steuererstattung ${eur(r.refundY)}/Jahr (wird im ETF angelegt)` : ''}${r.split.rest > 0 ? `; ${eur(r.split.rest)}/Monat im ETF` : ''}</div>`;
+        if (r.id === 'bav') note = `<div class="small">${eur(r.G)} vom Brutto + ${eur(r.sub)} vom Arbeitgeber${r.capped ? `; Höchstgrenze erreicht, ${eur(r.rest)}/Monat im ETF` : ''}; gesetzliche Rente ${r.lostRente > 0.5 ? '−' + eur(r.lostRente) + '/Monat (heutiger Wert)' : 'unverändert (über der Beitragsgrenze)'}</div>`;
+        if (r.id === 'rv') note = `<div class="small">Steuer bei Auszahlung ${eur(r.taxNote)}${state.years < 12 ? ' (unter 12 Jahren: Abgeltungsteuer)' : ''}</div>`;
         return `<tr><td><span class="row" style="gap:8px"><span class="sw" style="background:${p.color}"></span><span style="font-weight:500">${esc(p.name)}</span></span>${note}</td>
-        <td class="r">${eur((r.paid - (r.refundY || 0) * s.years) / 1)}</td><td class="r">${eur(r.K / defl)}</td><td class="r red">${eur(r.costs / defl)}</td>
+        <td class="r">${eur(r.inv)}</td><td class="r">${eur(r.K / defl)}</td><td class="r red">${eur(r.costs / defl)}</td>
         <td class="r">${eur(r.pay.gross / defl)}</td><td class="r" style="font-weight:600">${eur(r.pay.net / defl)}</td><td class="r">${r.irr === null ? '–' : U.pct(r.irr, 1)}</td></tr>`; }).join('') + '</tbody>';
-    $('tblNote').innerHTML = `<strong>Rendite auf deinen Einsatz</strong>: der jährliche Zins, den dein Geld unterm Strich gebracht hat, nach allen Kosten, Zulagen, Steuern und Abgaben (interner Zinsfuß). Er ist die fairste Vergleichszahl. Guthaben${s.real ? ' und Auszahlungen in heutiger Kaufkraft' : ' nominal'}. Netto-Einsatz ist bereits um Steuererstattungen gekürzt; bei der Betriebsrente ist es die tatsächliche Minderung deines Nettogehalts.`;
+    $('tblNote').innerHTML = `<strong>Rendite auf deinen Einsatz</strong>: der jährliche Zins, den dein Geld unterm Strich gebracht hat, nach allen Kosten, Zulagen, Steuern und Abgaben (interner Zinsfuß). Er ist die fairste Vergleichszahl und ist nominal, also vor Inflation. Guthaben${s.real ? ' und Auszahlungen in Kaufkraft zu Rentenbeginn' : ' nominal'}; „Eingezahlt“ ist nominal. Alle Produkte kosten dich jeden Monat gleich viel Netto.`;
     $('prods').innerHTML = PRODUCTS.map(p => `<div class="prod"><h3><span class="sw" style="background:${p.color};width:12px;height:12px"></span>${esc(p.name)}</h3><div class="small" style="font-size:13px;color:var(--ink)">${esc(p.costs)}</div><ul>${p.pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('') +
       `<div class="prod" style="background:var(--amber-bg)"><h3>Was du wissen solltest</h3><ul>
         <li>Alle Produkte bekommen dieselbe Marktrendite vor Kosten. Unterschiede entstehen nur durch Kosten, Förderung, Steuern und Abgaben.</li>
         <li>Altersvorsorgedepot: Ob auf die Auszahlungen Kranken- und Pflegebeiträge fällig werden, ist noch nicht abschließend geklärt <span class="flag">unsicher</span>. Wir nehmen an: nein (wie bei Riester für Pflichtversicherte).</li>
         <li>Betriebsrente: Die Kosten echter Verträge reichen von unter 1 % bis über 2 % <span class="flag">Spanne</span>. Manche Arbeitgeber zahlen mehr als 15 % dazu.</li>
         <li>Der ETF-Sparplan ist flexibel und vererbbar. Bei den geförderten Produkten bekommst du dein Geld erst im Alter, sonst sind Zulagen zurückzuzahlen.</li>
-        <li>Die Vorabpauschale beim ETF (Basiszins 2026: 3,2 %) wird später verrechnet und ist hier vereinfacht weggelassen.</li></ul></div>`;
+        <li>Die Vorabpauschale beim ETF (Basiszins 2026: 3,2 %) wird später verrechnet und ist hier vereinfacht weggelassen. Ist dein Steuersatz im Alter unter 26,375 %, zahlst du auf ETF-Gewinne nur deinen persönlichen Satz (Günstigerprüfung).</li>
+        <li>Betriebsrente: Wer privat krankenversichert ist, zahlt auf die Betriebsrente keine Kranken- und Pflegebeiträge. Der Arbeitgeberzuschuss gilt nur, soweit er selbst Sozialabgaben spart; über der Beitragsgrenze von 101.400 € entfällt er.</li>
+        <li>Rentenversicherung: Statt Kapital ist auch eine lebenslange Rente möglich; dann wird nur der Ertragsanteil besteuert (z. B. 17 % bei Rentenbeginn mit 67).</li></ul></div>`;
   }
 
   $('srcList').innerHTML = [
