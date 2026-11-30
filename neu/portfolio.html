@@ -175,7 +175,7 @@
   // ── Annahmen (in Euro) ─────────────────────────────────────────────────────
   // ret: langfristige jährliche Rendite (geometrisch) in %, vol: Schwankung (Standardabweichung) in %
   const A = [
-    { id: 'acwi', name: 'Aktien weltweit', short: 'Aktien', ret: 8, vol: 15, color: '#1F5C4A', text: 'Weltweit gestreute Aktien. Der MSCI World brachte seit 1970 in D-Mark bzw. Euro im Schnitt rund 8,5 % pro Jahr inkl. Dividenden, mit Einbrüchen um 50 %.' },
+    { id: 'acwi', name: 'Aktien weltweit', short: 'Aktien', ret: 8, vol: 15, color: '#1F5C4A', text: 'Weltweit gestreute Aktien. Der MSCI World brachte seit 1970 in D-Mark bzw. Euro im Schnitt rund 8,5 % pro Jahr inkl. Dividenden. Wir rechnen vorsichtiger mit 8 %. Einbrüche um 50 % gehören dazu.' },
     { id: 'gold', name: 'Gold', short: 'Gold', ret: 7.5, vol: 16, color: '#B8892B', text: 'Seit 1971 im Schnitt rund 7,5 % pro Jahr in Euro bzw. D-Mark. Keine Zinsen, steigt aber oft, wenn Aktien und Währungen unter Druck geraten.' },
     { id: 'bond', name: 'Staatsanleihen', short: 'Anleihen', ret: 3, vol: 5, color: '#5B7393', text: 'Euro-Staatsanleihen guter Bonität. Wenig Schwankung, wenig Rendite. Der Stoßdämpfer im Depot, 2022 aber mit −18,5 %.' },
     { id: 'immo', name: 'Immobilien-Aktien', short: 'Immobilien', ret: 5.5, vol: 19, color: '#A0573F', text: 'Börsennotierte Immobilien (REITs) weltweit. Laufende Mieten, bewegen sich aber eng mit Aktien. 2016–2025 nur 2,5 % pro Jahr.' },
@@ -206,7 +206,7 @@
     { label: '2020–2025', years: 6, inf: 3.4, r: [11.2, 18.4, -1.6, -0.1, 50.5], text: 'Corona, Inflation, Zinswende: Anleihen und Immobilien real klar im Minus. Gold mit einem Rekordjahr 2025 (+46 % in Euro).' },
     { label: '2000–2025', years: 26, inf: 1.9, r: [5.6, 10.4, null, null, null], text: 'Über 26 Jahre gleichen sich die Phasen aus. Kein Baustein lag in jedem Zeitraum vorne.' },
   ];
-  const PER_NOTE = 'Jahresende zu Jahresende in Euro, inkl. Dividenden und Zinsen, gerundet. Aktien = MSCI ACWI (netto), Gold = Goldpreis in Euro, Anleihen = Euro-Staatsanleihen (FTSE EMU GBI); 2000–2015 deutsche Bundesanleihen (iBoxx € Deutschland, ab Ende 1998), 2010–2025 zusammengesetzt. Immobilien = FTSE EPRA Nareit Developed, erst ab 2016 belegt. „–“ = keine verlässlichen Daten.';
+  const PER_NOTE = 'Jahresende zu Jahresende in Euro, inkl. Dividenden und Zinsen, gerundet. Aktien = MSCI ACWI (netto), Gold = Goldpreis in Euro, Anleihen = Euro-Staatsanleihen (FTSE EMU GBI); 2000–2015 deutsche Bundesanleihen (iBoxx € Deutschland, ab Ende 1998), 2010–2025 zusammengesetzt. Immobilien = FTSE EPRA Nareit Developed, erst ab 2016 belegt. „–“ = keine verlässlichen Daten. Inflation: Durchschnitt der Jahresteuerung im Zeitraum.';
   const SOURCES = [
     'Aktien: <a href="https://www.msci.com/indexes/index/892400" target="_blank" rel="noopener">MSCI ACWI</a> (Zeiträume), <a href="https://en.wikipedia.org/wiki/MSCI_World" target="_blank" rel="noopener">MSCI World Jahresrenditen seit 1970</a> (langfristige Annahme); Backtests in Euro: <a href="https://curvo.eu/backtest/en" target="_blank" rel="noopener">Curvo</a>',
     'Gold in Euro: <a href="https://www.gold.org/goldhub/data/gold-prices" target="_blank" rel="noopener">World Gold Council</a>, <a href="https://ingoldwetrust.report/chart-performance-table-gold-silver/" target="_blank" rel="noopener">In Gold We Trust, Goldrenditen in Euro</a>',
@@ -245,8 +245,13 @@
   const fronts = { with: frontier(pts), without: frontier(pts.filter(p => p.w[4] === 0)) };
   let front = fronts.without;
   const minVol = Math.min(fronts.with[0].vol, fronts.without[0].vol), maxVol = Math.max(fronts.with[fronts.with.length - 1].vol, fronts.without[fronts.without.length - 1].vol);
-  $('target').min = Math.ceil(minVol * 200) / 2;
-  $('target').max = Math.ceil(maxVol * 200) / 2;
+  // Regler nur so weit, wie die aktive Effizienzlinie reicht
+  function setTargetRange() {
+    const lo = Math.ceil(front[0].vol * 200) / 2, hi = Math.floor(front[front.length - 1].vol * 200) / 2 + 0.5;
+    $('target').min = lo; $('target').max = hi;
+    state.target = Math.min(hi, Math.max(lo, state.target));
+    $('target').value = state.target;
+  }
 
   // ── Format ─────────────────────────────────────────────────────────────────
   const eur100 = v => eur(Math.round(v / 100) * 100);
@@ -279,19 +284,63 @@
   for (let r = 0; r <= 9; r++) axes += `<line x1="64" x2="990" y1="${Y(r / 100)}" y2="${Y(r / 100)}" stroke="#EEEBE4"/><text x="54" y="${Y(r / 100) + 4}" text-anchor="end" font-size="13" fill="#5D6470">${r} %</text>`;
   for (let v = 0; v <= 20; v += 5) axes += `<line x1="${X(v / 100)}" x2="${X(v / 100)}" y1="20" y2="480" stroke="#F3F1EC"/><text x="${X(v / 100)}" y="502" text-anchor="middle" font-size="13" fill="#5D6470">±${v} %</text>`;
   axes += `<text x="527" y="532" text-anchor="middle" font-size="13" fill="#18202B" font-weight="500">Schwankung pro Jahr (Risiko) →</text><text x="16" y="250" text-anchor="middle" font-size="13" fill="#18202B" font-weight="500" transform="rotate(-90 16 250)">Ø Rendite pro Jahr →</text>`;
-  const assetDots = A.map(a => {
-    const off = a.vol > 20, x = off ? 976 : X(a.vol / 100), y = Y(Math.min(a.ret, 9) / 100);
-    const label = off ? `${a.name} → ±${a.vol} %, Ø ${a.ret} % (außerhalb)` : a.name;
-    return `<rect x="${x - 7}" y="${y - 7}" width="14" height="14" rx="3" fill="${a.color}"/><text x="${off ? x - 12 : x + 12}" y="${y - 10}" font-size="13" font-weight="600" fill="${a.color}" text-anchor="${off ? 'end' : 'start'}">${esc(label)}</text>`;
-  }).join('');
-  const nameOff = [[10, 18, 'start'], [-14, -10, 'end'], [14, 5, 'start'], [14, 18, 'start'], [14, -8, 'start'], [-14, 5, 'end'], [14, 18, 'start']];
+  // Beschriftungen ohne Überlappung platzieren (gierig: erste freie Position gewinnt)
+  const textW = (t, bold) => t.length * (bold ? 7.6 : 7.1);
+  const boxOf = (x, y, dx, dy, anchor, w) => {
+    const x0 = anchor === 'start' ? x + dx : anchor === 'end' ? x + dx - w : x + dx - w / 2;
+    return { x0, x1: x0 + w, y0: y + dy - 11, y1: y + dy + 3 };
+  };
+  const hit = (a, b) => a.x0 < b.x1 + 2 && b.x0 < a.x1 + 2 && a.y0 < b.y1 + 2 && b.y0 < a.y1 + 2;
+  const CAND = [[12, 5, 'start'], [-12, 5, 'end'], [12, -10, 'start'], [-12, -10, 'end'], [12, 20, 'start'], [-12, 20, 'end'], [0, -14, 'middle'], [0, 27, 'middle'], [12, -26, 'start'], [-12, -26, 'end'], [12, 36, 'start'], [-12, 36, 'end']];
+  function place(x, y, text, bold, taken) {
+    const w = textW(text, bold);
+    for (const [dx, dy, an] of CAND) {
+      const b = boxOf(x, y, dx, dy, an, w);
+      if (b.x0 < 66 || b.x1 > 998 || b.y0 < 18 || b.y1 > 484) continue;
+      if (!taken.some(t => hit(t, b))) { taken.push(b); return { tx: x + dx, ty: y + dy, an }; }
+    }
+    // Kein freier Platz: weiter entfernte Positionen probieren, sonst die mit der kleinsten Überlappung
+    const far = [];
+    for (const dy of [-42, 50, -58, 66]) for (const [dx, an] of [[12, 'start'], [-12, 'end']]) far.push([dx, dy, an]);
+    let best = null, bestArea = Infinity;
+    for (const [dx, dy, an] of [...CAND, ...far]) {
+      const b = boxOf(x, y, dx, dy, an, w);
+      if (b.x0 < 66 || b.x1 > 998 || b.y0 < 18 || b.y1 > 484) continue;
+      const area = taken.reduce((sum, t) => sum + Math.max(0, Math.min(t.x1, b.x1) - Math.max(t.x0, b.x0)) * Math.max(0, Math.min(t.y1, b.y1) - Math.max(t.y0, b.y0)), 0);
+      if (area < bestArea) { bestArea = area; best = { b, tx: x + dx, ty: y + dy, an }; }
+      if (area === 0) break;
+    }
+    if (!best) best = { b: boxOf(x, y, 12, 5, 'start', w), tx: x + 12, ty: y + 5, an: 'start' };
+    taken.push(best.b);
+    return { tx: best.tx, ty: best.ty, an: best.an };
+  }
+  const assetPos = A.map(a => {
+    const off = a.vol > 20;
+    return { a, off, x: off ? 976 : X(a.vol / 100), y: Y(Math.min(a.ret, 9) / 100),
+      label: off ? `${a.name} → ±${a.vol} %, Ø ${a.ret.toLocaleString('de-DE')} % (außerhalb)` : a.name };
+  });
+  const dotBox = (x, y, r) => ({ x0: x - r, x1: x + r, y0: y - r, y1: y + r });
+  function labelsSVG(portPts, idealPt) {
+    const taken = [...assetPos.map(p => dotBox(p.x, p.y, 8)), ...portPts.map(p => dotBox(p.x, p.y, 9)), dotBox(idealPt.x, idealPt.y, 12)];
+    let out = '';
+    // Zuerst die Bausteine, dann das ideale Depot, dann die typischen Depots
+    assetPos.forEach(p => {
+      const pos = p.off ? (taken.push(boxOf(p.x, p.y, -12, -10, 'end', textW(p.label, true))), { tx: p.x - 12, ty: p.y - 10, an: 'end' }) : place(p.x, p.y, p.label, true, taken);
+      out += `<text x="${pos.tx}" y="${pos.ty}" font-size="13" font-weight="600" fill="${p.a.color}" text-anchor="${pos.an}">${esc(p.label)}</text>`;
+    });
+    const ip = place(idealPt.x, idealPt.y, 'Dein ideales Depot', true, taken);
+    out += `<text x="${ip.tx}" y="${ip.ty}" font-size="13" font-weight="600" fill="#1F5C4A" text-anchor="${ip.an}">Dein ideales Depot</text>`;
+    portPts.forEach(p => { p.pos = place(p.x, p.y, p.name, p.on, taken); });
+    return out;
+  }
 
   const ideal = () => front.filter(p => p.vol <= state.target / 100 + 1e-9).pop() || front[0];
   function idealNote(p) {
-    const order = p.w.map((x, i) => [x, i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]);
-    const main = order.slice(0, 2).map(([x, i]) => `${A[i].short} (${Math.round(x * 100)} %)`).join(' und ');
+    const order = p.w.map((x, i) => [x, i]).filter(x => x[0] >= 0.1).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+    const names = order.map(([x, i]) => `${A[i].short} (${Math.round(x * 100)} %)`);
+    const main = names.length > 1 ? names.slice(0, -1).join(', ') + ' und ' + names[names.length - 1] : names[0];
     let s = `Bei dieser Schwankung besteht der beste Mix vor allem aus ${main}.`;
-    if (p.w[1] > 0) s += ' Gold gleicht Aktien-Einbrüche aus, weil es weitgehend unabhängig schwankt.';
+    if (p.w[1] >= 0.1) s += ' Gold gleicht Aktien-Einbrüche aus, weil es weitgehend unabhängig schwankt.';
     if (p.w[3] <= 0.05) s += ' Immobilien-Aktien tauchen kaum auf: Sie laufen eng mit Aktien.';
     if (p.w[4] > 0) s += ` Bitcoin taucht trotz kaum Rendite auf (${Math.round(p.w[4] * 100)} %): Wer jedes Jahr auf die Zielanteile zurückgeht, verkauft nach starken Anstiegen und kauft nach Einbrüchen. Bei so großen Schwankungen bringt das rechnerisch Rendite, solange Bitcoin nicht dauerhaft fällt. Das ist eine Annahme, keine Gewissheit.`;
     return s;
@@ -299,15 +348,16 @@
 
   function render() {
     const id = ideal(), tx = X(state.target / 100);
-    const ports = P.map((p, i) => {
-      const st = stats(p.w), on = i === state.sel, x = X(st.vol), y = Y(st.r), o = nameOff[i];
-      return `<g class="port-dot" data-sel="${i}" tabindex="0" role="button" aria-label="${esc(p.name)} auswählen"><circle cx="${x}" cy="${y}" r="${on ? 8 : 6}" fill="${on ? '#18202B' : '#fff'}" stroke="#18202B" stroke-width="2"/><text x="${x + o[0]}" y="${y + o[1]}" font-size="13" fill="#18202B" font-weight="${on ? 600 : 400}" text-anchor="${o[2]}">${esc(p.name)}</text></g>`;
-    }).join('');
+    const portPts = P.map((p, i) => { const st = stats(p.w); return { i, name: p.name, on: i === state.sel, x: X(st.vol), y: Y(st.r) }; });
     const ix = X(id.vol), iy = Y(id.r);
+    const labels = labelsSVG(portPts, { x: ix, y: iy });
+    const ports = portPts.map(p => `<g class="port-dot" data-sel="${p.i}" tabindex="0" role="button" aria-label="${esc(p.name)} auswählen"><circle cx="${p.x}" cy="${p.y}" r="${p.on ? 8 : 6}" fill="${p.on ? '#18202B' : '#fff'}" stroke="#18202B" stroke-width="2"/><text x="${p.pos.tx}" y="${p.pos.ty}" font-size="13" fill="#18202B" font-weight="${p.on ? 600 : 400}" text-anchor="${p.pos.an}">${esc(p.name)}</text></g>`).join('');
     $('chart').innerHTML = axes + `<path d="${cloud}" stroke="#CFCBC1" stroke-width="5" stroke-linecap="round" fill="none"/>
       <line x1="${tx}" x2="${tx}" y1="20" y2="480" stroke="#18202B" stroke-dasharray="4 4"/><rect x="${tx}" y="20" width="${Math.max(0, 990 - tx)}" height="460" fill="rgba(24,32,43,.04)"/>
-      <path d="${frontierPathOf(front)}" stroke="#1F5C4A" stroke-width="3" fill="none" stroke-linejoin="round"/>` + assetDots + ports +
-      `<circle cx="${ix}" cy="${iy}" r="11" fill="none" stroke="#1F5C4A" stroke-width="3"/><circle cx="${ix}" cy="${iy}" r="5" fill="#1F5C4A"/><text x="${ix - 16}" y="${iy - 14}" font-size="13" font-weight="600" fill="#1F5C4A" text-anchor="end">Dein ideales Depot</text>`;
+      <path d="${frontierPathOf(front)}" stroke="#1F5C4A" stroke-width="3" fill="none" stroke-linejoin="round"/>` +
+      assetPos.map(p => `<rect x="${p.x - 7}" y="${p.y - 7}" width="14" height="14" rx="3" fill="${p.a.color}"/>`).join('') +
+      `<circle cx="${ix}" cy="${iy}" r="11" fill="none" stroke="#1F5C4A" stroke-width="3"/><circle cx="${ix}" cy="${iy}" r="5" fill="#1F5C4A"/>` +
+      ports + labels;
 
     $('targetLbl').textContent = '±' + state.target.toLocaleString('de-DE') + ' %';
     $('idealBad').textContent = pct(id.bad, 0);
@@ -352,8 +402,8 @@
   }
 
   // ── Interaktion ────────────────────────────────────────────────────────────
-  U.toggle($('tBtc'), () => state0.btc, v => { state0.btc = v; front = v ? fronts.with : fronts.without; render(); });
-  $('target').addEventListener('input', e => { state.target = Number(e.target.value); render(); });
+  U.toggle($('tBtc'), () => state0.btc, v => { state0.btc = v; front = v ? fronts.with : fronts.without; setTargetRange(); render(); });
+  $('target').addEventListener('input', e => { state.target = Math.min(Number($('target').max), Math.max(Number($('target').min), Number(e.target.value))); render(); });
   function onSel(e) {
     const el = e.target.closest('[data-sel]'); if (!el) return;
     if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); }
@@ -367,6 +417,7 @@
   $('pills').addEventListener('click', onPer);
   $('matrix').addEventListener('click', onPer);
 
+  setTargetRange();
   render();
 })();
 </script>

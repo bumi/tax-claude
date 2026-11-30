@@ -53,12 +53,12 @@
       <div class="stack-s">
         <div class="step">Dein Gehalt</div>
         <label class="kpi-label" for="salary">Monatliches Bruttogehalt</label>
-        <div class="salary"><input id="salary" type="number" min="650" max="50000" step="50" value="4000" inputmode="numeric"><span style="font-size:18px;color:var(--dim)">€</span></div>
-        <input id="salaryRange" type="range" min="650" max="15000" step="50" value="4000" aria-label="Bruttogehalt">
+        <div class="salary"><input id="salary" type="number" min="604" max="50000" step="50" value="4000" inputmode="numeric"><span style="font-size:18px;color:var(--dim)">€</span></div>
+        <input id="salaryRange" type="range" min="604" max="15000" step="50" value="4000" aria-label="Bruttogehalt">
         <div class="pills" id="hints"></div>
       </div>
       <div class="divider"></div>
-      <button class="toggle" id="tKids" type="button"><span class="track"></span><span><span class="t1">Ich habe Kinder</span><span class="t2">Kein Kinderlosenzuschlag in der Pflegeversicherung (0,6 %)</span></span></button>
+      <button class="toggle" id="tKids" type="button"><span class="track"></span><span><span class="t1">Ich habe Kinder</span><span class="t2">Kein Kinderlosenzuschlag in der Pflegeversicherung (0,6 %). Abschläge ab dem 2. Kind unter 25 und Sachsens Sonderregel sind nicht berücksichtigt.</span></span></button>
       <button class="toggle" id="tChurch" type="button"><span class="track"></span><span><span class="t1">Kirchensteuer</span><span class="t2">9 % der Lohnsteuer (in Bayern und Baden-Württemberg 8 %)</span></span></button>
       <p class="note">Gerechnet wird wie auf der Lohnabrechnung: Steuerklasse I, gesetzlich versichert, durchschnittlicher Zusatzbeitrag der Krankenkasse (2,9 %). Abweichungen von wenigen Euro sind normal. Minijobs bis 603 € sind nicht abgebildet.</p>
     </div>
@@ -95,7 +95,8 @@
         <h2>Warum die Kurve Knicke hat</h2>
         <p class="sub">Bis zur <strong>Beitragsbemessungsgrenze</strong> zahlst du auf jeden Euro Sozialabgaben. Darüber nicht mehr: 2026 liegt die Grenze bei <span id="bbgKV"></span> im Monat für Kranken- und Pflegeversicherung und bei <span id="bbgRV"></span> für Rente und Arbeitslosenversicherung.<sup class="ref"><a href="#q3">[3]</a></sup></p>
         <p class="sub">Gleichzeitig steigt der Steuersatz mit dem Einkommen: von 14 % auf den ersten steuerpflichtigen Euro bis 42 % ab einem zu versteuernden Einkommen von 69.879 € im Jahr.<sup class="ref"><a href="#q1">[1]</a></sup> Weil Sozialabgaben steuerlich absetzbar sind, ist die Steuerlast auf den nächsten Brutto-Euro etwas geringer als der Steuersatz.</p>
-        <p class="sub">Das Ergebnis: Mittlere Einkommen geben vom nächsten Euro oft fast die Hälfte ab. Wer deutlich über den Grenzen verdient, behält davon mehr.</p>
+        <p class="sub">Zwei Sonderfälle machen weitere Knicke: Im <strong>Midijob-Bereich</strong> bis 2.000 € steigen deine Beiträge schneller als dein Lohn. Und zwischen etwa 7.000 und 11.000 € im Monat wird der <strong>Solidaritätszuschlag</strong> schrittweise eingeführt: Dort kostet jeder zusätzliche Euro rund 5 Cent extra.<sup class="ref"><a href="#q4">[4]</a></sup></p>
+        <p class="sub">Das Ergebnis: Schon mittlere Einkommen geben vom nächsten Euro fast die Hälfte ab, die höchste Belastung liegt knapp unter der Rentengrenze. Erst bei sehr hohen Gehältern sinkt sie wieder etwas.</p>
       </div>
       <div class="soft stack-s">
         <div class="kpi-label">Eine Überstunde (Brutto <span id="otGross"></span>)</div>
@@ -122,7 +123,7 @@
         <div class="divider"></div>
         <div class="kpi-label">Nach 45 Jahren mit gleichem relativem Gehalt</div>
         <div class="kpi" id="pen45"></div>
-        <p class="small" style="margin:0">Brutto-Monatsrente in heutiger Kaufkraft, vor Steuern und vor Kranken- und Pflegebeitrag (zusammen etwa 11 %). Berechnung: Brutto ÷ Durchschnittsentgelt 2026 (51.944 €) = Rentenpunkte pro Jahr, mal aktueller Rentenwert (42,52 € ab 1. Juli 2026).<sup class="ref"><a href="#q6">[6]</a></sup><sup class="ref"><a href="#q7">[7]</a></sup> Wie sich der Rentenwert künftig entwickelt, entscheidet die Politik. Das Rentenniveau ist bis 2031 bei 48 % festgeschrieben.</p>
+        <p class="small" style="margin:0">Brutto-Monatsrente in heutiger Kaufkraft, vor Steuern und vor Kranken- und Pflegebeitrag (zusammen rund 12–13 %). Berechnung: Brutto ÷ Durchschnittsentgelt 2026 (51.944 €) = Rentenpunkte pro Jahr, mal aktueller Rentenwert (42,52 € ab 1. Juli 2026).<sup class="ref"><a href="#q6">[6]</a></sup><sup class="ref"><a href="#q7">[7]</a></sup> Wie sich der Rentenwert künftig entwickelt, entscheidet die Politik. Das Rentenniveau ist bis 2031 bei 48 % festgeschrieben.</p>
       </div>
     </div>
   </section>
@@ -165,7 +166,7 @@
     <div class="stack">
       <div class="stack-s">
         <div class="step">Inflation</div>
-        <h2>Was 100 € von 1999 heute noch kaufen</h2>
+        <h2>Was 100 € von 1999 im Jahr 2025 noch kaufen</h2>
         <p class="sub">Die Inflation ist keine Steuer, wirkt aber ähnlich: Geld auf dem Konto verliert jedes Jahr an Kaufkraft. Seit Einführung des Euro haben sich die Preise in Deutschland um rund 64 % erhöht.<sup class="ref"><a href="#q11">[11]</a></sup></p>
       </div>
       <div class="chart"><svg id="infChart" viewBox="0 0 640 300" role="img" aria-label="Kaufkraft von 100 Euro seit 1999"></svg></div>
@@ -227,7 +228,7 @@
     else t = 0.45 * x - 19470.38;
     return Math.floor(t);
   }
-  const soli = it => it <= P.soliFrei ? 0 : Math.floor(Math.min(it * 0.055, 0.119 * (it - P.soliFrei)));
+  const soli = it => it <= P.soliFrei ? 0 : Math.floor(Math.min(it * 0.055, 0.119 * (it - P.soliFrei)) * 100) / 100;
 
   // Sozialabgaben pro Jahr. Im Übergangsbereich (Midijob) gelten reduzierte Bemessungsgrundlagen (§ 20 SGB IV).
   function social(annual, kids) {
@@ -243,7 +244,8 @@
       beAll = F * G + (O / (O - G) - G / (O - G) * F) * (m - G);
     }
     const capK = v => Math.min(v, P.bbgKV / 12), capR = v => Math.min(v, P.bbgRV / 12);
-    const an = { kv: capK(beAN) * rKV, pv: capK(beAN) * (rPV + extra), rv: capR(beAN) * rRV, av: capR(beAN) * rAV };
+    // Kinderlosenzuschlag: im Übergangsbereich auf die Gesamt-Bemessungsgrundlage, trägt der AN allein
+    const an = { kv: capK(beAN) * rKV, pv: capK(beAN) * rPV + capK(beAll) * extra, rv: capR(beAN) * rRV, av: capR(beAN) * rAV };
     const all = { kv: capK(beAll) * rKV * 2, pv: capK(beAll) * rPV * 2, rv: capR(beAll) * rRV * 2, av: capR(beAll) * rAV * 2 };
     const ag = { kv: all.kv - capK(beAN) * rKV, pv: all.pv - capK(beAN) * rPV, rv: all.rv - capR(beAN) * rRV, av: all.av - capR(beAN) * rAV };
     const y = o => { const r = {}; for (const k in o) r[k] = o[k] * 12; return r; };
@@ -253,9 +255,11 @@
 
   function calc(annual, kids, church) {
     const s = social(annual, kids);
-    // Vorsorgepauschale ab 2026: RV + KV (ermäßigter Satz) + PV + AV, AV nur im Rahmen von 1.900 €
-    const kvpv = s.kvBaseAN * (P.kvReduced / 2 + P.zusatz / 2) + s.an.pv;
-    const vorsorge = Math.ceil(s.an.rv + Math.max(kvpv, Math.min(kvpv + s.an.av, 1900)));
+    // Vorsorgepauschale ab 2026: RV + KV (ermäßigter Satz) + PV + AV, AV nur im Rahmen von 1.900 €.
+    // Immer vom vollen Arbeitslohn, auch im Übergangsbereich (BMF-Schreiben vom 14.08.2025).
+    const kB = Math.min(annual, P.bbgKV), rB = Math.min(annual, P.bbgRV);
+    const kvpv = kB * (P.kvReduced / 2 + P.zusatz / 2) + kB * (P.pv / 2 + (kids ? 0 : P.pvChildless));
+    const vorsorge = Math.ceil(rB * P.rv / 2 + Math.max(kvpv, Math.min(kvpv + rB * P.av / 2, 1900)));
     const zvE = Math.max(0, annual - P.werbung - P.sonder - vorsorge);
     const it = incomeTax(zvE), so = soli(it), ki = church ? Math.floor(it * 0.09) : 0;
     const an = sum(s.an), ag = sum(s.ag);
@@ -317,18 +321,18 @@
     const W = 640, H = 330, L = 44, R = 12, T = 12, B = 36, maxM = 15000;
     const X = v => L + v / maxM * (W - L - R), Y = v => T + (1 - v / 0.7) * (H - T - B);
     let pTot = '', pTax = '';
-    for (let mo = 650; mo <= maxM; mo += 50) {
+    for (let mo = 604; mo <= maxM; mo += 25) {
       const mg = marginal(mo * 12);
-      pTot += (mo === 650 ? 'M' : 'L') + X(mo).toFixed(1) + ',' + Y(mg.total).toFixed(1);
-      pTax += (mo === 650 ? 'M' : 'L') + X(mo).toFixed(1) + ',' + Y(mg.tax).toFixed(1);
+      pTot += (mo === 604 ? 'M' : 'L') + X(mo).toFixed(1) + ',' + Y(mg.total).toFixed(1);
+      pTax += (mo === 604 ? 'M' : 'L') + X(mo).toFixed(1) + ',' + Y(mg.tax).toFixed(1);
     }
     let g = '';
     for (let v = 0; v <= 0.7001; v += 0.1) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEEBE4"/><text x="${L - 8}" y="${Y(v) + 4}" font-size="12" fill="#5D6470" text-anchor="end">${Math.round(v * 100)} %</text>`;
     for (let v = 0; v <= maxM; v += 2500) g += `<text x="${X(v)}" y="${H - 14}" font-size="12" fill="#5D6470" text-anchor="middle">${(v / 1000).toLocaleString('de-DE')}k</text>`;
     g += `<text x="${(L + W - R) / 2}" y="${H - 1}" font-size="12" fill="#18202B" text-anchor="middle">Bruttogehalt pro Monat</text>`;
     const caps = [[P.bbgKV / 12, 'Grenze KV/PV'], [P.bbgRV / 12, 'Grenze RV/AV']].map(([v, t]) => `<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H - B}" stroke="#CFCBC1" stroke-dasharray="3 4"/><text x="${X(v) + 4}" y="${T + 12}" font-size="11" fill="#8C93A0">${t}</text>`).join('');
-    const me = Math.min(state.salary, maxM), mm = marginal(me * 12);
-    const dot = state.salary >= 600 ? `<line x1="${X(me)}" x2="${X(me)}" y1="${T}" y2="${H - B}" stroke="#18202B" stroke-dasharray="2 3"/><circle cx="${X(me)}" cy="${Y(mm.total)}" r="6" fill="#B4432F" stroke="#fff" stroke-width="2"/><text x="${X(me) + (me > 11000 ? -10 : 10)}" y="${Y(mm.total) - 10}" font-size="13" font-weight="600" fill="#18202B" text-anchor="${me > 11000 ? 'end' : 'start'}">du: ${Math.round(mm.total * 100)} %</text>` : '';
+    const me = state.salary, mm = marginal(me * 12);
+    const dot = me <= maxM ? `<line x1="${X(me)}" x2="${X(me)}" y1="${T}" y2="${H - B}" stroke="#18202B" stroke-dasharray="2 3"/><circle cx="${X(me)}" cy="${Y(mm.total)}" r="6" fill="#B4432F" stroke="#fff" stroke-width="2"/><text x="${X(me) + (me > 11000 ? -10 : 10)}" y="${Y(mm.total) - 10}" font-size="13" font-weight="600" fill="#18202B" text-anchor="${me > 11000 ? 'end' : 'start'}">du: ${Math.round(mm.total * 100)} %</text>` : `<text x="${W - R - 4}" y="${T + 28}" font-size="12" fill="#18202B" text-anchor="end">dein Gehalt liegt rechts außerhalb: ${Math.round(mm.total * 100)} %</text>`;
     $('margChart').innerHTML = g + caps + `<path d="${pTax}" fill="none" stroke="#18202B" stroke-width="1.8"/><path d="${pTot}" fill="none" stroke="#B4432F" stroke-width="2.6" stroke-linejoin="round"/>` + dot;
     const mg = marginal(c.annual);
     $('margText').innerHTML = `Verdienst du 100 € mehr im Monat, gehen davon <strong>${Math.round(mg.tax * 100)} €</strong> als Steuer weg. Zusammen mit den Sozialabgaben sind es <strong class="red">${Math.round(mg.total * 100)} €</strong>. Bei dir kommen also ${Math.round((1 - mg.total) * 100)} € an.`;
@@ -394,7 +398,7 @@
     $('vatRest').textContent = eur(net - vat) + ' / Monat';
     const labor = c.labor / 12, keep = (net - vat) / labor;
     $('keep').textContent = Math.round(keep * 100) + ' €';
-    $('keepBar').innerHTML = `<div style="width:${(1 - keep) * 100}%;background:#B4432F">Staat ${Math.round((1 - keep) * 100)} %</div><div style="width:${keep * 100}%;background:#1F5C4A">du ${Math.round(keep * 100)} %</div>`;
+    $('keepBar').innerHTML = `<div style="width:${(1 - keep) * 100}%;background:#B4432F">Steuern &amp; Abgaben ${Math.round((1 - keep) * 100)} %</div><div style="width:${keep * 100}%;background:#1F5C4A">du ${Math.round(keep * 100)} %</div>`;
   }
 
   function renderInflation() {
@@ -407,21 +411,21 @@
     for (let v = 50; v <= 100; v += 10) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEEBE4"/><text x="${L - 8}" y="${Y(v) + 4}" font-size="12" fill="#5D6470" text-anchor="end">${v} €</text>`;
     const line = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('');
     g += `<path d="${line}L${X(2025)},${Y(50)}L${X(1999)},${Y(50)}Z" fill="rgba(180,67,47,.08)"/><path d="${line}" fill="none" stroke="#B4432F" stroke-width="2.5"/>`;
-    g += pts.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="#B4432F"/><text x="${X(p[0])}" y="${H - 12}" font-size="12" fill="#5D6470" text-anchor="middle">${p[0]}</text><text x="${X(p[0])}" y="${Y(p[1]) - 9}" font-size="11" fill="#18202B" text-anchor="middle">${Math.round(p[1])}</text>`).join('');
+    g += pts.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="#B4432F"/>${p[0] === 2024 ? '' : `<text x="${X(p[0])}" y="${H - 12}" font-size="12" fill="#5D6470" text-anchor="middle">${p[0]}</text>`}<text x="${X(p[0])}" y="${Y(p[1]) - 9}" font-size="11" fill="#18202B" text-anchor="middle">${Math.round(p[1])}</text>`).join('');
     $('infChart').innerHTML = g;
   }
 
   // ── Eingaben ───────────────────────────────────────────────────────────────
   const inp = $('salary'), rng = $('salaryRange');
-  // Unter 603 € gilt die Minijob-Regelung, die hier nicht abgebildet ist
+  // Bis 603 € gilt die Minijob-Regelung, die hier nicht abgebildet ist
   const setSalary = v => {
-    state.salary = Math.max(650, Math.min(50000, Number(v) || 0));
+    state.salary = Math.max(604, Math.min(50000, Number(v) || 0));
     rng.value = Math.min(15000, state.salary);
     if (Number(inp.value) !== state.salary) inp.value = state.salary;
     [...$('hints').children].forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === state.salary)));
     render();
   };
-  inp.addEventListener('input', () => { if (Number(inp.value) >= 650) setSalary(inp.value); });
+  inp.addEventListener('input', () => { if (Number(inp.value) >= 604) setSalary(inp.value); });
   inp.addEventListener('change', () => setSalary(inp.value));
   rng.addEventListener('input', () => setSalary(rng.value));
   $('hints').innerHTML = [2000, 3000, 4000, 5000, 7000, 10000].map(v => `<button class="pill" type="button" data-v="${v}" aria-pressed="false">${U.num(v)} €</button>`).join('');

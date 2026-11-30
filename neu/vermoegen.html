@@ -138,7 +138,7 @@
         <div class="crashes" id="crashes"></div>
       </div>
       <div id="randomBox" class="stack-s" hidden>
-        <p class="note" style="margin:0">Seit 1928 gab es im US-Aktienmarkt rund ein Dutzend Einbrüche um 30 % oder mehr, grob alle acht Jahre.<sup class="ref"><a href="#q4">[4]</a></sup> So würfeln wir auch: Jedes Jahr startet mit 1:8 ein Crash. Leichte Crashs kommen häufiger vor, extreme wie 1929 oder Japan selten.</p>
+        <p class="note" style="margin:0">Seit 1928 gab es im US-Aktienmarkt rund ein Dutzend Einbrüche um 30 % oder mehr, grob alle acht Jahre.<sup class="ref"><a href="#q4">[4]</a></sup> So würfeln wir auch: In jedem Jahr ohne laufenden Crash startet mit 1:8 ein neuer. Leichte Crashs kommen häufiger vor, extreme wie 1929 oder Japan selten.</p>
         <div class="row" style="gap:8px">
           <button type="button" class="pill" id="reroll">🎲 Neu würfeln</button>
           <button type="button" class="pill" id="adopt">Als eigene Folge bearbeiten</button>
@@ -184,8 +184,8 @@
       </div>
       <p style="margin:0;font-size:14px;line-height:1.5;text-wrap:pretty" id="mcText" hidden></p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--amber-line);padding-top:16px">
-        <div class="stack-s" style="gap:4px"><span class="small" style="font-size:13px">Ausgezahlt insgesamt</span><span class="num" style="font-size:17px;font-weight:600" id="outNet"></span></div>
-        <div class="stack-s" style="gap:4px"><span class="small" style="font-size:13px">Davon Steuern bezahlt</span><span class="num" style="font-size:17px;font-weight:600" id="taxSum"></span></div>
+        <div class="stack-s" style="gap:4px"><span class="small" style="font-size:13px" id="outLbl">Ausgezahlt insgesamt</span><span class="num" style="font-size:17px;font-weight:600" id="outNet"></span></div>
+        <div class="stack-s" style="gap:4px"><span class="small" style="font-size:13px" id="taxLbl">Steuern in der Entnahme</span><span class="num" style="font-size:17px;font-weight:600" id="taxSum"></span></div>
         <div class="stack-s" style="gap:4px;grid-column:1 / -1"><span class="small" style="font-size:13px" id="toEndLbl"></span><span class="num green" style="font-size:17px;font-weight:600" id="toEnd"></span></div>
       </div>
     </div>
@@ -268,8 +268,8 @@
     crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mc: false, real: false, w: 1500, wInf: true, startAge: 30, endAge: 100, hover: null };
 
   const CRASH_BY = Object.fromEntries(CRASHES.map(c => [c.id, c]));
-  const horizon = () => state.years + 40;
-  // Zufällige Crash-Folge: jedes Jahr Wahrscheinlichkeit 1:8, Typ gewichtet nach Häufigkeit
+  const horizon = () => state.endAge - state.startAge;
+  // Zufällige Crash-Folge: in jedem Jahr ohne laufenden Crash startet mit 1:8 ein neuer, Typ gewichtet nach Häufigkeit
   function randomEvents(seed, H) {
     const rnd = U.rng(seed), total = CRASHES.reduce((a, c) => a + c.weight, 0), out = [];
     let y = 1 + Math.floor(rnd() * 3);
@@ -278,17 +278,20 @@
         let x = rnd() * total, cr = CRASHES[0];
         for (const c of CRASHES) { x -= c.weight; if (x <= 0) { cr = c; break; } }
         out.push({ id: cr.id, year: y });
-        y += Math.ceil((cr.fall + Math.min(cr.rec, 24)) / 12) + 1; // nicht mitten in den Fall hinein
+        y += Math.ceil((cr.fall + Math.min(cr.rec, 60)) / 12) + 1; // erst nach Fall und (weitgehender) Erholung
       } else y++;
     }
     return out;
   }
   function activeEvents(s) {
-    const list = s.crashMode === 'random' ? randomEvents(s.seed, s.years + 40) : s.crashList;
+    const list = s.crashMode === 'random' ? randomEvents(s.seed, s.endAge - s.startAge) : s.crashList;
     const byYear = new Map();
     list.filter(e => e.year >= 1).forEach(e => byYear.set(e.year, e)); // gleiches Jahr: letzter gewinnt
     return [...byYear.values()].sort((a, b) => a.year - b.year);
   }
+
+  const jahre = n => n + (n === 1 ? ' Jahr' : ' Jahre');
+  const dauer = mo => { const y = Math.floor(mo / 12), r = mo % 12; return [y ? jahre(y) : '', r ? `${r} ${r === 1 ? 'Monat' : 'Monate'}` : ''].filter(Boolean).join(' und ') || '0 Monate'; };
 
   // ── Simulation ─────────────────────────────────────────────────────────────
   let cache = { key: null, val: null };
@@ -300,28 +303,32 @@
     const saveM = s.years * 12;
     const needM = Math.max(0, (s.endAge - s.startAge - s.years) * 12); // Entnahmemonate bis zum gewählten Alter
     const N = saveM + Math.max(720, needM + 12);
-    const events = activeEvents(s);
+    const lifeM = saveM + needM;
+    const terM = Math.pow(1 - s.ter / 100, 1 / 12); // laufende Kosten gelten auch im Crash
+    // Crashs stammen aus Aktienmärkten; bei Festgeld werden sie nicht angewendet
+    const crashApplies = s.taxMode !== 'annual';
+    const events = crashApplies ? activeEvents(s) : [];
     // Monatsfahrplan: im Crash-Fenster historischer Verlauf; ein neuer Crash beendet den vorigen
     const sched = new Float64Array(N).fill(NaN), windows = [];
     events.forEach((ev, i) => {
       const cr = CRASH_BY[ev.id], cs = (ev.year - 1) * 12, next = events[i + 1];
       const end = Math.min(N, cs + cr.fall + cr.rec, next ? (next.year - 1) * 12 : Infinity);
-      for (let m = cs; m < end; m++) sched[m] = (m - cs) < cr.fall ? Math.pow(1 - cr.depth, 1 / cr.fall) : Math.pow(1 / (1 - cr.depth), 1 / cr.rec);
+      for (let m = cs; m < end; m++) sched[m] = terM * ((m - cs) < cr.fall ? Math.pow(1 - cr.depth, 1 / cr.fall) : Math.pow(1 / (1 - cr.depth), 1 / cr.rec));
       if (end > cs) windows.push({ cr, cs, end, year: ev.year });
     });
     const tf = s.taxMode === 'etf' ? 0.3 : 0;
     const taxDeferred = s.tax && s.taxMode === 'etf', taxAnnual = s.tax && s.taxMode === 'annual';
 
     const detMult = m => (sched[m] === sched[m] ? sched[m] : 1 + rm);
-    // Ø Rendite der Ansparphase mit dieser Crash-Folge (vor Kosten wie eingestellt)
+    // Ø Rendite der Ansparphase mit dieser Crash-Folge (nach Kosten)
     let lg = 0;
     for (let m = 0; m < saveM; m++) lg += Math.log(detMult(m));
     const effRet = Math.exp(lg / saveM * 12) - 1;
 
     function run(mult, W, full) {
-      let V = s.start, basis = s.start, inv = s.start, dep = null, outNet = 0, taxSum = 0;
-      let yStart = V, yIn = 0, yOut = 0, yGross = 0, allow = ALLOWANCE;
-      const vals = [V], invs = [inv], yearly = [V], rows = [];
+      let V = s.start, basis = s.start, inv = s.start, invR = s.start, dep = null, outNet = 0, taxSum = 0, taxSave = 0;
+      let yStart = V, yIn = 0, yOut = 0, yGross = 0, yTax = 0, allow = ALLOWANCE;
+      const vals = [V], invs = [inv], invsR = [invR], yearly = [V], rows = [];
       const wFixed = W * Math.pow(1 + inf, s.years);
       for (let m = 0; m < N; m++) {
         if (m % 12 === 0) allow = ALLOWANCE;
@@ -329,8 +336,9 @@
         if (m < saveM) {
           const c = s.rate * Math.pow(1 + s.dyn / 100, Math.floor(m / 12));
           V += c; basis += c; inv += c; yIn += c;
+          invR += c / Math.pow(1 + inf, (m + 1) / 12); // Einzahlung in Kaufkraft zum Zeitpunkt der Zahlung
         } else if (V > 0) {
-          const need = s.wInf ? W * Math.pow(1 + inf, (m + 1) / 12) : wFixed;
+          const need = s.wInf ? W * Math.pow(1 + inf, m / 12) : wFixed;
           let gross = need, tax = 0;
           if (taxDeferred) {
             const q = Math.max(0, (V - basis) / V) * (1 - tf); // steuerpflichtiger Anteil je Euro Entnahme
@@ -340,9 +348,9 @@
           }
           if (V <= gross) {
             const net = V * (gross > 0 ? need / gross : 1);
-            yOut += net; outNet += net; taxSum += V - net; yGross += V; basis = 0; V = 0; dep = m + 1;
+            yOut += net; yTax += V - net; if (m < lifeM) { outNet += net; taxSum += V - net; } yGross += V; basis = 0; V = 0; dep = m + 1;
           } else {
-            basis -= gross * basis / V; V -= gross; yOut += need; yGross += gross; outNet += need; taxSum += tax;
+            basis -= gross * basis / V; V -= gross; yOut += need; yGross += gross; yTax += tax; if (m < lifeM) { outNet += need; taxSum += tax; }
           }
         }
         if ((m + 1) % 12 === 0) {
@@ -350,25 +358,26 @@
           if (taxAnnual && V > 0) {
             const gain = V - yStart - yIn + yGross;
             const t = Math.max(0, gain - ALLOWANCE) * TAX;
-            V -= t; taxSum += t;
+            V -= t; yTax += t; yGross += t;
+            if (m < saveM) taxSave += t; else if (m < lifeM) taxSum += t;
           }
           yearly.push(V);
-          if (full) rows.push({ y: (m + 1) / 12, inn: yIn, out: yOut, gain: V - yStart - yIn + yGross, V, spar: m < saveM });
-          yStart = V; yIn = 0; yOut = 0; yGross = 0;
+          // Wertänderung vor Steuern: V = Vorjahr + Einzahlung − Entnahme − Steuer + Wertänderung
+          if (full) rows.push({ y: (m + 1) / 12, inn: yIn, out: yOut, tax: yTax, gain: V - yStart - yIn + yOut + yTax, V, spar: m < saveM });
+          yStart = V; yIn = 0; yOut = 0; yGross = 0; yTax = 0;
         }
-        if (full) { vals.push(V); invs.push(inv); }
+        if (full) { vals.push(V); invs.push(inv); invsR.push(invR); }
         if (dep && !full) break;
         if (dep && full && m > dep + 36) break;
       }
-      return { vals, invs, yearly, rows, dep, outNet, taxSum };
+      return { vals, invs, invsR, yearly, rows, dep, outNet, taxSum, taxSave };
     }
 
     const det = run(detMult, s.w, true);
     // Diagramm bis zum gewählten Lebensende (oder kurz nach dem Aufbrauchen, falls später)
-    const lifeM = saveM + needM;
     const endM = Math.min(N, Math.max(lifeM, det.dep ? Math.ceil(det.dep / 12) * 12 + 24 : 0));
     // Höchste Entnahme (heutige Kaufkraft), die genau bis zum gewählten Alter reicht (Binärsuche)
-    const lastsTo = W => { const o = run(detMult, W, false); return o.dep === null || o.dep - saveM >= needM; };
+    const lastsTo = W => { const o = run(detMult, W, false); return o.dep === null || o.dep - saveM > needM; };
     let lo = 0, hi = 2000;
     while (lastsTo(hi) && hi < 1e7) hi *= 2;
     for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (lastsTo(mid)) lo = mid; else hi = mid; }
@@ -429,7 +438,9 @@
     const b = e.target.closest('[data-c]'); if (!b) return;
     const L = state.crashList, last = L[L.length - 1];
     const year = last ? Math.min(horizon(), last.year + Math.ceil((CRASH_BY[last.id].fall + CRASH_BY[last.id].rec) / 12) + 2) : 5;
-    L.push({ id: b.dataset.c, year });
+    let y = year;
+    while (L.some(e => e.year === y) && y < horizon()) y++; // zwei Crashs können nicht im selben Jahr starten
+    L.push({ id: b.dataset.c, year: y });
     renderCrashList(); render();
   });
   const setMode = m => { state.crashMode = m; renderCrashList(); render(); };
@@ -439,7 +450,12 @@
   $('adopt').addEventListener('click', () => { state.crashList = randomEvents(state.seed, horizon()); setMode('manual'); });
   $('crashList').addEventListener('input', e => {
     const el = e.target.closest('[data-i]'); if (!el) return;
-    state.crashList[Number(el.dataset.i)].year = Number(el.value);
+    const i = Number(el.dataset.i), L = state.crashList, want = Number(el.value);
+    const free = y => y >= 1 && y <= horizon() && !L.some((e, j) => j !== i && e.year === y);
+    let y = want;
+    if (!free(y)) y = free(want + 1) ? want + 1 : free(want - 1) ? want - 1 : L[i].year;
+    L[i].year = y;
+    if (y !== want) el.value = y;
     render(); // Liste nicht neu aufbauen, sonst bricht das Ziehen ab
   });
   $('crashList').addEventListener('click', e => {
@@ -506,8 +522,10 @@
 
     // Crash-Folge: Beschriftungen und Auswirkung
     updateCrashLabels();
-    $('crashImpact').hidden = !c.windows.length;
-    if (c.windows.length) {
+    const fg = s.taxMode === 'annual' && (s.crashMode === 'random' || s.crashList.length);
+    $('crashImpact').hidden = !c.windows.length && !fg;
+    if (fg) $('crashImpact').textContent = 'Die Crash-Verläufe stammen aus Aktienmärkten. Auf Festgeld wenden wir sie nicht an.';
+    else if (c.windows.length) {
       const inSave = c.windows.filter(w => w.cs < saveM).length;
       $('crashImpact').innerHTML = `Mit ${c.windows.length === 1 ? 'diesem Crash' : 'diesen ' + c.windows.length + ' Crashs'} bringt deine Ansparphase im Schnitt <strong>${pp(c.effRet * 100)}</strong> pro Jahr statt ${pp(c.rNet * 100)} (nach Kosten).` +
         (inSave ? '' : ' Alle Crashs liegen in der Entnahmephase.') +
@@ -515,7 +533,9 @@
     }
 
     // KPIs
-    const V = m => det.vals[Math.min(m, det.vals.length - 1)] / defl(m), I = m => det.invs[Math.min(m, det.invs.length - 1)] / defl(m);
+    const V = m => det.vals[Math.min(m, det.vals.length - 1)] / defl(m);
+    // Einzahlungen: nominal aufsummiert bzw. jede Zahlung mit der Kaufkraft zum Zahlungszeitpunkt
+    const I = m => s.real ? det.invsR[Math.min(m, det.invsR.length - 1)] : det.invs[Math.min(m, det.invs.length - 1)];
     const retire = NOW + s.years, wS = V(saveM), iS = I(saveM);
     $('kYears').textContent = `Vermögen nach ${s.years} Jahren (${retire}, mit ${s.startAge + s.years})`;
     $('kWealth').textContent = eur(wS); $('kInv').textContent = eur(iS); $('kGain').textContent = eur(wS - iS);
@@ -534,34 +554,41 @@
     $('wNom').textContent = `entspricht ${eur(s.w * Math.pow(1 + inf, s.years))} im Jahr ${retire}`;
     $('wInfHint').textContent = s.wInf ? 'Deine Kaufkraft bleibt jedes Jahr gleich.' : 'Fester Euro-Betrag, jedes Jahr etwas weniger wert.';
     if (det.dep) {
-      const mo = det.dep - saveM, y = Math.floor(mo / 12), r = mo % 12;
-      $('lasts').textContent = y + (y === 1 ? ' Jahr' : ' Jahre') + (r ? ` und ${r} ${r === 1 ? 'Monat' : 'Monate'}` : '');
-      $('lastsSub').textContent = `bis ${retire + Math.ceil(mo / 12)}, also bis zum Alter von ${s.startAge + s.years + Math.floor(mo / 12)} · Startvermögen ${eur(det.vals[saveM])}`;
+      const mo = det.dep - saveM, lastY = Math.floor((mo - 1) / 12); // Jahr der letzten Entnahme
+      $('lasts').textContent = dauer(mo);
+      $('lastsSub').textContent = `bis ${retire + lastY}, also bis zum Alter von ${s.startAge + s.years + lastY} · Startvermögen ${eur(det.vals[saveM])}`;
     } else {
       $('lasts').textContent = `Über ${s.endAge} hinaus`;
       $('lastsSub').textContent = 'Die Rendite trägt deine Entnahme bis zum gewählten Lebensende.';
     }
     $('mcText').hidden = !mc;
     if (mc) {
-      const yrs = v => v >= 60 ? 'mehr als 60 Jahre' : `${Math.floor(v)} Jahre`;
+      const yrs = v => v >= c.needM / 12 ? `bis über ${s.endAge} hinaus` : jahre(Math.floor(v));
       $('mcText').textContent = `Mit Schwankungen: In der Hälfte der Simulationen reicht dein Geld ${yrs(mc.life50)}. In 9 von 10 Simulationen reicht es mindestens ${yrs(mc.life10)}.` +
-        (mc.life10 < 60 ? ' Pech mit der Reihenfolge (schlechte Jahre kurz nach Rentenbeginn) kann viel ausmachen.' : '');
+        (mc.life10 < c.needM / 12 ? ' Pech mit der Reihenfolge (schlechte Jahre kurz nach Rentenbeginn) kann viel ausmachen.' : '');
     }
+    $('outLbl').textContent = `Ausgezahlt bis ${s.endAge} (nominal, netto)`;
     $('outNet').textContent = eur(det.outNet); $('taxSum').textContent = eur(det.taxSum);
+    $('taxLbl').textContent = det.taxSave > 0 ? `Steuern in der Entnahme (plus ${eur(det.taxSave)} in der Ansparphase)` : 'Steuern in der Entnahme (nominal)';
     $('toEndLbl').textContent = `Damit es bis zum Alter von ${s.endAge} reicht, höchstens`;
-    $('toEnd').textContent = `${eur(Math.floor(c.toEnd / 10) * 10)} pro Monat (heutige Kaufkraft)`;
+    $('toEnd').textContent = `${eur(Math.floor(c.toEnd / 10) * 10)} pro Monat (${s.wInf ? 'heutige Kaufkraft' : 'fester Betrag, heutiger Wert zu Rentenbeginn'})`;
     renderLife(c);
 
     // Tabelle
     const totalY = endM / 12;
     $('tableNote').textContent = s.real ? 'Werte in heutiger Kaufkraft' : 'Nominale Werte';
-    $('yrTable').innerHTML = `<thead><tr><th>Jahr</th><th>Phase</th><th class="r">Einzahlung</th><th class="r">Entnahme</th><th class="r">Wertänderung</th><th class="r">Vermögen</th></tr></thead><tbody>` +
+    const hasTax = det.rows.some(r => r.tax > 0.5);
+    let prevV = s.start, prevD = 1;
+    $('yrTable').innerHTML = `<thead><tr><th>Jahr</th><th>Phase</th><th class="r">Einzahlung</th><th class="r">Entnahme</th>${hasTax ? '<th class="r">Steuern</th>' : ''}<th class="r">${s.real ? 'Wertänderung nach Inflation' : 'Wertänderung'}</th><th class="r">Vermögen</th></tr></thead><tbody>` +
       det.rows.filter(r => r.y <= totalY).map(r => {
         const d = s.real ? Math.pow(1 + inf, r.y) : 1;
+        // Wertänderung so, dass jede Zeile aufgeht: Vermögen = Vorjahr + Einzahlung − Entnahme − Steuern + Wertänderung
+        const gain = r.V / d - prevV / prevD - r.inn / d + r.out / d + r.tax / d;
+        prevV = r.V; prevD = d;
         const tags = c.windows.filter(w => w.year === r.y).map(w => `<span class="ctag">${esc(w.cr.short)}</span>`).join('');
         return `<tr><td style="white-space:nowrap">${NOW + r.y - 1}${tags}</td><td><span class="phase" style="background:${r.spar ? '#DCEBE4' : '#F3E8CF'};color:${r.spar ? '#1F5C4A' : '#7A520F'}">${r.spar ? 'Ansparen' : 'Entnahme'}</span></td>
-          <td class="r">${r.inn ? eur(r.inn / d) : '–'}</td><td class="r">${r.out ? eur(r.out / d) : '–'}</td>
-          <td class="r" style="color:${r.gain >= 0 ? '#1F5C4A' : '#B4432F'}">${(r.gain >= 0 ? '+' : '−') + eur(Math.abs(r.gain) / d)}</td><td class="r" style="font-weight:600">${eur(r.V / d)}</td></tr>`;
+          <td class="r">${r.inn ? eur(r.inn / d) : '–'}</td><td class="r">${r.out ? eur(r.out / d) : '–'}</td>${hasTax ? `<td class="r">${r.tax > 0.5 ? eur(r.tax / d) : '–'}</td>` : ''}
+          <td class="r" style="color:${gain >= 0 ? '#1F5C4A' : '#B4432F'}">${(gain >= 0 ? '+' : '−') + eur(Math.abs(gain))}</td><td class="r" style="font-weight:600">${eur(r.V / d)}</td></tr>`;
       }).join('') + '</tbody>';
   }
 
@@ -629,6 +656,7 @@
     s.startAge = Math.max(16, Math.min(s.startAge, AGE_MAX - s.years - 1));
     s.endAge = Math.max(s.startAge + s.years + 1, Math.min(s.endAge, AGE_MAX));
   }
+  const saveMOf = c => c.saveM;
   function renderLife(c) {
     const s = state, retireAge = s.startAge + s.years, det = c.det;
     const depAge = det.dep ? s.startAge + det.dep / 12 : null;
@@ -645,15 +673,20 @@
     html += handle('start', s.startAge, `Start ${s.startAge}`) + handle('', retireAge, `Rente ${retireAge}`, true) + handle('end', s.endAge, `bis ${s.endAge}`);
     $('tl').innerHTML = html;
     $('tlLegend').innerHTML = `<span><span class="sw" style="background:#1F5C4A"></span>Ansparen ${NOW}–${NOW + s.years}</span><span><span class="sw" style="background:#B8892B"></span>Entnahme mit ${eur(s.w)} pro Monat</span>` +
-      (depAge !== null && depAge < s.endAge ? `<span><span class="sw" style="background:#B4432F"></span>Geld aufgebraucht mit ${Math.floor(depAge)}</span>` : '');
+      (depAge !== null && depAge < s.endAge ? `<span><span class="sw" style="background:#B4432F"></span>Geld aufgebraucht mit ${retireAge + Math.floor((det.dep - c.saveM - 1) / 12)}</span>` : '');
     $('startAge').value = s.startAge; $('startAgeLbl').textContent = `${s.startAge} Jahre`;
     $('endAge').value = s.endAge; $('endAgeLbl').textContent = `${s.endAge} Jahre`;
     const W = Math.floor(c.toEnd / 10) * 10;
     $('lifeHead').textContent = `Damit dein Geld von ${retireAge} bis ${s.endAge} reicht, kannst du jeden Monat entnehmen`;
     $('lifeMax').textContent = `${eur(W)} pro Monat`;
     const restM = c.lifeM, rest = det.vals[Math.min(restM, det.vals.length - 1)] || 0, restReal = rest / Math.pow(1 + c.inf, restM / 12);
-    let txt = `In heutiger Kaufkraft, ${c.needM / 12} Jahre lang, danach ist das Vermögen aufgebraucht. Das entspricht ${eur(W * Math.pow(1 + c.inf, s.years))} im ersten Rentenjahr ${NOW + s.years}.`;
-    if (s.w > W) txt += ` Deine gewählten ${eur(s.w)} sind ${eur(s.w - W)} zu viel: Das Geld ist mit ${Math.floor(depAge)} aufgebraucht.`;
+    const n = c.needM / 12, lastAge = det.dep ? retireAge + Math.floor((det.dep - saveMOf(c) - 1) / 12) : null;
+    let txt;
+    if (W < 10) txt = `Mit diesem Vermögen ist bis ${s.endAge} keine nennenswerte monatliche Entnahme möglich.`;
+    else txt = (s.wInf ? `In heutiger Kaufkraft und jedes Jahr an die Inflation angepasst, ${jahre(n)} lang. Danach ist das Vermögen aufgebraucht.`
+      : `Als fester Euro-Betrag, ${jahre(n)} lang. Er verliert jedes Jahr an Kaufkraft. Danach ist das Vermögen aufgebraucht.`) +
+      ` Das entspricht ${eur(W * Math.pow(1 + c.inf, s.years))} im ersten Rentenjahr ${NOW + s.years}.`;
+    if (s.w > W && lastAge !== null) txt += ` Deine gewählten ${eur(s.w)} sind ${eur(s.w - W)} zu viel: Die letzte Entnahme ist mit ${lastAge}.`;
     else if (rest > 0) txt += ` Mit deinen gewählten ${eur(s.w)} bleiben mit ${s.endAge} noch ${eur(restReal)} übrig (heutige Kaufkraft), etwa für Erben oder als Puffer.`;
     $('lifeText').textContent = txt;
   }
