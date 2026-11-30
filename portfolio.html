@@ -61,8 +61,11 @@
 .sim { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 32px; align-items: start; }
 .sim-ctrl { display: flex; flex-direction: column; gap: 18px; }
 .crashes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.mixrow { display: grid; grid-template-columns: 96px minmax(0, 1fr) 46px; gap: 10px; align-items: center; font-size: 14px; }
+.mixrow { display: grid; grid-template-columns: 96px minmax(0, 1fr) 96px; gap: 10px; align-items: center; font-size: 14px; }
 .mixrow input[type=range] { accent-color: var(--ink); }
+.leg { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 0; font: inherit; color: inherit; cursor: pointer; }
+.leg.off { opacity: .4; text-decoration: line-through; }
+.leg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .mixrow .p { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .crash { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 9px; cursor: pointer; text-align: left; font-size: 12px; line-height: 1.3; }
 .crash:hover { border-color: var(--red); }
@@ -152,12 +155,17 @@
       <button type="button" data-mode="hist" aria-pressed="false">Echte Geschichte</button>
       <button type="button" data-mode="crash" aria-pressed="false">Durchschnitt + Crashs</button>
     </div>
+    <div class="seg" role="group" aria-label="Darstellung" id="spUnit" style="align-self:flex-start">
+      <button type="button" data-unit="real" aria-pressed="true">Heutige Kaufkraft</button>
+      <button type="button" data-unit="nom" aria-pressed="false">Nominal</button>
+    </div>
     <p class="note" style="margin:0" id="spModeNote"></p>
     <div class="sim">
       <div class="sim-ctrl">
         <p class="note" style="margin:0" id="spSource"></p>
         <div class="stack-s" style="gap:10px;background:#FBEFF3;border-radius:12px;padding:16px">
           <span class="lbl" style="font-size:14px;font-weight:600">Deine Aufteilung</span>
+          <span class="small" style="margin-top:-6px">Wähl oben ein Depot, um seine Aufteilung hierher zu übernehmen. Rechts steht, wie viel von deiner Sparrate monatlich in den Baustein fließt.</span>
           <div id="mixBox" class="stack-s" style="gap:8px"></div>
           <div class="segbar" id="mixBar" style="height:12px"></div>
           <div class="small" id="mixStats"></div>
@@ -367,7 +375,7 @@
   const front = frontier([...buckets.values()]);
   // Einstellungen aus dem Link (Vorrang vor gespeicherten)
   const SHARE = [['target', 'n'], ['sel', 'n'], ['per', 'n'], ['start', 'n'], ['rate', 'n'], ['dyn', 'n'], ['years', 'n'],
-    ['mode', 's', ['mc', 'hist', 'crash']], ['crashMode', 's', ['manual', 'random']], ['crashList', 'c'], ['seed', 'n'], ['histStart', 'n'], ['mcSeed', 'n'], ['rebal', 'b']].concat(A.map((a, i) => ['m' + i, 'n']));
+    ['mode', 's', ['mc', 'hist', 'crash']], ['crashMode', 's', ['manual', 'random']], ['crashList', 'c'], ['seed', 'n'], ['histStart', 'n'], ['mcSeed', 'n'], ['rebal', 'b'], ['real', 'b']].concat(A.map((a, i) => ['m' + i, 'n']));
   const fromUrl = U.share.read(SHARE);
   if ('target' in fromUrl) state.target = fromUrl.target;
   if ('sel' in fromUrl) state.sel = Math.min(P.length - 1, Math.max(-1, Math.round(fromUrl.sel)));
@@ -551,6 +559,7 @@
     const el = e.target.closest('[data-sel]'); if (!el) return;
     if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); }
     state.sel = Number(el.dataset.sel);
+    if (state.sel >= 0) sp.mix = P[state.sel].w.map(x => Math.round(x * 100));
     const where = el.closest('#chart') ? 'chart' : 'ptable';
     render();
     if (e.type === 'keydown') { const f = $(where).querySelector(`[data-sel="${state.sel}"]`); if (f) f.focus(); }
@@ -562,7 +571,7 @@
 
   // ── Sparplan-Simulation ────────────────────────────────────────────────────
   const saved = SIM.load();
-  const sp = { start: 5000, rate: 300, dyn: 2, years: 37, inf: 2, crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mode: 'mc', mcSeed: 20261130, histStart: 2000, rebal: true, mix: W({ world: 50, gold: 15, bond: 25, immo: 10 }) };
+  const sp = { start: 5000, rate: 300, dyn: 2, years: 37, inf: 2, crashMode: 'manual', crashList: [], seed: Math.floor(Math.random() * 2147483647), mode: 'mc', mcSeed: 20261130, histStart: 2000, real: true, rebal: true, mix: W({ world: 50, gold: 15, bond: 25, immo: 10 }) };
   if (saved) {
     ['start', 'rate', 'dyn', 'years', 'inf', 'seed', 'startAge', 'endAge'].forEach(k => { if (typeof saved[k] === 'number' && isFinite(saved[k])) sp[k] = saved[k]; });
     if (saved.crashMode === 'manual' || saved.crashMode === 'random') sp.crashMode = saved.crashMode;
@@ -679,6 +688,7 @@
     hist: 'So wäre es wirklich gelaufen: Wir rechnen mit den tatsächlichen Jahresrenditen und der echten Inflation ab einem Startjahr deiner Wahl. Alle Beträge in heutiger Kaufkraft.',
     crash: 'Gleichmäßiges Wachstum mit der Durchschnittsrendite, dazu Crashs, die du selbst festlegst. Gut, um gezielt durchzuspielen, was ein bestimmter Crash zu einem bestimmten Zeitpunkt anrichtet.',
   };
+  $('spUnit').addEventListener('click', e => { const b = e.target.closest('[data-unit]'); if (!b) return; sp.real = b.dataset.unit === 'real'; renderSim(); });
   $('spModes').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (!b) return; sp.mode = b.dataset.mode; renderSim(); });
   U.toggle($('tRebal'), () => sp.rebal, v => { sp.rebal = v; renderSim(); });
   $('spMcReroll').addEventListener('click', () => { sp.mcSeed = Math.floor(Math.random() * 2147483647); renderSim(); });
@@ -688,6 +698,7 @@
     SP_FIELDS.forEach(f => { $('spv_' + f.k).textContent = f.fmt(sp[f.k]); $('spi_' + f.k).value = sp[f.k]; });
     persist();
     [...$('spModes').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === sp.mode)));
+    [...$('spUnit').children].forEach(b => b.setAttribute('aria-pressed', String((b.dataset.unit === 'real') === sp.real)));
     $('spModeNote').textContent = MODE_NOTE[sp.mode];
     $('rebalHint').textContent = sp.rebal ? 'Einmal im Jahr wird umgeschichtet: Was gestiegen ist, wird verkauft, was gefallen ist, nachgekauft. So bleibt das Risiko gleich.'
       : 'Ohne Umschichten: Die Aufteilung gilt nur für neue Einzahlungen. Was stark steigt, wird mit der Zeit immer größer, und das Risiko verschiebt sich.';
@@ -708,25 +719,36 @@
   function renderMix() {
     const cw = customW(), sum = sp.mix.reduce((a, b) => a + b, 0);
     A.forEach((a, i) => { $('mixi' + i).value = sp.mix[i]; });
-    A.forEach((a, i) => { $('mixv' + i).textContent = cw ? Math.round(cw[i] * 100) + ' %' : '–'; });
+    A.forEach((a, i) => { $('mixv' + i).innerHTML = cw ? Math.round(cw[i] * 100) + ' %' + (cw[i] > 0 ? ` <span class="small" style="font-weight:400;color:#5D6470">${eur(sp.rate * cw[i])}</span>` : '') : '–'; });
     $('mixBar').innerHTML = cw ? segs(cw) : '';
     if (!cw) { $('mixStats').textContent = 'Stell mindestens einen Baustein über 0.'; return; }
     const st = stats(cw);
     $('mixStats').innerHTML = `Ø Rendite <strong>${pct(st.r)}</strong> · Schwankung <strong>±${pct(st.vol)}</strong> · schlechtes Jahr <strong class="red">${pct(st.bad, 0)}</strong>` + (sum !== 100 ? ` <span>(Summe ${sum} %, auf 100 % umgerechnet)</span>` : '');
   }
 
+  // Legende: Einträge per Klick ein- und ausblenden (Schlüssel = Depot-Index bzw. 'band', 'bundle', 'paid')
+  const spHidden = new Set();
+  const shown = key => !spHidden.has(String(key));
+  const legBtn = (key, swatch, label) => `<button type="button" class="leg${shown(key) ? '' : ' off'}" data-hide="${key}" aria-pressed="${shown(key)}" title="Ein- oder ausblenden">${swatch}${label}</button>`;
+  const legLine = (p, k) => legBtn(p.i, `<span style="width:16px;height:3px;background:${SP_COLORS[k]};display:inline-block;border-radius:2px"></span>`, esc(p.name));
+  const legPaid = () => legBtn('paid', '<span style="width:16px;border-top:2px dashed #8C93A0;display:inline-block"></span>', 'Eingezahlt');
+  $('spLegend').addEventListener('click', e => { const b = e.target.closest('[data-hide]'); if (!b) return; const k = b.dataset.hide; if (spHidden.has(k)) spHidden.delete(k); else spHidden.add(k); renderSim(); });
   function spList() {
     const id = ideal();
     const list = P.map((p, i) => ({ name: p.name, w: p.w, i })).concat([{ name: 'Dein idealer Mix (±' + state.target.toLocaleString('de-DE') + ' %)', w: id.w, i: 'ideal' }]);
     const cw = customW();
-    if (cw) list.push({ name: 'Deine Aufteilung', w: cw, i: -1 });
+    if (cw) { const same = P.find(x => x.w.every((v, j) => Math.abs(v - cw[j]) < 0.005)); list.push({ name: 'Deine Aufteilung' + (same ? ' (= ' + same.name + ')' : ''), w: cw, i: -1 }); }
     return list;
   }
-  function paidSeries(M) {
+  // Einzahlungen aufsummiert; factor(m) rechnet die Zahlung im Monat m in die angezeigte Einheit um
+  function paidSeries(M, factor) {
     const out = [sp.start]; let v = sp.start;
-    for (let m = 0; m < M; m++) { v += sp.rate * Math.pow(1 + sp.dyn / 100, Math.floor(m / 12)); out.push(v); }
+    for (let m = 0; m < M; m++) { v += sp.rate * Math.pow(1 + sp.dyn / 100, Math.floor(m / 12)) * (factor ? factor(m + 1) : 1); out.push(v); }
     return out;
   }
+  // Annahme-Inflation (Simulation, Durchschnitt + Crashs): Kaufkraft-Faktor nach m Monaten
+  const deflA = m => sp.real ? Math.pow(1 + sp.inf / 100, -m / 12) : 1;
+  const unitLbl = () => sp.real ? 'heutige Kaufkraft' : 'nominal';
   // Gemeinsames Diagramm-Gerüst: Achsen, Jahre, eingezahlt
   function chartFrame(M, yMax, extra) {
     const L = 70, R = 14, T = 14, B = 34, Wd = 1000, H = 420;
@@ -736,8 +758,8 @@
     for (let v = 0; v <= yMax + 1e-6; v += step) g += `<line x1="${L}" x2="${Wd - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEEBE4"/><text x="${L - 8}" y="${Y(v) + 4}" font-size="12" fill="#5D6470" text-anchor="end">${U.short(v)}</text>`;
     const yrs = M / 12, xs = yrs <= 10 ? 1 : yrs <= 25 ? 5 : 10;
     for (let y = 0; y <= yrs; y += xs) g += `<text x="${X(y * 12)}" y="${H - 12}" font-size="12" fill="#5D6470" text-anchor="middle">${(extra && extra.year0 ? extra.year0 : 2026) + y}</text>`;
-    const paid = paidSeries(M);
-    g += `<path d="${paid.map((v, m) => (m ? 'L' : 'M') + X(m).toFixed(1) + ',' + Y(v).toFixed(1)).join('')}" fill="none" stroke="#8C93A0" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+    const paid = extra && extra.paid ? extra.paid : paidSeries(M, deflA);
+    if (shown('paid')) g += `<path d="${paid.map((v, m) => (m ? 'L' : 'M') + X(m).toFixed(1) + ',' + Y(v).toFixed(1)).join('')}" fill="none" stroke="#8C93A0" stroke-width="1.5" stroke-dasharray="5 5"/>`;
     return { g, X, Y, T, B, H, paid };
   }
   const niceMax = v => { const st = U.niceStep(v); return st * Math.ceil(v / st) || 1; };
@@ -811,29 +833,33 @@
     };
   }
   function renderMC() {
-    const M = sp.years * 12, mult = mcMarket(M), list = spList(), paid = paidSeries(M)[M];
+    const M = sp.years * 12, mult = mcMarket(M), list = spList(), paid = paidSeries(M)[M], dM = deflA(M);
     list.forEach(p => { p.r = mcPortfolio(p.w, mult, M); p.loss = Array.from(p.r.ends).filter(v => v < paid).length / RUNS; });
     const selIdx = list.findIndex(p => p.i === state.sel), sel = list[selIdx >= 0 ? selIdx : list.length - 1];
-    const yMax = niceMax(Math.max(sel.r.band[sp.years][2], ...list.map(p => p.r.band[sp.years][1])));
+    const B = p => p.r.band.map((b, y) => b.map(v => v * deflA(y * 12))); // in der gewählten Einheit
+    const selB = B(sel);
+    const vis = list.filter(p => shown(p.i)), bandOn = shown('band') && shown(sel.i);
+    const yMax = niceMax(Math.max(bandOn ? Math.max(...selB.map(b => b[2])) : 0, shown('paid') ? paidSeries(M, deflA)[M] : 0, ...vis.map(p => Math.max(...B(p).map(b => b[1])))));
     const F = chartFrame(M, yMax);
     let g = F.g;
-    const up = sel.r.band.map((b, y) => (y ? 'L' : 'M') + F.X(y * 12).toFixed(1) + ',' + F.Y(b[2]).toFixed(1)).join('');
-    const dn = sel.r.band.map((b, y) => 'L' + F.X(y * 12).toFixed(1) + ',' + F.Y(b[0]).toFixed(1)).reverse().join('');
-    g += `<path d="${up}${dn}Z" fill="${SP_COLORS[selIdx >= 0 ? selIdx : list.length - 1]}" opacity=".16"/>`;
+    const up = selB.map((b, y) => (y ? 'L' : 'M') + F.X(y * 12).toFixed(1) + ',' + F.Y(b[2]).toFixed(1)).join('');
+    const dn = selB.map((b, y) => 'L' + F.X(y * 12).toFixed(1) + ',' + F.Y(b[0]).toFixed(1)).reverse().join('');
+    if (bandOn) g += `<path d="${up}${dn}Z" fill="${SP_COLORS[selIdx >= 0 ? selIdx : list.length - 1]}" opacity=".16"/>`;
     list.forEach((p, k) => {
+      if (!shown(p.i)) return;
       const on = p === sel;
-      g += `<path d="${p.r.band.map((b, y) => (y ? 'L' : 'M') + F.X(y * 12).toFixed(1) + ',' + F.Y(b[1]).toFixed(1)).join('')}" fill="none" stroke="${SP_COLORS[k]}" stroke-width="${on ? 3 : 1.4}" opacity="${on ? 1 : .55}"${p.i === 'ideal' ? ' stroke-dasharray="7 4"' : ''}/>`;
+      g += `<path d="${B(p).map((b, y) => (y ? 'L' : 'M') + F.X(y * 12).toFixed(1) + ',' + F.Y(b[1]).toFixed(1)).join('')}" fill="none" stroke="${SP_COLORS[k]}" stroke-width="${on ? 3 : 1.4}" opacity="${on ? 1 : .55}"${p.i === 'ideal' ? ' stroke-dasharray="7 4"' : ''}/>`;
     });
     $('spChart').innerHTML = g;
-    $('spLegend').innerHTML = list.map((p, k) => `<span class="row" style="gap:6px"><span style="width:16px;height:3px;background:${SP_COLORS[k]};display:inline-block;border-radius:2px"></span>${esc(p.name)}</span>`).join('') +
-      `<span class="row" style="gap:6px"><span style="width:16px;height:10px;background:${SP_COLORS[selIdx >= 0 ? selIdx : list.length - 1]};opacity:.25;display:inline-block"></span>80 % der Verläufe (${esc(sel.name)})</span><span class="row" style="gap:6px"><span style="width:16px;border-top:2px dashed #8C93A0;display:inline-block"></span>Eingezahlt</span>`;
-    const defl = Math.pow(1 + sp.inf / 100, sp.years), bestMed = Math.max(...list.map(p => p.r.p50));
-    $('spTable').innerHTML = `<thead><tr><th>Depot</th><th class="r">Typisch nach ${sp.years} J.</th><th class="r">Schlechte 10 %</th><th class="r">Gute 10 %</th><th class="r">Typ. Kaufkraft</th><th class="r">Weniger als eingezahlt</th><th class="r">Rückgang (1 von 10)</th></tr></thead><tbody>` +
+    $('spLegend').innerHTML = list.map(legLine).join('') +
+      legBtn('band', `<span style="width:16px;height:10px;background:${SP_COLORS[selIdx >= 0 ? selIdx : list.length - 1]};opacity:.25;display:inline-block"></span>`, `80 % der Verläufe (${esc(sel.name)})`) + legPaid();
+    const bestMed = Math.max(...list.map(p => p.r.p50));
+    $('spTable').innerHTML = `<thead><tr><th>Depot (${unitLbl()})</th><th class="r">Typisch nach ${sp.years} J.</th><th class="r">Schlechte 10 %</th><th class="r">Gute 10 %</th><th class="r">Weniger als eingezahlt</th><th class="r">Rückgang (1 von 10)</th></tr></thead><tbody>` +
       list.map((p, k) => `<tr class="click${p === sel ? ' sel' : ''}"${p.i !== 'ideal' ? ` data-sel="${p.i}"` : ''}><td><span class="row" style="gap:8px"><span style="width:12px;height:3px;background:${SP_COLORS[k]};display:inline-block"></span><span style="font-weight:${p.r.p50 === bestMed ? 600 : 400}">${esc(p.name)}</span></span></td>
-        <td class="r" style="font-weight:600">${eur(p.r.p50)}</td><td class="r red">${eur(p.r.p10)}</td><td class="r green">${eur(p.r.p90)}</td><td class="r">${eur(p.r.p50 / defl)}</td>
+        <td class="r" style="font-weight:600">${eur(p.r.p50 * dM)}</td><td class="r red">${eur(p.r.p10 * dM)}</td><td class="r green">${eur(p.r.p90 * dM)}</td>
         <td class="r">${Math.round(p.loss * 100)} %</td><td class="r red">−${Math.round(p.r.dd90 * 100)} %</td></tr>`).join('') +
-      `<tr><td class="small">Selbst eingezahlt</td><td class="r small">${eur(paid)}</td><td colspan="5"></td></tr></tbody>`;
-    $('spNote').innerHTML = `1.000 Verläufe, jeweils dieselben Marktverläufe für alle Depots. <strong>Typisch</strong> = Median. <strong>Schlechte 10 %</strong>: In einem von zehn Verläufen hast du weniger. <strong>Weniger als eingezahlt</strong>: Anteil der Verläufe, die am Ende unter deinen Einzahlungen liegen. <strong>Rückgang (1 von 10)</strong>: So tief fiel das Depot in jedem zehnten Verlauf mindestens einmal vom Höchststand. Annahmen je Baustein wie oben (Rendite, Schwankung und Gleichlauf aus den Daten 1972–2025). Extrem-Monate über eine t-Verteilung, unruhige Phasen halten an (Volatilitäts-Cluster). Der Rückgang ist inklusive deiner laufenden Einzahlungen gemessen, die ihn etwas abfedern. Vor Kosten und Steuern. <a href="#quellen">Quellen</a>`;
+      `<tr><td class="small">Selbst eingezahlt</td><td class="r small">${eur(paidSeries(M, deflA)[M])}</td><td colspan="4"></td></tr></tbody>`;
+    $('spNote').innerHTML = (sp.real ? `Alle Beträge in heutiger Kaufkraft (mit ${U.pp(sp.inf)} Inflation pro Jahr umgerechnet, jede Einzahlung zu ihrem Zeitpunkt). ` : 'Alle Beträge nominal, also in Euro des jeweiligen Jahres. ') + `1.000 Verläufe, jeweils dieselben Marktverläufe für alle Depots. <strong>Typisch</strong> = Median. <strong>Schlechte 10 %</strong>: In einem von zehn Verläufen hast du weniger. <strong>Weniger als eingezahlt</strong>: Anteil der Verläufe, die am Ende unter deinen Einzahlungen liegen. <strong>Rückgang (1 von 10)</strong>: So tief fiel das Depot in jedem zehnten Verlauf mindestens einmal vom Höchststand. Annahmen je Baustein wie oben (Rendite, Schwankung und Gleichlauf aus den Daten 1972–2025). Extrem-Monate über eine t-Verteilung, unruhige Phasen halten an (Volatilitäts-Cluster). Der Rückgang ist inklusive deiner laufenden Einzahlungen gemessen, die ihn etwas abfedern. Vor Kosten und Steuern. <a href="#quellen">Quellen</a>`;
   }
 
   // ── Modus: echte Geschichte ───────────────────────────────────────────────
@@ -848,8 +874,8 @@
   function histRun(w, y0) {
     const Y = sp.years, n = A.length;
     if (blocker(w, y0) >= 0 || y0 + Y - 1 > H.years[H.years.length - 1]) return null;
-    let vals = w.map(x => sp.start * x), peak = sp.start, dd = 0;
-    const series = [sp.start];
+    let vals = w.map(x => sp.start * x), peak = sp.start, dd = 0, P = 1;
+    const series = [sp.start], cpi = [1]; // cpi: Preisniveau seit Start (für die Nominal-Ansicht)
     for (let y = 0; y < Y; y++) {
       const k = hYearIdx(y0 + y), infl = Math.pow(1 + (H.series.cpi[k] || 0), 1 / 12);
       const mm = A.map((a, i) => { const ser = hSer(i), r = ser ? ser[k] : null; return Math.pow(1 + (r === null ? 0 : a.id === 'cash' ? Math.max(0, r) : r), 1 / 12) / infl; });
@@ -858,12 +884,18 @@
         let V = 0;
         for (let i = 0; i < n; i++) { vals[i] = vals[i] * mm[i] + c * w[i]; V += vals[i]; }
         if (V > peak) peak = V; else dd = Math.max(dd, 1 - V / peak);
-        series.push(V);
+        series.push(V); P *= infl; cpi.push(P);
       }
       const V = vals.reduce((a, b) => a + b, 0);
       if (sp.rebal) vals = w.map(x => V * x);
     }
-    return { end: series[series.length - 1], series, dd };
+    // Gerechnet in Kaufkraft; nominal = Kaufkraft × Preisniveau
+    // Kaufkraft in heutigen Euro; nominal = Euro des jeweiligen Jahres = Kaufkraft × Preisniveau damals / heute
+    let toToday = P;
+    for (let y = y0 + Y; y <= H.years[H.years.length - 1]; y++) toToday *= 1 + (H.series.cpi[hYearIdx(y)] || 0);
+    for (let m = 0; m < cpi.length; m++) cpi[m] /= toToday;
+    const shown = sp.real ? series : series.map((v, m) => v * cpi[m]);
+    return { end: shown[shown.length - 1], endReal: series[series.length - 1], series: shown, dd, cpi };
   }
   function renderHist() {
     const Y = sp.years, last = H.years[H.years.length - 1], first = H.years[0];
@@ -888,7 +920,7 @@
     list.forEach(p => {
       p.r = histRun(p.w, hs);
       const ends = [];
-      for (let y0 = first; y0 <= maxStart; y0++) { const o = histRun(p.w, y0); if (o) ends.push({ y0, end: o.end }); }
+      for (let y0 = first; y0 <= maxStart; y0++) { const o = histRun(p.w, y0); if (o) ends.push({ y0, end: o.endReal }); }
       ends.sort((a, b) => a.end - b.end);
       p.all = ends;
     });
@@ -896,22 +928,25 @@
     const bundle = [];
     for (let y0 = first; y0 <= maxStart; y0++) { const o = histRun(sel.w, y0); if (o) bundle.push({ y0, o }); }
     let max = 0;
-    bundle.forEach(b => b.o.series.forEach(v => { max = Math.max(max, v); }));
-    list.forEach(p => { if (p.r) p.r.series.forEach(v => { max = Math.max(max, v); }); });
-    const F = chartFrame(M, niceMax(max), { year0: hs });
+    const bundleOn = shown('bundle') && shown(sel.i);
+    if (bundleOn) bundle.forEach(b => b.o.series.forEach(v => { max = Math.max(max, v); }));
+    list.forEach(p => { if (p.r && shown(p.i)) p.r.series.forEach(v => { max = Math.max(max, v); }); });
+    const selRun = histRun(sel.w, hs) || histRun(W({ world: 1 }), hs);
+    const paidH = paidSeries(M, sp.real ? null : (m => selRun ? selRun.cpi[Math.min(m, selRun.cpi.length - 1)] : 1));
+    const F = chartFrame(M, niceMax(Math.max(max, shown('paid') ? paidH[M] : 0)), { year0: hs, paid: paidH });
     let g = F.g;
-    bundle.forEach(b => { if (b.y0 !== hs) g += `<path d="${b.o.series.map((v, m) => (m ? 'L' : 'M') + F.X(m).toFixed(1) + ',' + F.Y(v).toFixed(1)).join('')}" fill="none" stroke="${SP_COLORS[selK]}" stroke-width="1" opacity=".13"/>`; });
+    if (bundleOn) bundle.forEach(b => { if (b.y0 !== hs) g += `<path d="${b.o.series.map((v, m) => (m ? 'L' : 'M') + F.X(m).toFixed(1) + ',' + F.Y(v).toFixed(1)).join('')}" fill="none" stroke="${SP_COLORS[selK]}" stroke-width="1" opacity=".13"/>`; });
     list.forEach((p, k) => {
-      if (!p.r) return;
+      if (!p.r || !shown(p.i)) return;
       const on = p === sel;
       g += `<path d="${p.r.series.map((v, m) => (m ? 'L' : 'M') + F.X(m).toFixed(1) + ',' + F.Y(v).toFixed(1)).join('')}" fill="none" stroke="${SP_COLORS[k]}" stroke-width="${on ? 3 : 1.4}" opacity="${on ? 1 : .6}"${p.i === 'ideal' ? ' stroke-dasharray="7 4"' : ''}/>`;
     });
     $('spChart').innerHTML = g;
-    $('spLegend').innerHTML = list.map((p, k) => `<span class="row" style="gap:6px"><span style="width:16px;height:3px;background:${SP_COLORS[k]};display:inline-block;border-radius:2px"></span>${esc(p.name)}</span>`).join('') +
-      `<span class="row" style="gap:6px"><span style="width:16px;height:3px;background:${SP_COLORS[selK]};opacity:.3;display:inline-block"></span>${esc(sel.name)}: alle anderen Startjahre</span><span class="row" style="gap:6px"><span style="width:16px;border-top:2px dashed #8C93A0;display:inline-block"></span>Eingezahlt</span>`;
-    const paid = paidSeries(M)[M];
+    $('spLegend').innerHTML = list.map(legLine).join('') +
+      legBtn('bundle', `<span style="width:16px;height:3px;background:${SP_COLORS[selK]};opacity:.3;display:inline-block"></span>`, `${esc(sel.name)}: alle anderen Startjahre`) + legPaid();
+    const paid = paidH[M];
     const best = Math.max(...list.filter(p => p.r).map(p => p.r.end));
-    $('spTable').innerHTML = `<thead><tr><th>Depot</th><th class="r">Nach ${Y} J. (Ende ${hs + Y - 1})</th><th class="r">Tiefster Rückgang</th><th class="r">Alle Startjahre: schlechtestes</th><th class="r">Median</th><th class="r">bestes</th></tr></thead><tbody>` +
+    $('spTable').innerHTML = `<thead><tr><th>Depot</th><th class="r">Nach ${Y} J. (Ende ${hs + Y - 1}, ${unitLbl()})</th><th class="r">Tiefster Rückgang</th><th class="r">Alle Startjahre (Kaufkraft): schlechtestes</th><th class="r">Median</th><th class="r">bestes</th></tr></thead><tbody>` +
       list.map((p, k) => {
         if (!p.r) { const b = blocker(p.w, hs); return `<tr${p.i !== 'ideal' ? ` class="click" data-sel="${p.i}"` : ''}><td><span class="row" style="gap:8px"><span style="width:12px;height:3px;background:${SP_COLORS[k]};display:inline-block"></span>${esc(p.name)}</span></td><td class="r small" colspan="5">Keine Daten für diesen Zeitraum (${b >= 0 ? esc(A[b].short) + ' erst ab ' + hFirst(b) : 'Zeitraum zu lang'})</td></tr>`; }
         const a = p.all, med = a.length ? a[Math.floor(a.length / 2)] : null, worst = a[0], top = a[a.length - 1];
@@ -919,7 +954,7 @@
           <td class="r" style="font-weight:600">${eur(p.r.end)}</td><td class="r red">${p.r.dd > 0.005 ? '−' + Math.round(p.r.dd * 100) + ' %' : '–'}</td>
           <td class="r red">${worst ? eur(worst.end) + ` <span class="small">(${worst.y0})</span>` : '–'}</td><td class="r">${med ? eur(med.end) + ` <span class="small">(${a.length} Startjahre)</span>` : '–'}</td><td class="r green">${top ? eur(top.end) + ` <span class="small">(${top.y0})</span>` : '–'}</td></tr>`;
       }).join('') + `<tr><td class="small">Selbst eingezahlt</td><td class="r small">${eur(paid)}</td><td colspan="4"></td></tr></tbody>`;
-    $('spNote').innerHTML = `Alle Beträge in heutiger Kaufkraft: Deine Sparrate gilt in heutigen Euro, jede Jahresrendite ist um die damalige Inflation in Deutschland bereinigt. So sind alle Startjahre direkt vergleichbar. Tatsächliche Jahresrenditen in Euro (vor 1999 D-Mark), inkl. Dividenden und Zinsen, vor Kosten und Steuern. „Alle Startjahre“ vergleicht jeden möglichen Beginn, für den das Depot Daten hat. Rückgänge innerhalb eines Jahres sind mit Jahreswerten nicht sichtbar, echte Tiefpunkte lagen oft noch tiefer. ${esc(H.note || '')} <a href="#quellen">Quellen</a>`;
+    $('spNote').innerHTML = `Deine Sparrate gilt in heutiger Kaufkraft, damals also entsprechend weniger Euro bzw. D-Mark. ${sp.real ? 'Angezeigt in heutiger Kaufkraft: jede Jahresrendite um die damalige Inflation in Deutschland bereinigt.' : 'Angezeigt nominal, also in Euro (vor 1999 umgerechnete D-Mark) des jeweiligen Jahres.'} Die Spalten „Alle Startjahre“ sind immer in Kaufkraft, damit sie vergleichbar sind. Tatsächliche Jahresrenditen in Euro (vor 1999 D-Mark), inkl. Dividenden und Zinsen, vor Kosten und Steuern. „Alle Startjahre“ vergleicht jeden möglichen Beginn, für den das Depot Daten hat. Rückgänge innerhalb eines Jahres sind mit Jahreswerten nicht sichtbar, echte Tiefpunkte lagen oft noch tiefer. ${esc(H.note || '')} <a href="#quellen">Quellen</a>`;
   }
 
   function renderCrashSim() {
@@ -930,7 +965,9 @@
     const best = Math.max(...list.map(p => p.r.end));
     // Diagramm
     const L = 70, R = 14, T = 14, B = 34, Wd = 1000, H = 420;
-    let max = 0; list.forEach(p => p.r.series.forEach(v => { max = Math.max(max, v); }));
+    list.forEach(p => { p.shown = p.r.series.map((v, m) => v * deflA(m)); });
+    let max = 0; list.forEach(p => { if (shown(p.i)) p.shown.forEach(v => { max = Math.max(max, v); }); });
+    if (shown('paid')) max = Math.max(max, paidSeries(M, deflA)[M]);
     const step = U.niceStep(max), yMax = step * Math.ceil(max / step) || 1;
     const X = m => L + m / M * (Wd - L - R), Y = v => T + (1 - v / yMax) * (H - T - B);
     let g = '';
@@ -940,29 +977,29 @@
     ws.forEach(w => { g += `<rect x="${X(w.cs)}" y="${T}" width="${X(Math.min(w.end, M)) - X(w.cs)}" height="${H - T - B}" fill="rgba(180,67,47,.07)"/><line x1="${X(w.cs)}" x2="${X(w.cs)}" y1="${T}" y2="${H - B}" stroke="#B4432F" stroke-dasharray="3 3"/><text x="${X(w.cs) + 4}" y="${T + 14}" font-size="11" fill="#B4432F">${esc(w.cr.short)}</text>`; });
     // Eingezahlt
     let paidPath = '', paidV = sp.start;
-    for (let m = 0; m <= M; m++) { paidPath += (m ? 'L' : 'M') + X(m).toFixed(1) + ',' + Y(paidV).toFixed(1); if (m < M) paidV += sp.rate * Math.pow(1 + sp.dyn / 100, Math.floor(m / 12)); }
-    g += `<path d="${paidPath}" fill="none" stroke="#8C93A0" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+    for (let m = 0; m <= M; m++) { paidPath += (m ? 'L' : 'M') + X(m).toFixed(1) + ',' + Y(paidV).toFixed(1); if (m < M) paidV += sp.rate * Math.pow(1 + sp.dyn / 100, Math.floor(m / 12)) * deflA(m + 1); }
+    if (shown('paid')) g += `<path d="${paidPath}" fill="none" stroke="#8C93A0" stroke-width="1.5" stroke-dasharray="5 5"/>`;
     const selKey = state.sel;
     list.forEach((p, k) => {
+      if (!shown(p.i)) return;
       const on = p.i === selKey || p.i === 'ideal';
-      const d = p.r.series.map((v, m) => (m ? 'L' : 'M') + X(m).toFixed(1) + ',' + Y(v).toFixed(1)).join('');
+      const d = p.shown.map((v, m) => (m ? 'L' : 'M') + X(m).toFixed(1) + ',' + Y(v).toFixed(1)).join('');
       g += `<path d="${d}" fill="none" stroke="${SP_COLORS[k]}" stroke-width="${on ? 3 : 1.4}" opacity="${on ? 1 : 0.55}" stroke-linejoin="round"${p.i === 'ideal' ? ' stroke-dasharray="7 4"' : ''}/>`;
     });
     $('spChart').innerHTML = g;
-    $('spLegend').innerHTML = list.map((p, k) => `<span class="row" style="gap:6px"><span style="width:16px;height:3px;background:${SP_COLORS[k]};display:inline-block;border-radius:2px"></span>${esc(p.name)}</span>`).join('') +
-      '<span class="row" style="gap:6px"><span style="width:16px;border-top:2px dashed #8C93A0;display:inline-block"></span>Eingezahlt</span>';
+    $('spLegend').innerHTML = list.map(legLine).join('') + legPaid();
     // Tabelle
-    const defl = Math.pow(1 + sp.inf / 100, sp.years);
-    $('spTable').innerHTML = `<thead><tr><th>Depot</th><th class="r">Vermögen nach ${sp.years} J.</th><th class="r">in heutiger Kaufkraft</th><th class="r">Gewinn</th><th class="r">Tiefster Rückgang</th><th class="r">Schlechtestes Jahr</th></tr></thead><tbody>` +
+    const paidU = paidV;
+    $('spTable').innerHTML = `<thead><tr><th>Depot (${unitLbl()})</th><th class="r">Vermögen nach ${sp.years} J.</th><th class="r">Gewinn</th><th class="r">Tiefster Rückgang</th><th class="r">Schlechtestes Jahr</th></tr></thead><tbody>` +
       list.map((p, k) => `<tr class="click${p.i === selKey ? ' sel' : ''}"${p.i !== 'ideal' ? ` data-sel="${p.i}"` : ''}><td><span class="row" style="gap:8px"><span style="width:12px;height:3px;background:${SP_COLORS[k]};display:inline-block"></span><span style="font-weight:${p.r.end === best ? 600 : 400}">${esc(p.name)}</span>${p.r.end === best ? '<span class="ctag" style="background:#DCEBE4;color:#1F5C4A">am meisten</span>' : ''}</span></td>
-        <td class="r" style="font-weight:600">${eur(p.r.end)}</td><td class="r">${eur(p.r.end / defl)}</td><td class="r">${p.r.end - p.r.paid < 0 ? '−' + eur(p.r.paid - p.r.end) : eur(p.r.end - p.r.paid)}</td>
+        <td class="r" style="font-weight:600">${eur(p.shown[M])}</td><td class="r">${p.shown[M] - paidU < 0 ? '−' + eur(paidU - p.shown[M]) : eur(p.shown[M] - paidU)}</td>
         <td class="r red">${p.r.maxDD > 0.005 ? '−' + Math.round(p.r.maxDD * 100) + ' %' : '–'}</td><td class="r red">${p.r.worstY < -0.005 ? '−' + Math.round(-p.r.worstY * 100) + ' %' : '–'}</td></tr>`).join('') +
-      `<tr><td class="small">Selbst eingezahlt</td><td class="r small">${eur(list[0].r.paid)}</td><td colspan="4"></td></tr></tbody>`;
-    $('spNote').innerHTML = `Vor Kosten und Steuern, nominal in Euro; Kaufkraft mit ${U.pp(sp.inf)} Inflation. Tiefster Rückgang = größter Verlust vom bisherigen Höchststand. ` +
+      `<tr><td class="small">Selbst eingezahlt</td><td class="r small">${eur(paidU)}</td><td colspan="3"></td></tr></tbody>`;
+    $('spNote').innerHTML = `Vor Kosten und Steuern, ${sp.real ? `in heutiger Kaufkraft (${U.pp(sp.inf)} Inflation pro Jahr, jede Einzahlung zu ihrem Zeitpunkt umgerechnet)` : 'nominal in Euro'}. Tiefster Rückgang = größter Verlust vom bisherigen Höchststand. ` +
       (ws.length ? `Crash-Werte in Landeswährung der damaligen Krise (USD, Japan: Yen); Aktien als Kursindex ohne Dividenden.${modeled.size ? ` Ohne historische Daten im jeweiligen Crash und daher über den Gleichlauf mit Aktien geschätzt: ${[...modeled].join(', ')}.` : ''} Die Durchschnittsrenditen enthalten Crashs eigentlich schon, die Crash-Folge ist also ein Stresstest.` : 'Ohne Crash gibt es keine Schwankungen. Darum liegt hier das Depot mit der höchsten Durchschnittsrendite vorne.') +
       ' <a href="#quellen">Quellen</a>';
   }
-  $('spTable').addEventListener('click', e => { const el = e.target.closest('[data-sel]'); if (!el) return; state.sel = Number(el.dataset.sel); render(); });
+  $('spTable').addEventListener('click', e => { const el = e.target.closest('[data-sel]'); if (!el) return; state.sel = Number(el.dataset.sel); if (state.sel >= 0) sp.mix = P[state.sel].w.map(x => Math.round(x * 100)); render(); });
 
   setTargetRange();
   renderSpList();
